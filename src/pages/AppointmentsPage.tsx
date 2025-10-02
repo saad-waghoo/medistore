@@ -7,7 +7,7 @@ export default function AppointmentsPage() {
     {
       id: 1,
       title: "General Checkup",
-      provider: "Dr. Sarah Johnson",
+      provider: "Dr. Krish Dhameja",
       date: "October 15, 2025",
       time: "10:00 AM",
       location: "Main Clinic, Room 201",
@@ -16,7 +16,7 @@ export default function AppointmentsPage() {
     {
       id: 2,
       title: "Follow-up Visit",
-      provider: "Dr. Michael Chen",
+      provider: "Dr. Saarthakk Suri",
       date: "October 22, 2025",
       time: "2:30 PM",
       location: "Cardiology Department",
@@ -37,7 +37,7 @@ export default function AppointmentsPage() {
     {
       id: 1,
       title: "Annual Physical",
-      provider: "Dr. Emily Rodriguez",
+      provider: "Dr. Luke Dsilva",
       date: "March 14, 2025",
       time: "11:00 AM",
       location: "Main Clinic, Room 105",
@@ -46,7 +46,7 @@ export default function AppointmentsPage() {
     {
       id: 2,
       title: "Dental Checkup",
-      provider: "Dr. James Wilson",
+      provider: "Dr. Hriday Doshi",
       date: "January 20, 2025",
       time: "3:00 PM",
       location: "Dental Wing",
