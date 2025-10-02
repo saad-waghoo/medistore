@@ -8,6 +8,12 @@ export default function RoleSelectionPage() {
   const handleRoleSelect = (role) => {
     if (role === "patient") {
       navigate("/dashboard");
+    } else if (role === "doctor") {
+      navigate("/doctor");
+    } else if (role === "admin") {
+      navigate("/admin");
+    } else if (role === "pharmacist") {
+      navigate("/pharmacist");
     }
   };
 

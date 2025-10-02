@@ -1,3 +1,5 @@
+import DoctorDashboard from "./pages/DoctorDashboard";
+import AdminDashboard from "./pages/AdminDashboard";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -76,6 +78,28 @@ const App = () => (
                 <Sidebar />
                 <main className="flex-1 ml-64 p-8">
                   <HealthAnalyticsPage />
+                </main>
+              </div>
+            }
+          />
+          <Route
+            path="/doctor"
+            element={
+              <div className="flex min-h-screen w-full bg-background">
+                <Sidebar />
+                <main className="flex-1 ml-64 p-8">
+                  <DoctorDashboard />
+                </main>
+              </div>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <div className="flex min-h-screen w-full bg-background">
+                <Sidebar />
+                <main className="flex-1 ml-64 p-8">
+                  <AdminDashboard />
                 </main>
               </div>
             }
