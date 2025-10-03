@@ -180,7 +180,6 @@ const Sidebar = React.forwardRef(
 );
 Sidebar.displayName = "Sidebar";
 
-// Other smaller components stay the same, just without TS generics
 
 const SidebarTrigger = React.forwardRef(({ className, onClick, ...props }, ref) => {
   const { toggleSidebar } = useSidebar();
@@ -204,8 +203,6 @@ const SidebarTrigger = React.forwardRef(({ className, onClick, ...props }, ref) 
   );
 });
 SidebarTrigger.displayName = "SidebarTrigger";
-
-// ... (all other Sidebar components remain same, just with TS removed)
 
 export {
   Sidebar,

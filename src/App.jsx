@@ -14,7 +14,7 @@ import MedicationsPage from "./pages/MedicationsPage";
 import AppointmentsPage from "./pages/AppointmentsPage";
 import HealthAnalyticsPage from "./pages/HealthAnalyticsPage";
 import NotFound from "./pages/NotFound";
-
+import RegisterPage from "./pages/RegisterPage";
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -26,6 +26,7 @@ const App = () => (
         <Routes>
           <Route path="/" element={<Navigate to="/login" replace />} />
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />   
           <Route path="/role-selection" element={<RoleSelectionPage />} />
           <Route
             path="/dashboard"
