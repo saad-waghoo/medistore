@@ -11,20 +11,20 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const navigate = useNavigate();
 
-  const handleSignIn = async (e) => {
-    e.preventDefault();
-    setError("");
-    setSubmitting(true);
-    try {
-      const user = await login({ email, password });
-      localStorage.setItem("medistore:user", JSON.stringify(user));
-      navigate("/role-selection");
-    } catch (err) {
-      setError(err.message || "Sign in failed");
-    } finally {
-      setSubmitting(false);
-    }
-  };
+const handleSignIn = async (e) => {
+  e.preventDefault();
+  setError("");
+  setSubmitting(true);
+  try {
+    const user = await login({ email, password });
+    localStorage.setItem("medistore:user", JSON.stringify(user));
+    navigate("/patient"); // 👈 go straight to Patient Dashboard
+  } catch (err) {
+    setError(err.message || "Sign in failed");
+  } finally {
+    setSubmitting(false);
+  }
+};
 
   return (
     <div className="min-h-screen bg-[#f5f5f5] flex items-center justify-center">
@@ -77,10 +77,10 @@ export default function LoginPage() {
             </Button>
 
             <p className="text-center text-sm">
-              Don't have an account?{" "}
+              Don&apos;t have an account?{" "}
               <button
                 type="button"
-                onClick={() => navigate("/register")}
+                onClick={() => navigate("/")} // ✅ goes to Role Selection
                 className="text-[#14b8a6]"
               >
                 Sign up

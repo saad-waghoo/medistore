@@ -1,20 +1,34 @@
+import RegisterDoctor from "./pages/RegisterDoctor";
+import RegisterAdmin from "./pages/RegisterAdmin";
 import DoctorDashboard from "./pages/DoctorDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
+
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Sidebar } from "./components/Sidebar";
+
 import LoginPage from "./pages/LoginPage";
 import RoleSelectionPage from "./pages/RoleSelectionPage";
+import RegisterPatient from "./pages/RegisterPatient";
+
 import PatientDashboard from "./pages/PatientDashboard";
 import MedicalRecordsPage from "./pages/MedicalRecordsPage";
 import MedicationsPage from "./pages/MedicationsPage";
 import AppointmentsPage from "./pages/AppointmentsPage";
 import HealthAnalyticsPage from "./pages/HealthAnalyticsPage";
 import NotFound from "./pages/NotFound";
-import RegisterPage from "./pages/RegisterPage";
+
+// Layout shell so we don't repeat Sidebar
+const Shell = ({ children }) => (
+  <div className="flex min-h-screen w-full bg-background">
+    <Sidebar />
+    <main className="flex-1 ml-64 p-8">{children}</main>
+  </div>
+);
+
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -24,87 +38,88 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Navigate to="/login" replace />} />
+          {/* Home → Role Selection */}
+          <Route path="/" element={<RoleSelectionPage />} />
+
+          {/* Auth */}
           <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />   
-          <Route path="/role-selection" element={<RoleSelectionPage />} />
+
+          {/* Registration */}
+          <Route path="/register-patient" element={<RegisterPatient />} />
+          <Route path="/register-doctor" element={<RegisterDoctor />} />
+          <Route path="/register-admin" element={<RegisterAdmin />} />
+          {/* Later: <Route path="/register-pharmacist" element={<RegisterPharmacist />} /> */}
+
+          {/* Patient area */}
           <Route
-            path="/dashboard"
+            path="/patient"
             element={
-              <div className="flex min-h-screen w-full bg-background">
-                <Sidebar />
-                <main className="flex-1 ml-64 p-8">
-                  <PatientDashboard />
-                </main>
-              </div>
+              <Shell>
+                <PatientDashboard />
+              </Shell>
             }
           />
           <Route
-            path="/medical-records"
+            path="/patient/records"
             element={
-              <div className="flex min-h-screen w-full bg-background">
-                <Sidebar />
-                <main className="flex-1 ml-64 p-8">
-                  <MedicalRecordsPage />
-                </main>
-              </div>
+              <Shell>
+                <MedicalRecordsPage />
+              </Shell>
             }
           />
           <Route
-            path="/medications"
+            path="/patient/medications"
             element={
-              <div className="flex min-h-screen w-full bg-background">
-                <Sidebar />
-                <main className="flex-1 ml-64 p-8">
-                  <MedicationsPage />
-                </main>
-              </div>
+              <Shell>
+                <MedicationsPage />
+              </Shell>
             }
           />
           <Route
-            path="/appointments"
+            path="/patient/appointments"
             element={
-              <div className="flex min-h-screen w-full bg-background">
-                <Sidebar />
-                <main className="flex-1 ml-64 p-8">
-                  <AppointmentsPage />
-                </main>
-              </div>
+              <Shell>
+                <AppointmentsPage />
+              </Shell>
             }
           />
           <Route
-            path="/health-analytics"
+            path="/patient/analytics"
             element={
-              <div className="flex min-h-screen w-full bg-background">
-                <Sidebar />
-                <main className="flex-1 ml-64 p-8">
-                  <HealthAnalyticsPage />
-                </main>
-              </div>
+              <Shell>
+                <HealthAnalyticsPage />
+              </Shell>
             }
           />
+
+          {/* Doctor/Admin landings */}
           <Route
             path="/doctor"
             element={
-              <div className="flex min-h-screen w-full bg-background">
-                <Sidebar />
-                <main className="flex-1 ml-64 p-8">
-                  <DoctorDashboard />
-                </main>
-              </div>
+              <Shell>
+                <DoctorDashboard />
+              </Shell>
             }
           />
           <Route
             path="/admin"
             element={
-              <div className="flex min-h-screen w-full bg-background">
-                <Sidebar />
-                <main className="flex-1 ml-64 p-8">
-                  <AdminDashboard />
-                </main>
-              </div>
+              <Shell>
+                <AdminDashboard />
+              </Shell>
             }
           />
+
+          {/* Backward-compat redirects */}
+          <Route path="/role-selection" element={<Navigate to="/" replace />} />
+          <Route path="/register" element={<Navigate to="/register-patient" replace />} />
+          <Route path="/dashboard" element={<Navigate to="/patient" replace />} />
+          <Route path="/medical-records" element={<Navigate to="/patient/records" replace />} />
+          <Route path="/medications" element={<Navigate to="/patient/medications" replace />} />
+          <Route path="/appointments" element={<Navigate to="/patient/appointments" replace />} />
+          <Route path="/health-analytics" element={<Navigate to="/patient/analytics" replace />} />
+
+          {/* 404 */}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>

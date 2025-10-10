@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { register } from "@/lib/api";
 
-export default function RegisterPage() {
+export default function RegisterPatient() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -17,9 +17,9 @@ export default function RegisterPage() {
     setError("");
     setSubmitting(true);
     try {
-      const user = await register({ name, email, password });
+      const user = await register({ role: "patient", name, email, password });
       localStorage.setItem("medistore:user", JSON.stringify(user));
-      navigate("/role-selection");
+      navigate("/patient"); 
     } catch (err) {
       setError(err.message || "Sign up failed");
     } finally {
@@ -41,7 +41,9 @@ export default function RegisterPage() {
         </div>
 
         <div className="bg-white rounded-lg shadow-sm p-8">
-          <h2 className="text-xl font-semibold text-center mb-6">Create Account</h2>
+          <h2 className="text-xl font-semibold text-center mb-6">
+            Patient Registration
+          </h2>
 
           <form onSubmit={handleSignUp} className="space-y-4">
             <div>
@@ -86,7 +88,7 @@ export default function RegisterPage() {
               disabled={submitting}
               className="w-full bg-[#14b8a6] hover:bg-[#14b8a6]/90 text-white font-medium"
             >
-              {submitting ? "Creating..." : "Sign Up"}
+              {submitting ? "Creating..." : "Register as Patient"}
             </Button>
 
             <p className="text-center text-sm">
