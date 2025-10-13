@@ -21,7 +21,6 @@ import AppointmentsPage from "./pages/AppointmentsPage";
 import HealthAnalyticsPage from "./pages/HealthAnalyticsPage";
 import NotFound from "./pages/NotFound";
 
-// Layout shell so we don't repeat Sidebar
 const Shell = ({ children }) => (
   <div className="flex min-h-screen w-full bg-background">
     <Sidebar />
