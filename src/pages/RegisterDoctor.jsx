@@ -41,11 +41,53 @@ export default function RegisterDoctor() {
           contact: form.contact,
         },
       };
-      const user = await register(payload);
-      localStorage.setItem("medistore:user", JSON.stringify(user));
+      
+      // Try remote registration first
+      let user = null;
+      try {
+        user = await register(payload);
+      } catch (apiErr) {
+        console.warn("Remote register failed — falling back to local user:", apiErr);
+      }
+
+      // Fallback to local user creation
+      if (!user) {
+        user = {
+          id: Date.now(),
+          name: payload.name,
+          email: payload.email,
+          role: "doctor",
+          meta: payload.meta,
+        };
+      }
+
+      // Store doctor session (consistent with your login page)
+      localStorage.setItem("medistore:doctor", JSON.stringify(user));
+
+      // Also add to global users list for admin management
+      try {
+        const saved = JSON.parse(localStorage.getItem("users")) || [];
+        const exists = saved.some((u) => u.email?.toLowerCase() === user.email?.toLowerCase());
+        if (!exists) {
+          const newEntry = {
+            id: user.id || Date.now(),
+            name: user.name,
+            email: user.email,
+            role: "Doctor",
+            status: "Active",
+          };
+          saved.push(newEntry);
+          saved.sort((a, b) => a.name.localeCompare(b.name));
+          localStorage.setItem("users", JSON.stringify(saved));
+        }
+      } catch (err) {
+        console.warn("Could not persist users list locally:", err);
+      }
+
+      // Navigate directly to doctor dashboard
       navigate("/doctor");
     } catch (err) {
-      setError(err.message || "Sign up failed");
+      setError(err?.message || "Sign up failed");
     } finally {
       setSubmitting(false);
     }

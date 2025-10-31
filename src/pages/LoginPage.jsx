@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Mail, Lock, Shield } from "lucide-react";
-import { login } from "@/lib/api";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -18,32 +17,24 @@ export default function LoginPage() {
     setSubmitting(true);
 
     try {
-      const user = await login({ email, password });
+      // Simulate login without backend
+      const mockEmail = email.toLowerCase().trim();
 
-      if (!user || !user.role) {
-        throw new Error("Invalid credentials or user role not found.");
-      }
+      let user = null;
 
-      // Normalize role to lowercase
-      const role = user.role.toLowerCase();
-
-      // Save to localStorage & navigate based on role
-      switch (role) {
-        case "admin":
-          localStorage.setItem("medistore:admin", JSON.stringify(user));
-          navigate("/admin");
-          break;
-
-        case "doctor":
-          localStorage.setItem("medistore:doctor", JSON.stringify(user));
-          navigate("/doctor");
-          break;
-
-        case "patient":
-        default:
-          localStorage.setItem("medistore:user", JSON.stringify(user));
-          navigate("/patient");
-          break;
+      // Assign role based on email (mock logic)
+      if (mockEmail.includes("admin")) {
+        user = { name: "Admin User", email, role: "admin" };
+        localStorage.setItem("medistore:admin", JSON.stringify(user));
+        navigate("/admin");
+      } else if (mockEmail.includes("doctor")) {
+        user = { name: "Dr. Test User", email, role: "doctor" };
+        localStorage.setItem("medistore:doctor", JSON.stringify(user));
+        navigate("/doctor");
+      } else {
+        user = { name: "Test Patient", email, role: "patient" };
+        localStorage.setItem("medistore:user", JSON.stringify(user));
+        navigate("/patient");
       }
     } catch (err) {
       setError(err.message || "Sign in failed");

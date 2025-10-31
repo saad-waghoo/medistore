@@ -1,85 +1,108 @@
-import { Badge } from "@/components/Badge";
-import { Phone, Mail, MapPin, Calendar, Heart, AlertTriangle, Edit2, Save, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { useState } from "react";
+import { useState } from 'react';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { 
+  LayoutDashboard, 
+  FileText, 
+  Pill, 
+  Calendar, 
+  BarChart3,
+  LogOut,
+  Menu,
+  X,
+  User,
+  Clock,
+  ArrowUpRight,
+  Edit,
+  Phone,
+  MapPin,
+  Droplets,
+  Shield
+} from 'lucide-react';
 
 export default function PatientDashboard() {
-  const [patient, setPatient] = useState({
-    name: "Ruhan Naik",
-    age: 20,
-    gender: "Male",
-    bloodType: "B+",
-    phone: "+91 7738284087",
-    email: "ruhannaik@gmail.com",
-    address: "B1302 Runwal Elegante, Lokhandwala",
-    lastVisit: "March 14th, 2025",
-    conditions: ["Hypothyroid", "Type 2 diabetes"],
-    allergens: ["Penicillin", "Cashews"],
-    emergencyContact: {
-      primary: "+91 9876543210",
-      relationship: "Mother",
-      backup: "+91 9123456789"
-    }
-  });
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const location = useLocation();
+  const navigate = useNavigate();
 
   const [isEditing, setIsEditing] = useState(false);
-  const [editData, setEditData] = useState({
-    phone: "",
-    email: "",
-    address: "",
+  const [patientInfo, setPatientInfo] = useState({
+    phone: "+1 (555) 123-4567",
+    address: "123 Main Street, City, State 12345",
+    bloodGroup: "O+",
     emergencyContact: {
-      primary: "",
-      relationship: "",
-      backup: ""
+      name: "Jane Smith",
+      relationship: "Spouse",
+      phone: "+1 (555) 987-6543"
     }
   });
 
-  const startEditing = () => {
-    setEditData({
-      phone: patient.phone,
-      email: patient.email,
-      address: patient.address,
-      emergencyContact: { ...patient.emergencyContact }
-    });
-    setIsEditing(true);
+  const menuItems = [
+    { path: '/patient/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+    { path: '/patient/records', icon: FileText, label: 'Medical Records' },
+    { path: '/patient/medications', icon: Pill, label: 'Medications' },
+    { path: '/patient/appointments', icon: Calendar, label: 'Appointments' },
+    { path: '/patient/analytics', icon: BarChart3, label: 'Health Analytics' },
+  ];
+
+  // Dashboard data
+  const upcomingAppointments = [
+    {
+      id: 1,
+      title: "General Checkup",
+      provider: "Dr. Krish Dhameja",
+      date: "October 15, 2025",
+      time: "10:00 AM",
+    },
+    {
+      id: 2,
+      title: "Follow-up Visit",
+      provider: "Dr. Saarthakk Suri",
+      date: "October 22, 2025",
+      time: "2:30 PM",
+    }
+  ];
+
+  const currentMedications = [
+    {
+      id: 1,
+      name: "Ibuprofen",
+      dosage: "400mg",
+      frequency: "Once daily",
+    },
+    {
+      id: 2,
+      name: "ala-tet capsule",
+      dosage: "400mg",
+      frequency: "2 times a day",
+    }
+  ];
+
+  const isActivePath = (path) => {
+    return location.pathname === path;
   };
 
-  const cancelEditing = () => {
-    setIsEditing(false);
-    setEditData({
-      phone: "",
-      email: "",
-      address: "",
-      emergencyContact: {
-        primary: "",
-        relationship: "",
-        backup: ""
-      }
-    });
+  const handleLogout = () => {
+    navigate('/login');
   };
 
-  const saveChanges = () => {
-    setPatient(prev => ({
-      ...prev,
-      phone: editData.phone,
-      email: editData.email,
-      address: editData.address,
-      emergencyContact: { ...editData.emergencyContact }
-    }));
+  const handleEditToggle = () => {
+    setIsEditing(!isEditing);
+  };
+
+  const handleSave = () => {
+    // In a real app, you would save to backend here
     setIsEditing(false);
-    // Here you would typically make an API call to save the changes
-    alert("Profile updated successfully!");
   };
 
   const handleInputChange = (field, value) => {
-    setEditData(prev => ({
+    setPatientInfo(prev => ({
       ...prev,
       [field]: value
     }));
   };
 
   const handleEmergencyContactChange = (field, value) => {
-    setEditData(prev => ({
+    setPatientInfo(prev => ({
       ...prev,
       emergencyContact: {
         ...prev.emergencyContact,
@@ -88,273 +111,426 @@ export default function PatientDashboard() {
     }));
   };
 
+  const shouldRenderDashboard = location.pathname === '/patient/dashboard' || location.pathname === '/patient';
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-6">
-      <div className="max-w-7xl mx-auto space-y-8">
-        {/* Patient Header Card */}
-        <div className="bg-gradient-to-r from-green-50 to-emerald-100 rounded-2xl shadow-sm border border-green-200 hover:shadow-md transition-all duration-300 overflow-hidden">
-          <div className="p-8">
-            <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
-              <div className="flex-1">
-                <div className="flex items-center justify-between mb-2">
-                  <h1 className="text-4xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent">
-                    {patient.name}
-                  </h1>
-                  {!isEditing && (
-                    <Button
-                      onClick={startEditing}
-                      variant="outline"
-                      className="border-[#14b8a6] text-[#14b8a6] hover:bg-[#14b8a6] hover:text-white transition-all duration-200"
-                    >
-                      <Edit2 className="w-4 h-4 mr-2" />
-                      Edit Profile
-                    </Button>
-                  )}
-                </div>
-                
-                <p className="text-lg text-gray-700 mb-6">
-                  {patient.age} years old · {patient.gender} · Blood type{" "}
-                  <span className="font-semibold text-gray-900">{patient.bloodType}</span>
-                </p>
+    <div className="flex h-screen bg-gray-50">
+      {/* Sidebar */}
+      <div className={`${sidebarOpen ? 'w-64' : 'w-20'} bg-white shadow-lg transition-all duration-300 flex flex-col z-10`}>
+        {/* Header */}
+        <div className="flex items-center justify-between p-4 border-b">
+          {sidebarOpen && (
+            <h1 className="text-xl font-bold text-gray-800">Patient Portal</h1>
+          )}
+          <button
+            onClick={() => setSidebarOpen(!sidebarOpen)}
+            className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
+          >
+            {sidebarOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
+        </div>
 
-                <div className="flex flex-col sm:flex-row gap-6">
-                  {/* Phone */}
-                  <div className="flex items-center gap-3 text-gray-700 group">
-                    <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-sm group-hover:shadow-md transition-all duration-200">
-                      <Phone className="w-5 h-5 text-green-600" />
-                    </div>
-                    {isEditing ? (
-                      <input
-                        type="tel"
-                        value={editData.phone}
-                        onChange={(e) => handleInputChange('phone', e.target.value)}
-                        className="px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#14b8a6] focus:border-transparent"
-                        placeholder="Phone number"
-                      />
-                    ) : (
-                      <span className="font-medium">{patient.phone}</span>
-                    )}
-                  </div>
-
-                  {/* Email */}
-                  <div className="flex items-center gap-3 text-gray-700 group">
-                    <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-sm group-hover:shadow-md transition-all duration-200">
-                      <Mail className="w-5 h-5 text-green-600" />
-                    </div>
-                    {isEditing ? (
-                      <input
-                        type="email"
-                        value={editData.email}
-                        onChange={(e) => handleInputChange('email', e.target.value)}
-                        className="px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#14b8a6] focus:border-transparent"
-                        placeholder="Email address"
-                      />
-                    ) : (
-                      <span className="font-medium">{patient.email}</span>
-                    )}
-                  </div>
-
-                  {/* Address */}
-                  <div className="flex items-center gap-3 text-gray-700 group">
-                    <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-sm group-hover:shadow-md transition-all duration-200">
-                      <MapPin className="w-5 h-5 text-green-600" />
-                    </div>
-                    {isEditing ? (
-                      <input
-                        type="text"
-                        value={editData.address}
-                        onChange={(e) => handleInputChange('address', e.target.value)}
-                        className="px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#14b8a6] focus:border-transparent w-64"
-                        placeholder="Address"
-                      />
-                    ) : (
-                      <span className="font-medium">{patient.address}</span>
-                    )}
-                  </div>
-                </div>
-
-                {/* Edit Actions */}
-                {isEditing && (
-                  <div className="flex gap-3 mt-6 pt-6 border-t border-green-200">
-                    <Button
-                      onClick={saveChanges}
-                      className="bg-[#14b8a6] hover:bg-[#14b8a6]/90 text-white font-medium px-6 py-2 rounded-xl"
-                    >
-                      <Save className="w-4 h-4 mr-2" />
-                      Save Changes
-                    </Button>
-                    <Button
-                      onClick={cancelEditing}
-                      variant="outline"
-                      className="border-gray-300 text-gray-700 hover:bg-gray-50 px-6 py-2 rounded-xl"
-                    >
-                      <X className="w-4 h-4 mr-2" />
-                      Cancel
-                    </Button>
-                  </div>
-                )}
+        {/* User Profile */}
+        <div className="p-4 border-b">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center shadow-sm">
+              <User className="w-6 h-6 text-white" />
+            </div>
+            {sidebarOpen && (
+              <div>
+                <p className="font-semibold text-gray-800">John Patient</p>
+                <p className="text-sm text-gray-600">Patient ID: #PT001</p>
               </div>
+            )}
+          </div>
+        </div>
+
+        {/* Navigation */}
+        <nav className="flex-1 p-4">
+          <ul className="space-y-2">
+            {menuItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = isActivePath(item.path);
               
-              {/* Blood Type Badge */}
-              <div className="bg-white rounded-2xl shadow-sm border border-gray-200 px-6 py-4 text-center">
-                <div className="text-sm text-gray-600 mb-1">Blood Type</div>
-                <div className="text-3xl font-bold text-gray-900">{patient.bloodType}</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* Last Visit Card */}
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-200 hover:shadow-md transition-all duration-300 overflow-hidden">
-            <div className="p-6">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center">
-                  <Calendar className="w-5 h-5 text-blue-600" />
-                </div>
-                <h3 className="text-lg font-semibold text-gray-900">Last Visit</h3>
-              </div>
-              <p className="text-2xl font-bold text-gray-900">{patient.lastVisit}</p>
-              <div className="mt-4 pt-4 border-t border-gray-100">
-                <p className="text-sm text-gray-600">Next appointment scheduled</p>
-                <p className="text-lg font-semibold text-blue-600">April 15th, 2025</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Active Conditions Card */}
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-200 hover:shadow-md transition-all duration-300 overflow-hidden">
-            <div className="p-6">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 bg-orange-100 rounded-xl flex items-center justify-center">
-                  <Heart className="w-5 h-5 text-orange-600" />
-                </div>
-                <h3 className="text-lg font-semibold text-gray-900">Active Conditions</h3>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {patient.conditions.map((condition, index) => (
-                  <div
-                    key={condition}
-                    className="relative group"
+              return (
+                <li key={item.path}>
+                  <button
+                    onClick={() => navigate(item.path)}
+                    className={`w-full flex items-center gap-3 p-3 rounded-lg transition-all duration-200 ${
+                      isActive 
+                        ? 'bg-blue-50 text-blue-600 border-r-2 border-blue-600 shadow-sm' 
+                        : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900 hover:shadow-sm'
+                    }`}
                   >
-                    <div className="bg-orange-100 text-orange-800 px-4 py-2 rounded-xl font-medium text-sm border border-orange-200 group-hover:shadow-md transition-all duration-200">
-                      {condition}
+                    <Icon size={20} />
+                    {sidebarOpen && <span className="font-medium">{item.label}</span>}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+
+        {/* Logout Button */}
+        <div className="p-4 border-t">
+          <button
+            onClick={handleLogout}
+            className="w-full flex items-center gap-3 p-3 text-gray-600 hover:bg-red-50 hover:text-red-600 rounded-lg transition-all duration-200 group"
+          >
+            <LogOut size={20} />
+            {sidebarOpen && <span className="font-medium">Logout</span>}
+          </button>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <div className="flex-1 overflow-auto">
+        <div className="p-6">
+          {shouldRenderDashboard ? (
+            // Dashboard Content
+            <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+              <div className="max-w-7xl mx-auto space-y-8">
+                {/* Header */}
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                  <div>
+                    <h1 className="text-4xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent">
+                      Patient Dashboard
+                    </h1>
+                    <p className="text-gray-600 mt-2">Welcome back! Here's your health overview and quick access.</p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <Clock className="w-5 h-5 text-gray-500" />
+                    <span className="text-gray-700 font-medium">
+                      {new Date().toLocaleDateString('en-US', { 
+                        weekday: 'long', 
+                        year: 'numeric', 
+                        month: 'long', 
+                        day: 'numeric' 
+                      })}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Patient Information Section */}
+                <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+                  <div className="p-6 border-b border-gray-200">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="w-3 h-8 bg-blue-500 rounded-full"></div>
+                        <h2 className="text-2xl font-semibold text-gray-900">Personal Information</h2>
+                      </div>
+                      <button 
+                        onClick={isEditing ? handleSave : handleEditToggle}
+                        className="flex items-center gap-2 text-blue-600 hover:text-blue-700 font-medium transition-colors"
+                      >
+                        {isEditing ? (
+                          <>
+                            <Shield className="w-4 h-4" />
+                            Save Changes
+                          </>
+                        ) : (
+                          <>
+                            <Edit className="w-4 h-4" />
+                            Edit Information
+                          </>
+                        )}
+                      </button>
                     </div>
-                    {index === 0 && (
-                      <div className="absolute -top-1 -right-1 w-3 h-3 bg-orange-500 rounded-full animate-pulse"></div>
+                  </div>
+
+                  <div className="p-6">
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                      {/* Personal Details */}
+                      <div className="space-y-6">
+                        <h3 className="text-lg font-semibold text-gray-900 border-b pb-2">Personal Details</h3>
+                        
+                        <div className="space-y-4">
+                          <div className="flex items-center gap-3">
+                            <User className="w-5 h-5 text-gray-500" />
+                            <div>
+                              <p className="text-sm text-gray-600">Full Name</p>
+                              <p className="font-semibold text-gray-900">John Patient</p>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-3">
+                            <Phone className="w-5 h-5 text-gray-500" />
+                            <div className="flex-1">
+                              <p className="text-sm text-gray-600">Phone Number</p>
+                              {isEditing ? (
+                                <input
+                                  type="text"
+                                  value={patientInfo.phone}
+                                  onChange={(e) => handleInputChange('phone', e.target.value)}
+                                  className="w-full px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                />
+                              ) : (
+                                <p className="font-semibold text-gray-900">{patientInfo.phone}</p>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-3">
+                            <MapPin className="w-5 h-5 text-gray-500" />
+                            <div className="flex-1">
+                              <p className="text-sm text-gray-600">Address</p>
+                              {isEditing ? (
+                                <textarea
+                                  value={patientInfo.address}
+                                  onChange={(e) => handleInputChange('address', e.target.value)}
+                                  className="w-full px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+                                  rows="2"
+                                />
+                              ) : (
+                                <p className="font-semibold text-gray-900">{patientInfo.address}</p>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-3">
+                            <Droplets className="w-5 h-5 text-gray-500" />
+                            <div>
+                              <p className="text-sm text-gray-600">Blood Group</p>
+                              <p className="font-semibold text-gray-900">{patientInfo.bloodGroup}</p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Emergency Contact */}
+                      <div className="space-y-6">
+                        <h3 className="text-lg font-semibold text-gray-900 border-b pb-2">Emergency Contact</h3>
+                        
+                        <div className="space-y-4">
+                          <div>
+                            <p className="text-sm text-gray-600">Contact Name</p>
+                            {isEditing ? (
+                              <input
+                                type="text"
+                                value={patientInfo.emergencyContact.name}
+                                onChange={(e) => handleEmergencyContactChange('name', e.target.value)}
+                                className="w-full px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                              />
+                            ) : (
+                              <p className="font-semibold text-gray-900">{patientInfo.emergencyContact.name}</p>
+                            )}
+                          </div>
+
+                          <div>
+                            <p className="text-sm text-gray-600">Relationship</p>
+                            {isEditing ? (
+                              <input
+                                type="text"
+                                value={patientInfo.emergencyContact.relationship}
+                                onChange={(e) => handleEmergencyContactChange('relationship', e.target.value)}
+                                className="w-full px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                              />
+                            ) : (
+                              <p className="font-semibold text-gray-900">{patientInfo.emergencyContact.relationship}</p>
+                            )}
+                          </div>
+
+                          <div>
+                            <p className="text-sm text-gray-600">Emergency Phone</p>
+                            {isEditing ? (
+                              <input
+                                type="text"
+                                value={patientInfo.emergencyContact.phone}
+                                onChange={(e) => handleEmergencyContactChange('phone', e.target.value)}
+                                className="w-full px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                              />
+                            ) : (
+                              <p className="font-semibold text-gray-900">{patientInfo.emergencyContact.phone}</p>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {isEditing && (
+                      <div className="flex gap-3 mt-6 pt-6 border-t border-gray-200">
+                        <button
+                          onClick={handleSave}
+                          className="bg-blue-500 hover:bg-blue-600 text-white font-medium px-6 py-2 rounded-xl transition-colors"
+                        >
+                          Save Changes
+                        </button>
+                        <button
+                          onClick={() => {
+                            setIsEditing(false);
+                            // Reset form data if needed
+                          }}
+                          className="bg-gray-500 hover:bg-gray-600 text-white font-medium px-6 py-2 rounded-xl transition-colors"
+                        >
+                          Cancel
+                        </button>
+                      </div>
                     )}
                   </div>
-                ))}
-              </div>
-              <div className="mt-4 pt-4 border-t border-gray-100">
-                <p className="text-sm text-gray-600">2 active conditions</p>
-                <p className="text-sm text-orange-600 font-medium">Regular monitoring required</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Known Allergens Card */}
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-200 hover:shadow-md transition-all duration-300 overflow-hidden">
-            <div className="p-6">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 bg-red-100 rounded-xl flex items-center justify-center">
-                  <AlertTriangle className="w-5 h-5 text-red-600" />
                 </div>
-                <h3 className="text-lg font-semibold text-gray-900">Known Allergens</h3>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {patient.allergens.map((allergen) => (
-                  <div
-                    key={allergen}
-                    className="bg-red-100 text-red-800 px-4 py-2 rounded-xl font-medium text-sm border border-red-200 hover:shadow-md transition-all duration-200"
-                  >
-                    {allergen}
+
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                  {/* Upcoming Appointments */}
+                  <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+                    <div className="p-6 border-b border-gray-200">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <div className="w-3 h-8 bg-teal-500 rounded-full"></div>
+                          <h2 className="text-2xl font-semibold text-gray-900">Upcoming Appointments</h2>
+                        </div>
+                        <button 
+                          onClick={() => navigate('/patient/appointments')}
+                          className="flex items-center gap-2 text-teal-600 hover:text-teal-700 font-medium transition-colors"
+                        >
+                          View All
+                          <ArrowUpRight className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="divide-y divide-gray-100">
+                      {upcomingAppointments.map((appointment) => (
+                        <div key={appointment.id} className="p-6 hover:bg-gray-50 transition-all duration-200 group">
+                          <div className="flex items-start gap-4">
+                            <div className="w-12 h-12 bg-gradient-to-br from-teal-500 to-emerald-500 rounded-2xl flex items-center justify-center shadow-sm">
+                              <Calendar className="w-6 h-6 text-white" />
+                            </div>
+                            <div className="flex-1">
+                              <h3 className="text-lg font-semibold text-gray-900 group-hover:text-teal-600 transition-colors">
+                                {appointment.title}
+                              </h3>
+                              <p className="text-gray-600 mb-2">{appointment.provider}</p>
+                              <div className="flex items-center gap-4 text-sm text-gray-600">
+                                <span>{appointment.date}</span>
+                                <span>•</span>
+                                <span>{appointment.time}</span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {upcomingAppointments.length === 0 && (
+                      <div className="p-8 text-center">
+                        <Calendar className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                        <h3 className="text-lg font-semibold text-gray-900 mb-2">No upcoming appointments</h3>
+                        <p className="text-gray-600 mb-4">Schedule your first appointment to get started</p>
+                        <button 
+                          onClick={() => navigate('/patient/appointments')}
+                          className="bg-teal-500 hover:bg-teal-600 text-white font-medium px-6 py-2 rounded-xl transition-colors"
+                        >
+                          Book Appointment
+                        </button>
+                      </div>
+                    )}
                   </div>
-                ))}
-              </div>
-              <div className="mt-4 pt-4 border-t border-gray-100">
-                <p className="text-sm text-gray-600">2 known allergens</p>
-                <p className="text-sm text-red-600 font-medium">Critical information</p>
-              </div>
-            </div>
-          </div>
-        </div>
 
-        {/* Additional Info Section */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Emergency Contact */}
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-gray-900">Emergency Contact</h3>
-              {isEditing && (
-                <span className="text-sm text-[#14b8a6] font-medium">Editing...</span>
-              )}
-            </div>
-            <div className="space-y-3">
-              <div className="flex justify-between items-center py-2 border-b border-gray-100">
-                <span className="text-gray-600">Primary Contact</span>
-                {isEditing ? (
-                  <input
-                    type="tel"
-                    value={editData.emergencyContact.primary}
-                    onChange={(e) => handleEmergencyContactChange('primary', e.target.value)}
-                    className="px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#14b8a6] focus:border-transparent text-right"
-                    placeholder="Primary contact"
-                  />
-                ) : (
-                  <span className="font-medium text-gray-900">{patient.emergencyContact.primary}</span>
-                )}
-              </div>
-              <div className="flex justify-between items-center py-2 border-b border-gray-100">
-                <span className="text-gray-600">Relationship</span>
-                {isEditing ? (
-                  <input
-                    type="text"
-                    value={editData.emergencyContact.relationship}
-                    onChange={(e) => handleEmergencyContactChange('relationship', e.target.value)}
-                    className="px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#14b8a6] focus:border-transparent text-right"
-                    placeholder="Relationship"
-                  />
-                ) : (
-                  <span className="font-medium text-gray-900">{patient.emergencyContact.relationship}</span>
-                )}
-              </div>
-              <div className="flex justify-between items-center py-2">
-                <span className="text-gray-600">Backup Contact</span>
-                {isEditing ? (
-                  <input
-                    type="tel"
-                    value={editData.emergencyContact.backup}
-                    onChange={(e) => handleEmergencyContactChange('backup', e.target.value)}
-                    className="px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#14b8a6] focus:border-transparent text-right"
-                    placeholder="Backup contact"
-                  />
-                ) : (
-                  <span className="font-medium text-gray-900">{patient.emergencyContact.backup}</span>
-                )}
-              </div>
-            </div>
-          </div>
+                  {/* Current Medications */}
+                  <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+                    <div className="p-6 border-b border-gray-200">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <div className="w-3 h-8 bg-green-500 rounded-full"></div>
+                          <h2 className="text-2xl font-semibold text-gray-900">Current Medications</h2>
+                        </div>
+                        <button 
+                          onClick={() => navigate('/patient/medications')}
+                          className="flex items-center gap-2 text-green-600 hover:text-green-700 font-medium transition-colors"
+                        >
+                          View All
+                          <ArrowUpRight className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
 
-          {/* Medical Summary */}
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">Medical Summary</h3>
-            <div className="space-y-3">
-              <div className="flex justify-between items-center py-2 border-b border-gray-100">
-                <span className="text-gray-600">Patient Since</span>
-                <span className="font-medium text-gray-900">January 2023</span>
-              </div>
-              <div className="flex justify-between items-center py-2 border-b border-gray-100">
-                <span className="text-gray-600">Total Visits</span>
-                <span className="font-medium text-gray-900">12 visits</span>
-              </div>
-              <div className="flex justify-between items-center py-2">
-                <span className="text-gray-600">Last Updated</span>
-                <span className="font-medium text-gray-900">March 14, 2025</span>
+                    <div className="divide-y divide-gray-100">
+                      {currentMedications.map((medication) => (
+                        <div key={medication.id} className="p-6 hover:bg-gray-50 transition-all duration-200 group">
+                          <div className="flex items-start gap-4">
+                            <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-500 rounded-2xl flex items-center justify-center shadow-sm">
+                              <Pill className="w-6 h-6 text-white" />
+                            </div>
+                            <div className="flex-1">
+                              <h3 className="text-lg font-semibold text-gray-900 group-hover:text-green-600 transition-colors">
+                                {medication.name}
+                              </h3>
+                              <div className="flex items-center gap-4 text-sm text-gray-600">
+                                <span className="bg-blue-100 text-blue-800 px-2 py-1 rounded-full font-medium">
+                                  {medication.dosage}
+                                </span>
+                                <span>{medication.frequency}</span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {currentMedications.length === 0 && (
+                      <div className="p-8 text-center">
+                        <Pill className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                        <h3 className="text-lg font-semibold text-gray-900 mb-2">No current medications</h3>
+                        <p className="text-gray-600">Your prescribed medications will appear here</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Quick Actions */}
+                <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
+                  <h2 className="text-2xl font-semibold text-gray-900 mb-6">Quick Actions</h2>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <button 
+                      onClick={() => navigate('/patient/appointments')}
+                      className="p-4 border border-gray-200 rounded-xl hover:border-teal-500 hover:bg-teal-50 transition-all duration-200 text-left group"
+                    >
+                      <div className="w-12 h-12 bg-teal-100 rounded-2xl flex items-center justify-center mb-3 group-hover:bg-teal-200 transition-colors">
+                        <Calendar className="w-6 h-6 text-teal-600" />
+                      </div>
+                      <h3 className="font-semibold text-gray-900 group-hover:text-teal-700">Book Appointment</h3>
+                      <p className="text-sm text-gray-600 mt-1">Schedule a new visit</p>
+                    </button>
+
+                    <button 
+                      onClick={() => navigate('/patient/medications')}
+                      className="p-4 border border-gray-200 rounded-xl hover:border-green-500 hover:bg-green-50 transition-all duration-200 text-left group"
+                    >
+                      <div className="w-12 h-12 bg-green-100 rounded-2xl flex items-center justify-center mb-3 group-hover:bg-green-200 transition-colors">
+                        <Pill className="w-6 h-6 text-green-600" />
+                      </div>
+                      <h3 className="font-semibold text-gray-900 group-hover:text-green-700">View Medications</h3>
+                      <p className="text-sm text-gray-600 mt-1">Check your prescriptions</p>
+                    </button>
+
+                    <button 
+                      onClick={() => navigate('/patient/records')}
+                      className="p-4 border border-gray-200 rounded-xl hover:border-purple-500 hover:bg-purple-50 transition-all duration-200 text-left group"
+                    >
+                      <div className="w-12 h-12 bg-purple-100 rounded-2xl flex items-center justify-center mb-3 group-hover:bg-purple-200 transition-colors">
+                        <FileText className="w-6 h-6 text-purple-600" />
+                      </div>
+                      <h3 className="font-semibold text-gray-900 group-hover:text-purple-700">Medical Records</h3>
+                      <p className="text-sm text-gray-600 mt-1">Access your health history</p>
+                    </button>
+
+                    <button 
+                      onClick={() => navigate('/patient/analytics')}
+                      className="p-4 border border-gray-200 rounded-xl hover:border-orange-500 hover:bg-orange-50 transition-all duration-200 text-left group"
+                    >
+                      <div className="w-12 h-12 bg-orange-100 rounded-2xl flex items-center justify-center mb-3 group-hover:bg-orange-200 transition-colors">
+                        <BarChart3 className="w-6 h-6 text-orange-600" />
+                      </div>
+                      <h3 className="font-semibold text-gray-900 group-hover:text-orange-700">Health Analytics</h3>
+                      <p className="text-sm text-gray-600 mt-1">View your health trends</p>
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
+          ) : (
+            <Outlet />
+          )}
         </div>
       </div>
     </div>

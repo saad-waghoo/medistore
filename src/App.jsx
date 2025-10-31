@@ -26,6 +26,16 @@ import PatientDetail from "@/admin_pages/PatientDetail";
 import DashboardLayout from "@/admin_components/DashboardLayout";
 import { SystemLogsProvider } from "@/admin_context/SystemLogsContext";
 
+// ✅ DOCTOR IMPORTS
+import { SidebarProvider } from "@/doctor_components/ui/sidebar";
+import { AppSidebar } from "@/doctor_components/AppSidebar";
+import DoctorDashboard from "@/doctor_pages/Dashboard";
+import DoctorPatients from "@/doctor_pages/Patients";
+import DoctorPatientDetail from "@/doctor_pages/PatientDetail";
+import DoctorAppointments from "@/doctor_pages/Appointments";
+import DoctorPrescriptions from "@/doctor_pages/Prescriptions";
+import DoctorNotFound from "@/doctor_pages/NotFound";
+
 // ✅ Query Client
 const queryClient = new QueryClient();
 
@@ -36,6 +46,28 @@ const AdminRoute = ({ children }) => {
     admin = JSON.parse(localStorage.getItem("medistore:admin"));
   } catch {}
   if (!admin) return <Navigate to="/login" replace />;
+  return children;
+};
+
+// ✅ Simple Doctor Auth Guard
+const DoctorRoute = ({ children }) => {
+  let doctor = null;
+  try {
+    // Check both possible storage locations for backward compatibility
+    doctor = JSON.parse(localStorage.getItem("medistore:doctor")) || 
+             JSON.parse(localStorage.getItem("medistore:user"));
+  } catch {}
+  if (!doctor || doctor.role !== "doctor") return <Navigate to="/login" replace />;
+  return children;
+};
+
+// ✅ Simple Patient Auth Guard
+const PatientRoute = ({ children }) => {
+  let patient = null;
+  try {
+    patient = JSON.parse(localStorage.getItem("medistore:user"));
+  } catch {}
+  if (!patient || patient.role !== "patient") return <Navigate to="/login" replace />;
   return children;
 };
 
@@ -53,12 +85,23 @@ const App = () => (
           <Route path="/register-doctor" element={<RegisterDoctor />} />
           <Route path="/register-admin" element={<RegisterAdmin />} />
 
-          {/* 🩺 PATIENT ROUTES */}
-          <Route path="/patient" element={<PatientDashboard />} />
-          <Route path="/patient/records" element={<MedicalRecordsPage />} />
-          <Route path="/patient/medications" element={<MedicationsPage />} />
-          <Route path="/patient/appointments" element={<AppointmentsPage />} />
-          <Route path="/patient/analytics" element={<HealthAnalyticsPage />} />
+          {/* 🩺 PATIENT ROUTES — nested under /patient/* */}
+          <Route
+            path="/patient/*"
+            element={
+              <PatientRoute>
+                <PatientDashboard />
+              </PatientRoute>
+            }
+          >
+            <Route index element={<Navigate to="dashboard" replace />} />
+            <Route path="dashboard" element={<div>Patient Dashboard Content</div>} />
+            <Route path="records" element={<MedicalRecordsPage />} />
+            <Route path="medications" element={<MedicationsPage />} />
+            <Route path="appointments" element={<AppointmentsPage />} />
+            <Route path="analytics" element={<HealthAnalyticsPage />} />
+            <Route path="*" element={<NotFound />} />
+          </Route>
 
           {/* 🧠 ADMIN ROUTES — nested under /admin/* */}
           <Route
@@ -71,7 +114,6 @@ const App = () => (
               </AdminRoute>
             }
           >
-            {/* ✅ These will render inside <Outlet /> in DashboardLayout */}
             <Route index element={<Index />} />
             <Route path="users" element={<ManageUsers />} />
             <Route path="records" element={<EditRecords />} />
@@ -79,6 +121,30 @@ const App = () => (
             <Route path="patient/:patientId" element={<PatientDetail />} />
             <Route path="*" element={<NotFound />} />
           </Route>
+
+          {/* 👨‍⚕️ DOCTOR ROUTES — nested under /doctor/* */}
+          <Route
+            path="/doctor/*"
+            element={
+              <DoctorRoute>
+                <SidebarProvider>
+                  <div className="flex min-h-screen w-full">
+                    <AppSidebar />
+                    <main className="flex-1">
+                      <Routes>
+                        <Route index element={<DoctorDashboard />} />
+                        <Route path="patients" element={<DoctorPatients />} />
+                        <Route path="patients/:patientId" element={<DoctorPatientDetail />} />
+                        <Route path="appointments" element={<DoctorAppointments />} />
+                        <Route path="prescriptions" element={<DoctorPrescriptions />} />
+                        <Route path="*" element={<DoctorNotFound />} />
+                      </Routes>
+                    </main>
+                  </div>
+                </SidebarProvider>
+              </DoctorRoute>
+            }
+          />
 
           {/* 🚫 404 CATCH-ALL */}
           <Route path="*" element={<NotFound />} />

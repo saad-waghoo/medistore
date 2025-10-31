@@ -1,4 +1,4 @@
-import { ArrowLeft, Mail, Phone, MapPin, Calendar, User, Clock, AlertTriangle, Plus, FileText, Pill, X } from "lucide-react";
+import { ArrowLeft, Mail, Phone, MapPin, Calendar, User, Clock, AlertTriangle, Plus, FileText, Pill, X, Download, Trash2, Upload } from "lucide-react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Button } from "@/admin_components/ui/button";
 import { Badge } from "@/admin_components/ui/badge";
@@ -273,12 +273,278 @@ const AddNoteModal = ({ isOpen, onClose, onAddNote }) => {
   );
 };
 
+const AddRecordModal = ({ isOpen, onClose, onAddRecord }) => {
+  const [formData, setFormData] = useState({
+    title: "",
+    date: new Date().toISOString().split('T')[0],
+    provider: "",
+    description: "",
+  });
+  const [files, setFiles] = useState([]);
+  const [uploading, setUploading] = useState(false);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!formData.title || files.length === 0) {
+      alert("Please fill in required fields and upload at least one file");
+      return;
+    }
+
+    setUploading(true);
+
+    try {
+      // Simulate file upload - replace with actual API call
+      const uploadedDocuments = await Promise.all(
+        files.map(async (file) => {
+          // In real implementation, you would upload to your backend here
+          // const formData = new FormData();
+          // formData.append('file', file);
+          // const response = await fetch('/api/upload', { method: 'POST', body: formData });
+          // const result = await response.json();
+          
+          // Simulate upload delay
+          await new Promise(resolve => setTimeout(resolve, 1000));
+          
+          return {
+            name: file.name,
+            url: URL.createObjectURL(file), // Temporary URL for demo
+            type: file.type,
+            size: file.size,
+            uploadedAt: new Date().toISOString()
+          };
+        })
+      );
+
+      const newRecord = {
+        id: Date.now(),
+        title: formData.title,
+        date: new Date(formData.date).toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: 'numeric' }),
+        provider: formData.provider || "Admin",
+        description: formData.description,
+        documents: uploadedDocuments,
+        status: "Complete",
+      };
+
+      onAddRecord(newRecord);
+      setFormData({
+        title: "",
+        date: new Date().toISOString().split('T')[0],
+        provider: "",
+        description: "",
+      });
+      setFiles([]);
+      onClose();
+    } catch (error) {
+      alert("Failed to upload files. Please try again.");
+      console.error("Upload error:", error);
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleChange = (field, value) => {
+    setFormData(prev => ({
+      ...prev,
+      [field]: value
+    }));
+  };
+
+  const handleFileUpload = (event) => {
+    const selectedFiles = Array.from(event.target.files);
+    
+    // Validate file types and size
+    const validFiles = selectedFiles.filter(file => {
+      const isValidType = ['application/pdf', 'image/jpeg', 'image/png', 'image/jpg'].includes(file.type);
+      const isValidSize = file.size <= 5 * 1024 * 1024; // 5MB limit
+      
+      if (!isValidType) {
+        alert(`File ${file.name} is not a supported format. Please upload PDF, JPG, or PNG files.`);
+        return false;
+      }
+      
+      if (!isValidSize) {
+        alert(`File ${file.name} is too large. Maximum size is 5MB.`);
+        return false;
+      }
+      
+      return true;
+    });
+    
+    setFiles(prev => [...prev, ...validFiles]);
+  };
+
+  const handleFileRemove = (index) => {
+    setFiles(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const getFileIcon = (file) => {
+    if (file.type === 'application/pdf') return '📄';
+    if (file.type.startsWith('image/')) return '🖼️';
+    return '📎';
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+      <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="p-6">
+          <div className="flex justify-between items-center mb-4">
+            <h2 className="text-2xl font-bold text-foreground">Upload Medical Record</h2>
+            <Button variant="ghost" size="sm" onClick={onClose} className="h-8 w-8 p-0">
+              <X className="h-4 w-4" />
+            </Button>
+          </div>
+          
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div>
+              <label className="block text-sm font-medium text-foreground mb-2">Record Title *</label>
+              <input 
+                type="text" 
+                className="w-full p-3 border border-border rounded-lg bg-background"
+                placeholder="e.g., Lab Results, Prescription"
+                value={formData.title}
+                onChange={(e) => handleChange("title", e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-2">Date *</label>
+                <input 
+                  type="date" 
+                  className="w-full p-3 border border-border rounded-lg bg-background"
+                  value={formData.date}
+                  onChange={(e) => handleChange("date", e.target.value)}
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-2">Provider (Optional)</label>
+                <input 
+                  type="text" 
+                  className="w-full p-3 border border-border rounded-lg bg-background"
+                  placeholder="e.g., Dr. Smith"
+                  value={formData.provider}
+                  onChange={(e) => handleChange("provider", e.target.value)}
+                />
+              </div>
+            </div>
+            
+            <div>
+              <label className="block text-sm font-medium text-foreground mb-2">Description (Optional)</label>
+              <textarea 
+                className="w-full p-3 border border-border rounded-lg bg-background min-h-[100px]"
+                placeholder="Brief description of this record"
+                value={formData.description}
+                onChange={(e) => handleChange("description", e.target.value)}
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-foreground mb-2">
+                Upload Documents *
+                <span className="text-sm text-muted-foreground ml-2">
+                  Supported formats: PDF, JPG, PNG (Max 5MB each)
+                </span>
+              </label>
+              
+              <div className="border-2 border-dashed border-border rounded-lg p-6 text-center">
+                <input
+                  type="file"
+                  multiple
+                  accept=".pdf,.jpg,.jpeg,.png"
+                  onChange={handleFileUpload}
+                  className="hidden"
+                  id="file-upload"
+                />
+                <label
+                  htmlFor="file-upload"
+                  className="cursor-pointer flex flex-col items-center justify-center space-y-2"
+                >
+                  <Upload className="h-8 w-8 text-muted-foreground" />
+                  <div>
+                    <span className="text-primary font-medium">Click to upload</span>
+                    <span className="text-muted-foreground"> or drag and drop</span>
+                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    PDF, JPG, PNG up to 5MB
+                  </p>
+                </label>
+              </div>
+
+              {/* Uploaded files list */}
+              {files.length > 0 && (
+                <div className="mt-4 space-y-2">
+                  <p className="text-sm font-medium text-foreground">Selected files:</p>
+                  {files.map((file, index) => (
+                    <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                      <div className="flex items-center gap-3">
+                        <span className="text-lg">{getFileIcon(file)}</span>
+                        <div>
+                          <p className="text-sm font-medium">{file.name}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {(file.size / 1024 / 1024).toFixed(2)} MB
+                          </p>
+                        </div>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleFileRemove(index)}
+                        className="h-6 w-6 p-0 text-red-500"
+                      >
+                        <X className="h-3 w-3" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          
+            <div className="h-px bg-border my-6" />
+          
+            <div className="flex gap-3">
+              <Button 
+                type="button"
+                variant="outline" 
+                className="flex-1 py-3"
+                onClick={onClose}
+                disabled={uploading}
+              >
+                Cancel
+              </Button>
+              <Button 
+                type="submit"
+                className="flex-1 py-3 bg-gradient-to-br from-primary to-blue-600"
+                disabled={uploading}
+              >
+                {uploading ? (
+                  <div className="flex items-center gap-2">
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    Uploading...
+                  </div>
+                ) : (
+                  'Upload Record'
+                )}
+              </Button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const PatientDetail = () => {
   const { patientId } = useParams();
   const navigate = useNavigate();
   const [patient, setPatient] = useState(null);
   const [showPrescriptionModal, setShowPrescriptionModal] = useState(false);
   const [showNoteModal, setShowNoteModal] = useState(false);
+  const [showRecordModal, setShowRecordModal] = useState(false);
 
   // Load patient data from localStorage
   useEffect(() => {
@@ -345,6 +611,32 @@ const PatientDetail = () => {
                   content: "Adjusted Levothyroxine dosage after latest blood work. Patient reported improved energy levels.",
                   doctor: "Dr. Tushar Maniar"
                 }
+              ],
+              medicalRecords: [
+                {
+                  id: 1,
+                  title: "Annual Physical",
+                  date: "3/15/2024",
+                  provider: "Krish Rao",
+                  description: "Normal physical examination. Blood pressure slightly elevated.",
+                  documents: [
+                    { name: "Physical Exam Report.pdf", url: "/documents/physical-report.pdf", type: "pdf" },
+                    { name: "Lab Results.pdf", url: "/documents/lab-results.pdf", type: "pdf" }
+                  ],
+                  status: "Complete",
+                },
+                {
+                  id: 2,
+                  title: "Follow-up Visit",
+                  date: "2/8/2024",
+                  provider: "James Ross",
+                  description: "Blood sugar levels improved. Continue current medication.",
+                  documents: [
+                    { name: "Visit Notes.pdf", url: "/documents/visit-notes.pdf", type: "pdf" },
+                    { name: "Prescription.pdf", url: "/documents/prescription.pdf", type: "pdf" }
+                  ],
+                  status: "Complete",
+                }
               ]
             },
             "shreya-sawant": {
@@ -385,6 +677,20 @@ const PatientDetail = () => {
                   title: "Blood Pressure Review",
                   content: "BP readings show improvement. Patient advised to continue medication and maintain low-sodium diet.",
                   doctor: "Dr. Tushar Maniar"
+                }
+              ],
+              medicalRecords: [
+                {
+                  id: 1,
+                  title: "Blood Pressure Check",
+                  date: "9/28/2025",
+                  provider: "Tushar Maniar",
+                  description: "BP readings show improvement. Patient advised to continue medication.",
+                  documents: [
+                    { name: "BP Report.pdf", url: "/documents/bp-report.pdf", type: "pdf" },
+                    { name: "Prescription.pdf", url: "/documents/prescription-2.pdf", type: "pdf" }
+                  ],
+                  status: "Complete",
                 }
               ]
             }
@@ -433,6 +739,20 @@ const PatientDetail = () => {
     localStorage.setItem('patientData', JSON.stringify(patientData));
   };
 
+  const handleAddRecord = (newRecord) => {
+    const updatedPatient = {
+      ...patient,
+      medicalRecords: [newRecord, ...patient.medicalRecords]
+    };
+    
+    setPatient(updatedPatient);
+    
+    // Update localStorage
+    const patientData = JSON.parse(localStorage.getItem('patientData')) || {};
+    patientData[patientId] = updatedPatient;
+    localStorage.setItem('patientData', JSON.stringify(patientData));
+  };
+
   const handleRemovePrescription = (prescriptionId) => {
     if (window.confirm("Are you sure you want to remove this prescription?")) {
       const updatedPatient = {
@@ -463,6 +783,33 @@ const PatientDetail = () => {
       patientData[patientId] = updatedPatient;
       localStorage.setItem('patientData', JSON.stringify(patientData));
     }
+  };
+
+  const handleRemoveRecord = (recordId) => {
+    if (window.confirm("Are you sure you want to remove this medical record?")) {
+      const updatedPatient = {
+        ...patient,
+        medicalRecords: patient.medicalRecords.filter(r => r.id !== recordId)
+      };
+      
+      setPatient(updatedPatient);
+      
+      // Update localStorage
+      const patientData = JSON.parse(localStorage.getItem('patientData')) || {};
+      patientData[patientId] = updatedPatient;
+      localStorage.setItem('patientData', JSON.stringify(patientData));
+    }
+  };
+
+  const handleDownloadDocument = (document) => {
+    // In real implementation, this would download from your backend
+    // For demo, we'll create a temporary download link
+    const link = document.createElement('a');
+    link.href = document.url;
+    link.download = document.name;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   if (!patient) {
@@ -574,6 +921,95 @@ const PatientDetail = () => {
                     </p>
                     <p className="text-sm text-blue-600">Regular monitoring required</p>
                   </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            <div className="h-px bg-border/50" />
+
+            {/* Medical Records Section */}
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="text-xl font-semibold text-foreground">Medical Records</h2>
+                <Button 
+                  onClick={() => setShowRecordModal(true)}
+                  className="bg-primary hover:bg-primary/90"
+                >
+                  <Upload className="h-4 w-4 mr-2" />
+                  Add Record
+                </Button>
+              </div>
+              <Card className="bg-white/80 backdrop-blur-sm border-border/50 shadow-lg">
+                <CardContent className="p-6">
+                  {patient.medicalRecords && patient.medicalRecords.length > 0 ? (
+                    <div className="space-y-6">
+                      {patient.medicalRecords.map((record) => (
+                        <div key={record.id} className="p-6 bg-gradient-to-br from-blue-50 to-purple-50 rounded-xl border border-blue-200 hover:shadow-md transition-shadow relative group">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="absolute -top-2 -right-2 h-6 w-6 p-0 opacity-0 group-hover:opacity-100 transition-opacity bg-red-100 hover:bg-red-200 text-red-600"
+                            onClick={() => handleRemoveRecord(record.id)}
+                          >
+                            <Trash2 className="h-3 w-3" />
+                          </Button>
+                          
+                          <div className="flex justify-between items-start mb-4">
+                            <div>
+                              <h3 className="text-lg font-semibold text-blue-800">{record.title}</h3>
+                              <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
+                                <div className="flex items-center gap-1">
+                                  <Calendar className="w-4 h-4" />
+                                  {record.date}
+                                </div>
+                                <span>• Dr. {record.provider}</span>
+                              </div>
+                            </div>
+                            <Badge variant="completed" className="bg-green-100 text-green-800 border-green-200">
+                              {record.status}
+                            </Badge>
+                          </div>
+
+                          <p className="text-foreground mb-4">{record.description}</p>
+
+                          <div className="flex justify-between items-center">
+                            <div className="flex gap-3">
+                              <span className="text-sm text-muted-foreground">Documents:</span>
+                              {record.documents.map((doc, idx) => (
+                                <button
+                                  key={idx}
+                                  onClick={() => handleDownloadDocument(doc)}
+                                  className="text-sm text-primary hover:underline font-medium flex items-center gap-1"
+                                >
+                                  {doc.type === 'application/pdf' ? '📄' : '🖼️'}
+                                  {doc.name}
+                                </button>
+                              ))}
+                            </div>
+                            <div className="flex gap-2">
+                              <Button variant="ghost" size="sm" className="text-foreground">
+                                <Download className="w-4 h-4 mr-2" />
+                                Download All
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-center py-8">
+                      <FileText className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                      <p className="text-muted-foreground">No medical records yet</p>
+                      <Button 
+                        onClick={() => setShowRecordModal(true)}
+                        variant="outline"
+                        className="mt-4"
+                      >
+                        <Upload className="h-4 w-4 mr-2" />
+                        Add First Record
+                      </Button>
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             </div>
@@ -784,6 +1220,12 @@ const PatientDetail = () => {
           isOpen={showNoteModal}
           onClose={() => setShowNoteModal(false)}
           onAddNote={handleAddNote}
+        />
+
+        <AddRecordModal
+          isOpen={showRecordModal}
+          onClose={() => setShowRecordModal(false)}
+          onAddRecord={handleAddRecord}
         />
       </div>
     </div>

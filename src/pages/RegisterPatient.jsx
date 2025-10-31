@@ -83,8 +83,49 @@ export default function RegisterPatient() {
         allergens: formData.allergens.filter(allergen => allergen.trim() !== "")
       };
 
-      const user = await register({ role: "patient", ...submitData });
+      // Try remote registration first
+      let user = null;
+      try {
+        user = await register({ role: "patient", ...submitData });
+      } catch (apiErr) {
+        console.warn("Remote register failed — falling back to local user:", apiErr);
+      }
+
+      // Fallback to local user creation
+      if (!user) {
+        user = {
+          id: Date.now(),
+          name: submitData.name,
+          email: submitData.email,
+          role: "patient",
+          ...submitData,
+        };
+      }
+
+      // Store patient session (consistent with your login page)
       localStorage.setItem("medistore:user", JSON.stringify(user));
+
+      // Also add to global users list for admin management
+      try {
+        const saved = JSON.parse(localStorage.getItem("users")) || [];
+        const exists = saved.some((u) => u.email?.toLowerCase() === user.email?.toLowerCase());
+        if (!exists) {
+          const newEntry = {
+            id: user.id || Date.now(),
+            name: user.name,
+            email: user.email,
+            role: "Patient",
+            status: "Active",
+          };
+          saved.push(newEntry);
+          saved.sort((a, b) => a.name.localeCompare(b.name));
+          localStorage.setItem("users", JSON.stringify(saved));
+        }
+      } catch (err) {
+        console.warn("Could not persist users list locally:", err);
+      }
+
+      // Navigate directly to patient dashboard
       navigate("/patient"); 
     } catch (err) {
       setError(err.message || "Sign up failed");
