@@ -23,6 +23,21 @@ export default function RegisterAdmin() {
   const onSubmit = async (e) => {
     e.preventDefault();
     setError("");
+
+    // client-side validation
+    if (!form.fullName.trim() || !form.email.trim()) {
+      setError("Name and email are required.");
+      return;
+    }
+    if (form.password.length < 6) {
+      setError("Password must be at least 6 characters.");
+      return;
+    }
+    if (form.password !== form.confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
+
     setSubmitting(true);
     try {
       const payload = {
@@ -35,11 +50,56 @@ export default function RegisterAdmin() {
           contact: form.contact,
         },
       };
-      const user = await register(payload);
-      localStorage.setItem("medistore:user", JSON.stringify(user));
-      navigate("/admin");
+
+      // try remote register (mockapi or real backend)
+      let user = null;
+      try {
+        user = await register(payload); // if this rejects it will go to catch below
+      } catch (apiErr) {
+        // If remote api fails (or you are using a mock), fallback to local user creation
+        console.warn("Remote register failed or not available — falling back to local user:", apiErr);
+      }
+
+      if (!user) {
+        // create a local user object (fallback)
+        user = {
+          id: Date.now(),
+          name: payload.name,
+          email: payload.email,
+          role: "Admin",
+          meta: payload.meta,
+        };
+      }
+
+      // store admin session separately (so admin flows can check medistore:admin)
+      localStorage.setItem("medistore:admin", JSON.stringify(user));
+
+      // Also add this user to the global 'users' list so Manage Users / dashboards can see the admin in the same place
+      try {
+        const saved = JSON.parse(localStorage.getItem("users")) || [];
+        // prevent duplicate by email
+        const exists = saved.some((u) => u.email?.toLowerCase() === user.email?.toLowerCase());
+        if (!exists) {
+          const newEntry = {
+            id: user.id || Date.now(),
+            name: user.name,
+            email: user.email,
+            role: "Admin",
+            status: "Active",
+          };
+          saved.push(newEntry);
+          // keep users sorted by name
+          saved.sort((a, b) => a.name.localeCompare(b.name));
+          localStorage.setItem("users", JSON.stringify(saved));
+        }
+      } catch (err) {
+        console.warn("Could not persist users list locally:", err);
+      }
+
+      // go to admin login so they can authenticate (or you can navigate directly to /admin if you prefer)
+      navigate("/admin/login");
     } catch (err) {
-      setError(err.message || "Sign up failed");
+      setError(err?.message || "Sign up failed");
     } finally {
       setSubmitting(false);
     }
@@ -59,9 +119,7 @@ export default function RegisterAdmin() {
               <span className="text-[#14b8a6]">Store</span>
             </h1>
           </div>
-          <p className="text-slate-600">
-            Your secure digital health record buddy
-          </p>
+          <p className="text-slate-600">Your secure digital health record buddy</p>
         </div>
 
         {/* Form Container */}
@@ -70,9 +128,7 @@ export default function RegisterAdmin() {
             <h2 className="text-2xl font-bold bg-gradient-to-r from-slate-800 to-slate-600 bg-clip-text text-transparent">
               Admin Registration
             </h2>
-            <p className="text-slate-600 text-sm mt-2">
-              Create your administrative account
-            </p>
+            <p className="text-slate-600 text-sm mt-2">Create your administrative account</p>
           </div>
 
           <form onSubmit={onSubmit} className="space-y-5">
@@ -81,13 +137,13 @@ export default function RegisterAdmin() {
               <label className="block text-sm font-semibold text-slate-800">Full Name</label>
               <div className="relative">
                 <User className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-slate-500" />
-                <Input 
-                  name="fullName" 
-                  value={form.fullName} 
-                  onChange={onChange} 
+                <Input
+                  name="fullName"
+                  value={form.fullName}
+                  onChange={onChange}
                   className="pl-10 bg-slate-50 border-slate-200 rounded-xl py-3 focus:ring-2 focus:ring-[#14b8a6] focus:border-transparent transition-all duration-200"
                   placeholder="Enter your full name"
-                  required 
+                  required
                 />
               </div>
             </div>
@@ -97,14 +153,14 @@ export default function RegisterAdmin() {
               <label className="block text-sm font-semibold text-slate-800">Email Address</label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-slate-500" />
-                <Input 
-                  type="email" 
-                  name="email" 
-                  value={form.email} 
-                  onChange={onChange} 
+                <Input
+                  type="email"
+                  name="email"
+                  value={form.email}
+                  onChange={onChange}
                   className="pl-10 bg-slate-50 border-slate-200 rounded-xl py-3 focus:ring-2 focus:ring-[#14b8a6] focus:border-transparent transition-all duration-200"
                   placeholder="admin@organization.com"
-                  required 
+                  required
                 />
               </div>
             </div>
@@ -114,14 +170,14 @@ export default function RegisterAdmin() {
               <label className="block text-sm font-semibold text-slate-800">Password</label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-slate-500" />
-                <Input 
-                  type="password" 
-                  name="password" 
-                  value={form.password} 
-                  onChange={onChange} 
+                <Input
+                  type="password"
+                  name="password"
+                  value={form.password}
+                  onChange={onChange}
                   className="pl-10 bg-slate-50 border-slate-200 rounded-xl py-3 focus:ring-2 focus:ring-[#14b8a6] focus:border-transparent transition-all duration-200"
                   placeholder="Create a secure password"
-                  required 
+                  required
                 />
               </div>
             </div>
@@ -131,14 +187,14 @@ export default function RegisterAdmin() {
               <label className="block text-sm font-semibold text-slate-800">Confirm Password</label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-slate-500" />
-                <Input 
-                  type="password" 
-                  name="confirmPassword" 
-                  value={form.confirmPassword} 
-                  onChange={onChange} 
+                <Input
+                  type="password"
+                  name="confirmPassword"
+                  value={form.confirmPassword}
+                  onChange={onChange}
                   className="pl-10 bg-slate-50 border-slate-200 rounded-xl py-3 focus:ring-2 focus:ring-[#14b8a6] focus:border-transparent transition-all duration-200"
                   placeholder="Confirm your password"
-                  required 
+                  required
                 />
               </div>
             </div>
@@ -148,13 +204,13 @@ export default function RegisterAdmin() {
               <label className="block text-sm font-semibold text-slate-800">Organization / Institution</label>
               <div className="relative">
                 <Building className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-slate-500" />
-                <Input 
-                  name="organization" 
-                  value={form.organization} 
-                  onChange={onChange} 
+                <Input
+                  name="organization"
+                  value={form.organization}
+                  onChange={onChange}
                   className="pl-10 bg-slate-50 border-slate-200 rounded-xl py-3 focus:ring-2 focus:ring-[#14b8a6] focus:border-transparent transition-all duration-200"
                   placeholder="Your organization name"
-                  required 
+                  required
                 />
               </div>
             </div>
@@ -164,13 +220,13 @@ export default function RegisterAdmin() {
               <label className="block text-sm font-semibold text-slate-800">Contact Number</label>
               <div className="relative">
                 <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-slate-500" />
-                <Input 
-                  name="contact" 
-                  value={form.contact} 
-                  onChange={onChange} 
+                <Input
+                  name="contact"
+                  value={form.contact}
+                  onChange={onChange}
                   className="pl-10 bg-slate-50 border-slate-200 rounded-xl py-3 focus:ring-2 focus:ring-[#14b8a6] focus:border-transparent transition-all duration-200"
                   placeholder="+91 9876543210"
-                  required 
+                  required
                 />
               </div>
             </div>
@@ -183,9 +239,9 @@ export default function RegisterAdmin() {
             )}
 
             {/* Submit Button */}
-            <Button 
-              type="submit" 
-              disabled={submitting} 
+            <Button
+              type="submit"
+              disabled={submitting}
               className="w-full bg-gradient-to-r from-[#14b8a6] to-teal-500 hover:from-[#14b8a6]/90 hover:to-teal-500/90 text-white font-medium py-3 rounded-xl shadow-sm hover:shadow-md transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {submitting ? (
@@ -202,9 +258,9 @@ export default function RegisterAdmin() {
             <div className="text-center pt-4 border-t border-slate-100">
               <p className="text-slate-600 text-sm">
                 Already have an account?{" "}
-                <button 
-                  type="button" 
-                  onClick={() => navigate("/login")} 
+                <button
+                  type="button"
+                  onClick={() => navigate("/admin")}
                   className="text-[#14b8a6] font-semibold hover:underline transition-colors duration-200"
                 >
                   Sign in

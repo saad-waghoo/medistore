@@ -16,10 +16,35 @@ export default function LoginPage() {
     e.preventDefault();
     setError("");
     setSubmitting(true);
+
     try {
       const user = await login({ email, password });
-      localStorage.setItem("medistore:user", JSON.stringify(user));
-      navigate("/patient");
+
+      if (!user || !user.role) {
+        throw new Error("Invalid credentials or user role not found.");
+      }
+
+      // Normalize role to lowercase
+      const role = user.role.toLowerCase();
+
+      // Save to localStorage & navigate based on role
+      switch (role) {
+        case "admin":
+          localStorage.setItem("medistore:admin", JSON.stringify(user));
+          navigate("/admin");
+          break;
+
+        case "doctor":
+          localStorage.setItem("medistore:doctor", JSON.stringify(user));
+          navigate("/doctor");
+          break;
+
+        case "patient":
+        default:
+          localStorage.setItem("medistore:user", JSON.stringify(user));
+          navigate("/patient");
+          break;
+      }
     } catch (err) {
       setError(err.message || "Sign in failed");
     } finally {
@@ -60,7 +85,9 @@ export default function LoginPage() {
           <form onSubmit={handleSignIn} className="space-y-5">
             {/* Email Input */}
             <div className="space-y-2">
-              <label className="block text-sm font-semibold text-slate-800">Email Address</label>
+              <label className="block text-sm font-semibold text-slate-800">
+                Email Address
+              </label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-slate-500" />
                 <Input
@@ -68,7 +95,7 @@ export default function LoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="pl-10 bg-slate-50 border-slate-200 rounded-xl py-3 focus:ring-2 focus:ring-[#14b8a6] focus:border-transparent transition-all duration-200"
-                  placeholder="patient@medistore.com"
+                  placeholder="you@medistore.com"
                   required
                 />
               </div>
@@ -76,7 +103,9 @@ export default function LoginPage() {
 
             {/* Password Input */}
             <div className="space-y-2">
-              <label className="block text-sm font-semibold text-slate-800">Password</label>
+              <label className="block text-sm font-semibold text-slate-800">
+                Password
+              </label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-slate-500" />
                 <Input
@@ -116,7 +145,7 @@ export default function LoginPage() {
             {/* Sign Up Link */}
             <div className="text-center pt-4 border-t border-slate-100">
               <p className="text-slate-600 text-sm">
-                Don't have an account?{" "}
+                Don’t have an account?{" "}
                 <button
                   type="button"
                   onClick={() => navigate("/")}
