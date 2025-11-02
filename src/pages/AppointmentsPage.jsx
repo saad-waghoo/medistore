@@ -1,105 +1,91 @@
 import { Badge } from "@/components/Badge";
-import { Calendar, Clock, MapPin, ChevronRight, User, Stethoscope, X, Search } from "lucide-react";
+import { Calendar, Clock, MapPin, X, Search, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { getPatientAppointments, bookAppointment, cancelAppointment } from "@/lib/api";
+import { config } from "@/config";
 
 export default function AppointmentsPage() {
-  const [upcomingAppointments, setUpcomingAppointments] = useState([
-    {
-      id: 1,
-      title: "General Checkup",
-      provider: "Dr. Krish Dhameja",
-      date: "October 15, 2025",
-      time: "10:00 AM",
-      location: "Main Clinic, Room 201",
-      status: "Confirmed",
-    },
-    {
-      id: 2,
-      title: "Follow-up Visit",
-      provider: "Dr. Saarthakk Suri",
-      date: "October 22, 2025",
-      time: "2:30 PM",
-      location: "Cardiology Department",
-      status: "Confirmed",
-    },
-    {
-      id: 3,
-      title: "Lab Work",
-      provider: "Lab Technician",
-      date: "November 5, 2025",
-      time: "9:00 AM",
-      location: "Laboratory, Ground Floor",
-      status: "Scheduled",
-    },
-  ]);
-
-  const pastAppointments = [
-    {
-      id: 1,
-      title: "Annual Physical",
-      provider: "Dr. Luke Dsilva",
-      date: "March 14, 2025",
-      time: "11:00 AM",
-      location: "Main Clinic, Room 105",
-      status: "Completed",
-    },
-    {
-      id: 2,
-      title: "Dental Checkup",
-      provider: "Dr. Hriday Doshi",
-      date: "January 20, 2025",
-      time: "3:00 PM",
-      location: "Dental Wing",
-      status: "Completed",
-    },
-  ];
-
+  const [upcomingAppointments, setUpcomingAppointments] = useState([]);
+  const [pastAppointments, setPastAppointments] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  
   const [showBookingModal, setShowBookingModal] = useState(false);
-  const [bookingStep, setBookingStep] = useState(1);
   const [bookingData, setBookingData] = useState({
-    doctor: "",
+    doctorEmail: "",
     date: "",
     time: "",
-    reason: "",
-    notes: ""
   });
   const [bookingLoading, setBookingLoading] = useState(false);
+  const [bookingError, setBookingError] = useState(null);
 
-  // Mock doctors data
-  const doctors = [
-    { id: 1, name: "Dr. Krish Dhameja", specialization: "General Physician", available: true },
-    { id: 2, name: "Dr. Saarthakk Suri", specialization: "Cardiologist", available: true },
-    { id: 3, name: "Dr. Luke Dsilva", specialization: "General Physician", available: false },
-    { id: 4, name: "Dr. Hriday Doshi", specialization: "Dentist", available: true },
-  ];
+  useEffect(() => {
+    fetchAppointments();
+  }, []);
+
+  async function fetchAppointments() {
+    try {
+      setLoading(true);
+      const response = await getPatientAppointments();
+      const allAppointments = response.data || [];
+      
+      const now = new Date();
+      
+      // Separate upcoming and past appointments
+      const upcoming = allAppointments.filter(appt => {
+        const apptDate = new Date(appt.date);
+        return apptDate >= now || appt.status === 'pending';
+      });
+      
+      const past = allAppointments.filter(appt => {
+        const apptDate = new Date(appt.date);
+        return apptDate < now && appt.status !== 'pending';
+      });
+      
+      setUpcomingAppointments(upcoming);
+      setPastAppointments(past);
+      setError(null);
+    } catch (err) {
+      console.error('Error fetching appointments:', err);
+      setError(err.message);
+      setUpcomingAppointments([]);
+      setPastAppointments([]);
+    } finally {
+      setLoading(false);
+    }
+  }
 
   const availableTimeSlots = [
-    "9:00 AM", "9:30 AM", "10:00 AM", "10:30 AM", "11:00 AM", "11:30 AM",
-    "2:00 PM", "2:30 PM", "3:00 PM", "3:30 PM", "4:00 PM", "4:30 PM"
+    "09:00", "09:30", "10:00", "10:30", "11:00", "11:30",
+    "14:00", "14:30", "15:00", "15:30", "16:00", "16:30"
   ];
 
   const getStatusColor = (status) => {
-    switch (status) {
-      case "Confirmed":
+    switch (status?.toLowerCase()) {
+      case "scheduled":
         return "bg-green-100 text-green-800 border-green-200";
-      case "Scheduled":
-        return "bg-blue-100 text-blue-800 border-blue-200";
-      case "Completed":
+      case "pending":
+        return "bg-yellow-100 text-yellow-800 border-yellow-200";
+      case "completed":
         return "bg-gray-100 text-gray-800 border-gray-200";
+      case "cancelled":
+        return "bg-red-100 text-red-800 border-red-200";
       default:
         return "bg-gray-100 text-gray-800 border-gray-200";
     }
   };
 
   const getStatusIcon = (status) => {
-    switch (status) {
-      case "Confirmed":
+    switch (status?.toLowerCase()) {
+      case "scheduled":
         return "✅";
-      case "Scheduled":
-        return "⏰";
-      case "Completed":
+      case "pending":
+        return "⏳";
+      case "completed":
         return "✅";
+      case "cancelled":
+        return "❌";
       default:
         return "📅";
     }
@@ -107,69 +93,80 @@ export default function AppointmentsPage() {
 
   const handleBookAppointment = () => {
     setShowBookingModal(true);
-    setBookingStep(1);
     setBookingData({
-      doctor: "",
+      doctorEmail: "",
       date: "",
       time: "",
-      reason: "",
-      notes: ""
     });
+    setBookingError(null);
   };
 
-  const handleBookingSubmit = async () => {
+  const handleBookingSubmit = async (e) => {
+    e.preventDefault();
     setBookingLoading(true);
+    setBookingError(null);
 
     try {
-      // Simulate API call delay
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
-      // Create new appointment (frontend only - will be replaced with real API later)
-      const newAppointment = {
-        id: upcomingAppointments.length + 1,
-        title: bookingData.reason || "Consultation",
-        provider: bookingData.doctor,
-        date: new Date(bookingData.date).toLocaleDateString('en-US', { 
-          year: 'numeric', 
-          month: 'long', 
-          day: 'numeric' 
-        }),
-        time: bookingData.time,
-        location: "Main Clinic",
-        status: "Pending"
-      };
+      // Call the API to book appointment
+      const response = await fetch(`${config.API_URL}/appointments/request`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        },
+        body: JSON.stringify({
+          doctorEmail: bookingData.doctorEmail,
+          date: bookingData.date,
+          time: bookingData.time
+        })
+      });
 
-      // Add to upcoming appointments
-      setUpcomingAppointments(prev => [newAppointment, ...prev]);
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to book appointment');
+      }
+
+      // Refresh appointments list
+      await fetchAppointments();
       
       // Reset and close modal
       setShowBookingModal(false);
-      setBookingStep(1);
-      setBookingData({
-        doctor: "",
-        date: "",
-        time: "",
-        reason: "",
-        notes: ""
-      });
-
-      alert("Appointment request sent! The doctor will review your request and confirm via notification.");
+      alert("Appointment request sent! The doctor will review your request.");
       
-    } catch (error) {
-      alert("Failed to book appointment. Please try again.");
+    } catch (err) {
+      console.error('Error booking appointment:', err);
+      setBookingError(err.message);
     } finally {
       setBookingLoading(false);
     }
   };
 
-  const handleCancelAppointment = (appointmentId) => {
-    if (confirm("Are you sure you want to cancel this appointment?")) {
-      setUpcomingAppointments(prev => 
-        prev.filter(appt => appt.id !== appointmentId)
-      );
+  const handleCancelAppointment = async (appointmentId) => {
+    if (!confirm("Are you sure you want to cancel this appointment?")) {
+      return;
+    }
+
+    try {
+      await cancelAppointment(appointmentId);
+      await fetchAppointments(); // Refresh the list
       alert("Appointment cancelled successfully.");
+    } catch (err) {
+      console.error('Error cancelling appointment:', err);
+      alert("Failed to cancel appointment. Please try again.");
     }
   };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <Loader2 className="w-12 h-12 animate-spin text-blue-600 mx-auto" />
+          <p className="mt-4 text-gray-600">Loading appointments...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-6">
@@ -190,6 +187,13 @@ export default function AppointmentsPage() {
           </Button>
         </div>
 
+        {error && (
+          <div className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg">
+            <p className="font-medium">Error loading appointments</p>
+            <p className="text-sm">{error}</p>
+          </div>
+        )}
+
         {/* Upcoming Appointments Section */}
         <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
           <div className="p-6 border-b border-gray-200">
@@ -203,64 +207,68 @@ export default function AppointmentsPage() {
           </div>
 
           <div className="divide-y divide-gray-100">
-            {upcomingAppointments.map((appointment) => (
-              <div key={appointment.id} className="p-6 hover:bg-gray-50 transition-all duration-200 group">
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                  {/* Appointment Info */}
-                  <div className="flex-1">
-                    <div className="flex items-start gap-4">
-                      <div className="w-12 h-12 bg-gradient-to-br from-[#14b8a6] to-emerald-500 rounded-2xl flex items-center justify-center shadow-sm">
-                        <Stethoscope className="w-6 h-6 text-white" />
-                      </div>
-                      
-                      <div className="flex-1">
-                        <div className="flex flex-col sm:flex-row sm:items-center gap-2 mb-3">
-                          <h3 className="text-xl font-semibold text-gray-900 group-hover:text-[#14b8a6] transition-colors">
-                            {appointment.title}
+            {upcomingAppointments.length > 0 ? (
+              upcomingAppointments.map((appointment) => (
+                <div key={appointment._id} className="p-6 hover:bg-gray-50 transition-all duration-200 group">
+                  <div className="flex justify-between items-start">
+                    <div className="flex-1">
+                      <div className="flex items-start justify-between mb-3">
+                        <div>
+                          <h3 className="text-xl font-semibold text-gray-900">
+                            {appointment.doctor?.name ? `Dr. ${appointment.doctor.name}` : 'Doctor TBD'}
                           </h3>
-                          <div className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-medium border ${getStatusColor(appointment.status)}`}>
-                            <span className="text-xs">{getStatusIcon(appointment.status)}</span>
-                            {appointment.status}
+                          <div className="flex items-center gap-2 mt-1">
+                            <span className={`px-3 py-1 rounded-full text-sm font-medium border ${getStatusColor(appointment.status)}`}>
+                              {getStatusIcon(appointment.status)} {appointment.status?.toUpperCase()}
+                            </span>
                           </div>
                         </div>
-                        
-                        <div className="flex items-center gap-2 text-gray-700 mb-3">
-                          <User className="w-4 h-4 text-gray-500" />
-                          <span className="font-medium">{appointment.provider}</span>
-                        </div>
+                      </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
-                          <div className="flex items-center gap-2 text-gray-600">
-                            <Calendar className="w-4 h-4 text-gray-500" />
-                            <span>{appointment.date}</span>
-                          </div>
-                          <div className="flex items-center gap-2 text-gray-600">
-                            <Clock className="w-4 h-4 text-gray-500" />
-                            <span>{appointment.time}</span>
-                          </div>
-                          <div className="flex items-center gap-2 text-gray-600">
-                            <MapPin className="w-4 h-4 text-gray-500" />
-                            <span>{appointment.location}</span>
-                          </div>
+                      <div className="space-y-2 text-gray-600">
+                        <div className="flex items-center gap-2">
+                          <Calendar className="w-4 h-4 text-gray-500" />
+                          <span className="text-sm font-medium">
+                            {new Date(appointment.date).toLocaleDateString('en-US', {
+                              weekday: 'long',
+                              year: 'numeric',
+                              month: 'long',
+                              day: 'numeric'
+                            })}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Clock className="w-4 h-4 text-gray-500" />
+                          <span className="text-sm font-medium">{appointment.time}</span>
                         </div>
                       </div>
                     </div>
-                  </div>
 
-                  {/* Actions */}
-                  <div className="flex flex-col sm:flex-row lg:flex-col gap-2 lg:items-end">
-                    <Button 
-                      onClick={() => handleCancelAppointment(appointment.id)}
-                      variant="ghost" 
-                      size="sm" 
-                      className="text-red-600 hover:text-white hover:bg-red-600 transition-all duration-200 rounded-xl px-4 py-2"
-                    >
-                      Cancel
-                    </Button>
+                    {appointment.status === 'pending' && (
+                      <Button
+                        onClick={() => handleCancelAppointment(appointment._id)}
+                        variant="ghost"
+                        size="sm"
+                        className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                      >
+                        Cancel Request
+                      </Button>
+                    )}
                   </div>
                 </div>
+              ))
+            ) : (
+              <div className="p-12 text-center">
+                <Calendar className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+                <p className="text-gray-600">No upcoming appointments</p>
+                <Button
+                  onClick={handleBookAppointment}
+                  className="mt-4 bg-[#14b8a6] hover:bg-[#14b8a6]/90 text-white"
+                >
+                  Book Your First Appointment
+                </Button>
               </div>
-            ))}
+            )}
           </div>
         </div>
 
@@ -270,261 +278,143 @@ export default function AppointmentsPage() {
             <div className="flex items-center gap-3">
               <div className="w-3 h-8 bg-gray-400 rounded-full"></div>
               <h2 className="text-2xl font-semibold text-gray-900">Past Appointments</h2>
-              <span className="bg-gray-400 text-white text-sm font-medium px-3 py-1 rounded-full">
+              <span className="bg-gray-100 text-gray-800 text-sm font-medium px-3 py-1 rounded-full">
                 {pastAppointments.length}
               </span>
             </div>
           </div>
 
           <div className="divide-y divide-gray-100">
-            {pastAppointments.map((appointment) => (
-              <div key={appointment.id} className="p-6 hover:bg-gray-50 transition-all duration-200 group">
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                  {/* Appointment Info */}
-                  <div className="flex-1">
-                    <div className="flex items-start gap-4">
-                      <div className="w-12 h-12 bg-gradient-to-br from-gray-400 to-gray-600 rounded-2xl flex items-center justify-center shadow-sm">
-                        <Stethoscope className="w-6 h-6 text-white" />
-                      </div>
-                      
-                      <div className="flex-1">
-                        <div className="flex flex-col sm:flex-row sm:items-center gap-2 mb-3">
-                          <h3 className="text-xl font-semibold text-gray-900 group-hover:text-gray-700 transition-colors">
-                            {appointment.title}
-                          </h3>
-                          <div className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-medium border ${getStatusColor(appointment.status)}`}>
-                            <span className="text-xs">{getStatusIcon(appointment.status)}</span>
-                            {appointment.status}
-                          </div>
-                        </div>
-                        
-                        <div className="flex items-center gap-2 text-gray-700 mb-3">
-                          <User className="w-4 h-4 text-gray-500" />
-                          <span className="font-medium">{appointment.provider}</span>
-                        </div>
+            {pastAppointments.length > 0 ? (
+              pastAppointments.map((appointment) => (
+                <div key={appointment._id} className="p-6 hover:bg-gray-50 transition-all duration-200">
+                  <div className="flex justify-between items-start">
+                    <div className="flex-1">
+                      <h3 className="text-xl font-semibold text-gray-900 mb-3">
+                        {appointment.doctor?.name ? `Dr. ${appointment.doctor.name}` : 'Doctor TBD'}
+                      </h3>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
-                          <div className="flex items-center gap-2 text-gray-600">
-                            <Calendar className="w-4 h-4 text-gray-500" />
-                            <span>{appointment.date}</span>
-                          </div>
-                          <div className="flex items-center gap-2 text-gray-600">
-                            <Clock className="w-4 h-4 text-gray-500" />
-                            <span>{appointment.time}</span>
-                          </div>
-                          <div className="flex items-center gap-2 text-gray-600">
-                            <MapPin className="w-4 h-4 text-gray-500" />
-                            <span>{appointment.location}</span>
-                          </div>
+                      <div className="space-y-2 text-gray-600">
+                        <div className="flex items-center gap-2">
+                          <Calendar className="w-4 h-4 text-gray-500" />
+                          <span className="text-sm font-medium">
+                            {new Date(appointment.date).toLocaleDateString()}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Clock className="w-4 h-4 text-gray-500" />
+                          <span className="text-sm font-medium">{appointment.time}</span>
                         </div>
                       </div>
                     </div>
-                  </div>
 
-                  {/* View Details Button */}
-                  <div className="flex justify-end">
-                    <Button 
-                      variant="ghost" 
-                      size="sm" 
-                      className="text-gray-600 hover:text-[#14b8a6] hover:bg-gray-100 transition-all duration-200 rounded-xl px-4 py-2"
-                    >
-                      View Details
-                      <ChevronRight className="w-4 h-4 ml-1" />
-                    </Button>
+                    <span className={`px-3 py-1 rounded-full text-sm font-medium border ${getStatusColor(appointment.status)}`}>
+                      {getStatusIcon(appointment.status)} {appointment.status?.toUpperCase()}
+                    </span>
                   </div>
                 </div>
+              ))
+            ) : (
+              <div className="p-12 text-center">
+                <Calendar className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+                <p className="text-gray-600">No past appointments</p>
               </div>
-            ))}
+            )}
           </div>
         </div>
 
-        {/* Empty State */}
-        {upcomingAppointments.length === 0 && (
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-12 text-center">
-            <div className="w-20 h-20 bg-gray-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
-              <Calendar className="w-10 h-10 text-gray-400" />
-            </div>
-            <h3 className="text-xl font-semibold text-gray-900 mb-2">No upcoming appointments</h3>
-            <p className="text-gray-600 mb-6">Schedule your first appointment to get started</p>
-            <Button 
-              onClick={handleBookAppointment}
-              className="bg-[#14b8a6] hover:bg-[#14b8a6]/90 text-white font-medium px-6 py-2 rounded-xl"
-            >
-              Book Appointment
-            </Button>
-          </div>
-        )}
-
         {/* Booking Modal */}
         {showBookingModal && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-            <div className="bg-white rounded-2xl shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
-              <div className="flex justify-between items-center p-6 border-b border-gray-200">
-                <h3 className="text-xl font-semibold text-gray-900">
-                  {bookingStep === 1 ? "Select Doctor" : 
-                   bookingStep === 2 ? "Choose Date & Time" : 
-                   "Appointment Details"}
-                </h3>
-                <button 
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+            <div className="bg-white rounded-2xl shadow-xl max-w-md w-full p-6">
+              <div className="flex justify-between items-center mb-6">
+                <h2 className="text-2xl font-bold text-gray-900">Book Appointment</h2>
+                <button
                   onClick={() => setShowBookingModal(false)}
-                  className="text-gray-400 hover:text-gray-600 transition-colors"
+                  className="text-gray-500 hover:text-gray-700"
                 >
                   <X className="w-6 h-6" />
                 </button>
               </div>
 
-              <div className="p-6">
-                {bookingStep === 1 && (
-                  <div className="space-y-4">
-                    <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
-                      <Search className="w-5 h-5 text-gray-500" />
-                      <input
-                        type="text"
-                        placeholder="Search doctors..."
-                        className="bg-transparent border-0 focus:ring-0 w-full placeholder-gray-500"
-                      />
-                    </div>
-                    
-                    <div className="space-y-3 max-h-60 overflow-y-auto">
-                      {doctors.map((doctor) => (
-                        <button
-                          key={doctor.id}
-                          onClick={() => {
-                            setBookingData(prev => ({ ...prev, doctor: doctor.name }));
-                            setBookingStep(2);
-                          }}
-                          disabled={!doctor.available}
-                          className="w-full text-left p-4 border border-gray-200 rounded-xl hover:border-[#14b8a6] hover:bg-blue-50 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
-                        >
-                          <div className="flex justify-between items-start">
-                            <div>
-                              <h4 className="font-semibold text-gray-900">{doctor.name}</h4>
-                              <p className="text-sm text-gray-600">{doctor.specialization}</p>
-                            </div>
-                            {doctor.available ? (
-                              <span className="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">Available</span>
-                            ) : (
-                              <span className="bg-gray-100 text-gray-800 text-xs px-2 py-1 rounded-full">Unavailable</span>
-                            )}
-                          </div>
-                        </button>
-                      ))}
-                    </div>
+              <form onSubmit={handleBookingSubmit} className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Doctor's Email <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    value={bookingData.doctorEmail}
+                    onChange={(e) => setBookingData({ ...bookingData, doctorEmail: e.target.value })}
+                    placeholder="doctor@example.com"
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#14b8a6] focus:border-transparent"
+                  />
+                  <p className="text-xs text-gray-500 mt-1">Enter the email address of your doctor</p>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Appointment Date <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="date"
+                    required
+                    min={new Date().toISOString().split('T')[0]}
+                    value={bookingData.date}
+                    onChange={(e) => setBookingData({ ...bookingData, date: e.target.value })}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#14b8a6] focus:border-transparent"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Appointment Time <span className="text-red-500">*</span>
+                  </label>
+                  <select
+                    required
+                    value={bookingData.time}
+                    onChange={(e) => setBookingData({ ...bookingData, time: e.target.value })}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#14b8a6] focus:border-transparent"
+                  >
+                    <option value="">Select a time</option>
+                    {availableTimeSlots.map(time => (
+                      <option key={time} value={time}>{time}</option>
+                    ))}
+                  </select>
+                </div>
+
+                {bookingError && (
+                  <div className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg text-sm">
+                    {bookingError}
                   </div>
                 )}
 
-                {bookingStep === 2 && (
-                  <div className="space-y-4">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Select Date</label>
-                      <input
-                        type="date"
-                        min={new Date().toISOString().split('T')[0]}
-                        value={bookingData.date}
-                        onChange={(e) => setBookingData(prev => ({ ...prev, date: e.target.value }))}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#14b8a6] focus:border-transparent"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Select Time</label>
-                      <div className="grid grid-cols-3 gap-2 max-h-40 overflow-y-auto">
-                        {availableTimeSlots.map((time) => (
-                          <button
-                            key={time}
-                            onClick={() => setBookingData(prev => ({ ...prev, time }))}
-                            className={`p-2 text-sm border rounded-lg transition-all duration-200 ${
-                              bookingData.time === time
-                                ? 'bg-[#14b8a6] text-white border-[#14b8a6]'
-                                : 'border-gray-300 text-gray-700 hover:border-[#14b8a6]'
-                            }`}
-                          >
-                            {time}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="flex gap-3 pt-4">
-                      <Button
-                        variant="outline"
-                        onClick={() => setBookingStep(1)}
-                        className="flex-1 border-gray-300 text-gray-700 hover:bg-gray-50"
-                      >
-                        Back
-                      </Button>
-                      <Button
-                        onClick={() => setBookingStep(3)}
-                        disabled={!bookingData.date || !bookingData.time}
-                        className="flex-1 bg-[#14b8a6] hover:bg-[#14b8a6]/90 text-white disabled:opacity-50"
-                      >
-                        Continue
-                      </Button>
-                    </div>
-                  </div>
-                )}
-
-                {bookingStep === 3 && (
-                  <div className="space-y-4">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Reason for Visit</label>
-                      <input
-                        type="text"
-                        value={bookingData.reason}
-                        onChange={(e) => setBookingData(prev => ({ ...prev, reason: e.target.value }))}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#14b8a6] focus:border-transparent"
-                        placeholder="e.g., General Checkup, Follow-up"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Additional Notes (Optional)</label>
-                      <textarea
-                        value={bookingData.notes}
-                        onChange={(e) => setBookingData(prev => ({ ...prev, notes: e.target.value }))}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#14b8a6] focus:border-transparent"
-                        placeholder="Any specific concerns or symptoms..."
-                        rows="3"
-                      />
-                    </div>
-
-                    {/* Appointment Summary */}
-                    <div className="bg-gray-50 rounded-xl p-4 space-y-2">
-                      <h4 className="font-semibold text-gray-900">Appointment Summary</h4>
-                      <div className="text-sm text-gray-600">
-                        <p><strong>Doctor:</strong> {bookingData.doctor}</p>
-                        <p><strong>Date:</strong> {new Date(bookingData.date).toLocaleDateString()}</p>
-                        <p><strong>Time:</strong> {bookingData.time}</p>
-                        <p><strong>Reason:</strong> {bookingData.reason || "Not specified"}</p>
-                      </div>
-                    </div>
-
-                    <div className="flex gap-3 pt-4">
-                      <Button
-                        variant="outline"
-                        onClick={() => setBookingStep(2)}
-                        className="flex-1 border-gray-300 text-gray-700 hover:bg-gray-50"
-                      >
-                        Back
-                      </Button>
-                      <Button
-                        onClick={handleBookingSubmit}
-                        disabled={bookingLoading}
-                        className="flex-1 bg-[#14b8a6] hover:bg-[#14b8a6]/90 text-white disabled:opacity-50"
-                      >
-                        {bookingLoading ? (
-                          <div className="flex items-center gap-2">
-                            <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                            Booking...
-                          </div>
-                        ) : (
-                          'Confirm Booking'
-                        )}
-                      </Button>
-                    </div>
-                  </div>
-                )}
-              </div>
+                <div className="flex gap-3 mt-6">
+                  <Button
+                    type="submit"
+                    disabled={bookingLoading}
+                    className="flex-1 bg-[#14b8a6] hover:bg-[#14b8a6]/90 text-white font-medium py-2 rounded-xl disabled:opacity-50"
+                  >
+                    {bookingLoading ? (
+                      <>
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        Requesting...
+                      </>
+                    ) : (
+                      'Request Appointment'
+                    )}
+                  </Button>
+                  <Button
+                    type="button"
+                    onClick={() => setShowBookingModal(false)}
+                    variant="outline"
+                    className="flex-1"
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              </form>
             </div>
           </div>
         )}

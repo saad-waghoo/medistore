@@ -1,5 +1,6 @@
-import { LayoutDashboard, Users, FileEdit, ScrollText } from "lucide-react";
+import { LayoutDashboard, Users, FileEdit, ScrollText, LogOut } from "lucide-react";
 import { NavLink } from "react-router-dom";
+import { useAuth } from "@/context/AuthContext";
 
 import {
   Sidebar,
@@ -21,6 +22,7 @@ const items = [
 
 export function AppSidebar() {
   const { open } = useSidebar();
+  const { logout } = useAuth();
 
   return (
     <Sidebar className={open ? "w-64" : "w-16"} collapsible="icon">
@@ -61,6 +63,19 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
+
+      {/* Logout Button */}
+      <div className="mt-auto p-4 border-t border-sidebar-border">
+        <SidebarMenuButton asChild>
+          <button 
+            onClick={logout}
+            className="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors hover:bg-red-50 hover:text-red-600 text-sidebar-foreground w-full"
+          >
+            <LogOut className="h-5 w-5" />
+            {open && <span>Logout</span>}
+          </button>
+        </SidebarMenuButton>
+      </div>
     </Sidebar>
   );
 }

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useSystemLogs } from "@/admin_context/SystemLogsContext";
+import { useSystemLogs } from "../hooks/use-system-logs";
 import { Button } from "@/admin_components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/admin_components/ui/card";
 import {

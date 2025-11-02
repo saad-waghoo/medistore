@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Mail, Lock, Shield } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
+import { login } from "@/lib/api";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -10,6 +12,7 @@ export default function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const navigate = useNavigate();
+  const auth = useAuth();
 
   const handleSignIn = async (e) => {
     e.preventDefault();
@@ -17,24 +20,22 @@ export default function LoginPage() {
     setSubmitting(true);
 
     try {
-      // Simulate login without backend
-      const mockEmail = email.toLowerCase().trim();
-
-      let user = null;
-
-      // Assign role based on email (mock logic)
-      if (mockEmail.includes("admin")) {
-        user = { name: "Admin User", email, role: "admin" };
-        localStorage.setItem("medistore:admin", JSON.stringify(user));
-        navigate("/admin");
-      } else if (mockEmail.includes("doctor")) {
-        user = { name: "Dr. Test User", email, role: "doctor" };
-        localStorage.setItem("medistore:doctor", JSON.stringify(user));
-        navigate("/doctor");
+      const { success, data, token } = await login({ 
+        email: email.toLowerCase().trim(), 
+        password 
+      });
+      
+      if (success && token) {
+        const userData = {
+          name: data.name,
+          email: data.email,
+          role: data.role
+        };
+        
+        // Use the AuthContext login
+        auth.login(userData, token);
       } else {
-        user = { name: "Test Patient", email, role: "patient" };
-        localStorage.setItem("medistore:user", JSON.stringify(user));
-        navigate("/patient");
+        throw new Error('Login failed');
       }
     } catch (err) {
       setError(err.message || "Sign in failed");

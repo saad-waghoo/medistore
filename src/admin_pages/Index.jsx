@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Users, UserPlus, BarChart3 } from "lucide-react";
+import { Users, UserPlus, BarChart3, Calendar, Loader2 } from "lucide-react";
 import { StatCard } from "@/admin_components/StatCard";
 import { Card } from "@/admin_components/ui/card";
 import {
@@ -18,80 +18,115 @@ import {
   DropdownMenuTrigger,
 } from "@/admin_components/ui/dropdown-menu";
 import { Button } from "@/admin_components/ui/button";
+import { useAuth } from "@/context/AuthContext";
+import { getAdminUsers, getAdminAppointments } from "@/lib/api";
 
 export default function Index() {
-  const [adminName, setAdminName] = useState("Admin");
-  const [stats, setStats] = useState({ totalPatients: 0, totalDoctors: 0 });
-  const [lifetimeStats, setLifetimeStats] = useState({ patients: 0, doctors: 0 });
-  const [viewMode, setViewMode] = useState({ patients: "month", doctors: "month" });
+  const { user } = useAuth();
+  const [loading, setLoading] = useState(true);
+  const [stats, setStats] = useState({ 
+    totalPatients: 0, 
+    totalDoctors: 0,
+    totalAppointments: 0,
+    pendingAppointments: 0 
+  });
+  const [viewMode, setViewMode] = useState({ patients: "total", doctors: "total" });
   const [monthlyData, setMonthlyData] = useState([]);
 
-  const getMonthKey = (date) => date.toLocaleString("default", { month: "short", year: "numeric" });
+  useEffect(() => {
+    fetchDashboardData();
+  }, []);
 
-  const generatePatientGrowthData = (currentTotalPatients) => {
-    const growthData = JSON.parse(localStorage.getItem("growthData")) || {};
-    const now = new Date();
-    const currentMonthKey = getMonthKey(now);
-    growthData[currentMonthKey] = { total: currentTotalPatients };
-    const monthKeys = Object.keys(growthData).sort((a, b) => new Date(`1 ${a}`) - new Date(`1 ${b}`));
-    const chartData = monthKeys.map((month) => ({
-      month,
-      total: growthData[month].total,
-    }));
-    const lastSixMonths = chartData.slice(-6);
-    localStorage.setItem("growthData", JSON.stringify(growthData));
-    setMonthlyData(lastSixMonths);
-  };
-
-  const fetchCounts = () => {
+  const fetchDashboardData = async () => {
     try {
-      const saved = localStorage.getItem("users");
-      if (saved) {
-        const users = JSON.parse(saved);
-        const currentUser = JSON.parse(localStorage.getItem("currentUser"));
-        if (currentUser?.name) setAdminName(currentUser.name);
-        const totalPatients = users.filter((u) => u.role?.toLowerCase() === "patient").length;
-        const totalDoctors = users.filter((u) => u.role?.toLowerCase() === "doctor").length;
+      setLoading(true);
+      
+      // Fetch users and appointments from API
+      const [usersRes, appointmentsRes] = await Promise.all([
+        getAdminUsers(),
+        getAdminAppointments(),
+      ]);
 
-        setStats({ totalPatients, totalDoctors });
-        generatePatientGrowthData(totalPatients);
+      const users = usersRes.data || [];
+      const appointments = appointmentsRes.data || [];
 
-        const growthData = JSON.parse(localStorage.getItem("growthData")) || {};
-        const allTimePatients = Math.max(...Object.values(growthData).map((g) => g.total), totalPatients);
-        const lifetimeDoctors = Math.round(totalDoctors + totalPatients * 0.05);
-        setLifetimeStats({ patients: allTimePatients, doctors: lifetimeDoctors });
-      }
-    } catch (err) {
-      console.error("Error loading users:", err);
+      // Calculate stats
+      const patients = users.filter(u => u.role?.toLowerCase() === 'patient');
+      const doctors = users.filter(u => u.role?.toLowerCase() === 'doctor');
+      const pending = appointments.filter(appt => appt.status === 'pending');
+
+      setStats({
+        totalPatients: patients.length,
+        totalDoctors: doctors.length,
+        totalAppointments: appointments.length,
+        pendingAppointments: pending.length,
+      });
+
+      // Generate monthly growth data from user creation dates
+      generateGrowthData(patients);
+    } catch (error) {
+      console.error('Error fetching dashboard data:', error);
+    } finally {
+      setLoading(false);
     }
   };
 
-  useEffect(() => {
-    if (!localStorage.getItem("growthData")) localStorage.setItem("growthData", JSON.stringify({}));
-    fetchCounts();
-    window.addEventListener("storage", fetchCounts);
-    return () => window.removeEventListener("storage", fetchCounts);
-  }, []);
+  const generateGrowthData = (patients) => {
+    // Group patients by month
+    const monthCounts = {};
+    
+    patients.forEach(patient => {
+      if (patient.createdAt) {
+        const date = new Date(patient.createdAt);
+        const monthKey = date.toLocaleString("default", { month: "short", year: "numeric" });
+        monthCounts[monthKey] = (monthCounts[monthKey] || 0) + 1;
+      }
+    });
 
-  useEffect(() => {
-    const saved = JSON.parse(localStorage.getItem("growthData")) || {};
-    const monthKeys = Object.keys(saved).sort((a, b) => new Date(`1 ${a}`) - new Date(`1 ${b}`));
-    const chartData = monthKeys.map((month) => ({
-      month,
-      total: saved[month].total,
-    }));
+    // Convert to chart format and get last 6 months
+    const sortedMonths = Object.keys(monthCounts).sort((a, b) => 
+      new Date(`1 ${a}`) - new Date(`1 ${b}`)
+    );
+
+    // Calculate cumulative totals
+    let cumulative = 0;
+    const chartData = sortedMonths.map(month => {
+      cumulative += monthCounts[month];
+      return {
+        month,
+        total: cumulative,
+      };
+    });
+
+    // Get last 6 months
     setMonthlyData(chartData.slice(-6));
-  }, []);
+  };
 
-  const getDisplayText = (type, monthVal, lifetimeVal) =>
-    viewMode[type] === "month" ? `This Month: ${monthVal}` : `Lifetime: ${lifetimeVal}`;
+  const getDisplayText = (type) => {
+    if (type === "patients") {
+      return `Total: ${stats.totalPatients}`;
+    } else {
+      return `Total: ${stats.totalDoctors}`;
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <Loader2 className="w-12 h-12 animate-spin text-primary mx-auto" />
+          <p className="mt-4 text-gray-600">Loading dashboard...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8">
       {/* Header */}
       <div className="text-center md:text-left">
         <h1 className="text-4xl font-bold text-foreground mb-2 bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
-          {adminName}'s Dashboard
+          {user?.name || 'Admin'}'s Dashboard
         </h1>
         <p className="text-lg text-muted-foreground">
           Welcome back! Here's your system overview and analytics.
@@ -111,50 +146,18 @@ export default function Index() {
           <div className="mt-4 md:mt-0">
             <div className="bg-white/20 backdrop-blur-sm rounded-lg p-4 border border-white/30">
               <p className="text-white font-semibold">Real-time Analytics</p>
-              <p className="text-white/80 text-sm">Updated automatically</p>
+              <p className="text-white/80 text-sm">Updated from database</p>
             </div>
           </div>
         </div>
       </Card>
 
       {/* Stats Section */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {/* Patients */}
         <StatCard
           title="Total Patients"
-          value={
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="secondary"
-                  className="w-full text-lg font-semibold flex justify-between items-center p-6 hover:shadow-md transition-all duration-200"
-                >
-                  {getDisplayText("patients", stats.totalPatients, lifetimeStats.patients)}
-                  <Users className="h-5 w-5 ml-2" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-[220px]">
-                <DropdownMenuItem
-                  onClick={() => setViewMode((prev) => ({ ...prev, patients: "month" }))}
-                  className="cursor-pointer py-3"
-                >
-                  <div className="flex justify-between w-full">
-                    <span>This Month:</span>
-                    <span className="font-semibold">{stats.totalPatients}</span>
-                  </div>
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => setViewMode((prev) => ({ ...prev, patients: "lifetime" }))}
-                  className="cursor-pointer py-3"
-                >
-                  <div className="flex justify-between w-full">
-                    <span>Lifetime:</span>
-                    <span className="font-semibold">{lifetimeStats.patients}</span>
-                  </div>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          }
+          value={stats.totalPatients}
           icon={Users}
           iconColor="blue"
           description="Registered patients in the system"
@@ -163,42 +166,28 @@ export default function Index() {
         {/* Doctors */}
         <StatCard
           title="Total Doctors"
-          value={
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="secondary"
-                  className="w-full text-lg font-semibold flex justify-between items-center p-6 hover:shadow-md transition-all duration-200"
-                >
-                  {getDisplayText("doctors", stats.totalDoctors, lifetimeStats.doctors)}
-                  <UserPlus className="h-5 w-5 ml-2" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-[220px]">
-                <DropdownMenuItem
-                  onClick={() => setViewMode((prev) => ({ ...prev, doctors: "month" }))}
-                  className="cursor-pointer py-3"
-                >
-                  <div className="flex justify-between w-full">
-                    <span>This Month:</span>
-                    <span className="font-semibold">{stats.totalDoctors}</span>
-                  </div>
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => setViewMode((prev) => ({ ...prev, doctors: "lifetime" }))}
-                  className="cursor-pointer py-3"
-                >
-                  <div className="flex justify-between w-full">
-                    <span>Lifetime:</span>
-                    <span className="font-semibold">{lifetimeStats.doctors}</span>
-                  </div>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          }
+          value={stats.totalDoctors}
           icon={UserPlus}
           iconColor="green"
           description="Medical professionals registered"
+        />
+
+        {/* Appointments */}
+        <StatCard
+          title="Total Appointments"
+          value={stats.totalAppointments}
+          icon={Calendar}
+          iconColor="purple"
+          description="All appointments in system"
+        />
+
+        {/* Pending */}
+        <StatCard
+          title="Pending Appointments"
+          value={stats.pendingAppointments}
+          icon={BarChart3}
+          iconColor="orange"
+          description="Awaiting doctor approval"
         />
       </div>
 
@@ -211,7 +200,7 @@ export default function Index() {
           <div>
             <h2 className="text-xl font-bold text-foreground">Patient Growth Trend</h2>
             <p className="text-muted-foreground text-sm">
-              Last 6 months patient registration trend
+              Cumulative patient registration over time
             </p>
           </div>
         </div>
@@ -249,6 +238,29 @@ export default function Index() {
             </div>
           </div>
         )}
+      </Card>
+
+      {/* Quick Stats Summary */}
+      <Card className="p-6 bg-gradient-to-br from-blue-50 to-indigo-50 border-blue-200">
+        <h3 className="text-lg font-semibold text-foreground mb-4">Platform Summary</h3>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="text-center">
+            <p className="text-3xl font-bold text-blue-600">{stats.totalPatients + stats.totalDoctors}</p>
+            <p className="text-sm text-muted-foreground">Total Users</p>
+          </div>
+          <div className="text-center">
+            <p className="text-3xl font-bold text-green-600">{stats.totalDoctors}</p>
+            <p className="text-sm text-muted-foreground">Active Doctors</p>
+          </div>
+          <div className="text-center">
+            <p className="text-3xl font-bold text-purple-600">{stats.totalAppointments}</p>
+            <p className="text-sm text-muted-foreground">Appointments</p>
+          </div>
+          <div className="text-center">
+            <p className="text-3xl font-bold text-orange-600">{stats.pendingAppointments}</p>
+            <p className="text-sm text-muted-foreground">Pending</p>
+          </div>
+        </div>
       </Card>
     </div>
   );

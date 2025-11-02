@@ -4,8 +4,10 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Phone, Mail, MapPin, Calendar, Heart, AlertTriangle, User, Droplets, Calendar as CalendarIcon } from "lucide-react";
 import { register } from "@/lib/api";
+import { useAuth } from "@/context/AuthContext";
 
 export default function RegisterPatient() {
+  const auth = useAuth();
   const [formData, setFormData] = useState({
     // Basic Info
     name: "",
@@ -80,53 +82,19 @@ export default function RegisterPatient() {
       const submitData = {
         ...formData,
         conditions: formData.conditions.filter(condition => condition.trim() !== ""),
-        allergens: formData.allergens.filter(allergen => allergen.trim() !== "")
+        allergens: formData.allergens.filter(allergen => allergen.trim() !== ""),
+        role: "patient" // Set role explicitly for the backend
       };
 
-      // Try remote registration first
-      let user = null;
-      try {
-        user = await register({ role: "patient", ...submitData });
-      } catch (apiErr) {
-        console.warn("Remote register failed — falling back to local user:", apiErr);
+      // Register with backend
+      const { success, data, token } = await register(submitData);
+
+      if (success && token) {
+        // Use the full returned profile data as the authenticated user
+        auth.login(data, token);
+      } else {
+        throw new Error('Registration failed');
       }
-
-      // Fallback to local user creation
-      if (!user) {
-        user = {
-          id: Date.now(),
-          name: submitData.name,
-          email: submitData.email,
-          role: "patient",
-          ...submitData,
-        };
-      }
-
-      // Store patient session (consistent with your login page)
-      localStorage.setItem("medistore:user", JSON.stringify(user));
-
-      // Also add to global users list for admin management
-      try {
-        const saved = JSON.parse(localStorage.getItem("users")) || [];
-        const exists = saved.some((u) => u.email?.toLowerCase() === user.email?.toLowerCase());
-        if (!exists) {
-          const newEntry = {
-            id: user.id || Date.now(),
-            name: user.name,
-            email: user.email,
-            role: "Patient",
-            status: "Active",
-          };
-          saved.push(newEntry);
-          saved.sort((a, b) => a.name.localeCompare(b.name));
-          localStorage.setItem("users", JSON.stringify(saved));
-        }
-      } catch (err) {
-        console.warn("Could not persist users list locally:", err);
-      }
-
-      // Navigate directly to patient dashboard
-      navigate("/patient"); 
     } catch (err) {
       setError(err.message || "Sign up failed");
     } finally {

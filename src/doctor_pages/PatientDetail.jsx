@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import {
   ArrowLeft,
   Mail,
@@ -12,10 +13,14 @@ import {
   Pill,
   X,
   Download,
-  Trash2,
   Upload,
+  Trash2,
+  Edit3,
 } from "lucide-react";
 import { useParams, useNavigate } from "react-router-dom";
+import { usePatientRecords } from "../hooks/use-patient-records";
+import { usePrescriptions } from "../hooks/use-prescriptions";
+import { getPatientById } from "@/lib/api";
 import { Button } from "@/doctor_components/ui/button";
 import { Badge } from "@/doctor_components/ui/badge";
 import {
@@ -24,769 +29,140 @@ import {
   CardHeader,
   CardTitle,
 } from "@/doctor_components/ui/card";
-import { useState } from "react";
-
-// Initial patient data
-const initialPatientData = {
-  "ruhan-naik": {
-    name: "Ruhan Naik",
-    age: 20,
-    gender: "Male",
-    bloodType: "B+",
-    phone: "+91 7738284087",
-    email: "ruhannaik@gmail.com",
-    address: "B1302 Runwal Elegante, Lokhandwala",
-    lastVisit: "March 14th, 2025",
-    nextAppointment: "April 15th, 2025",
-    activeConditions: ["Hypothyroid", "Type 2 diabetes"],
-    allergies: ["Penicillin", "Cashews"],
-    emergencyContact: {
-      primary: "+91 9876543210",
-      primaryRelationship: "Father",
-      backup: "+91 9123456789"
-    },
-    medicalSummary: {
-      patientSince: "January 2023",
-      totalVisits: 12,
-      lastUpdated: "March 14, 2025"
-    },
-    prescriptions: [
-      {
-        id: 1,
-        medication: "Metformin 500mg",
-        dosage: "Twice daily",
-        startDate: "Jan 15, 2024",
-        status: "Active"
-      },
-      {
-        id: 2,
-        medication: "Levothyroxine 50mcg",
-        dosage: "Once daily",
-        startDate: "Mar 1, 2024",
-        status: "Active"
-      }
-    ],
-    clinicalNotes: [
-      {
-        id: 1,
-        date: "March 14, 2025",
-        title: "Regular Checkup",
-        content: "Patient shows good progress with current medication. Blood sugar levels are stable. Continue with prescribed dosage and monitor thyroid levels.",
-        doctor: "Dr. Tushar Maniar"
-      },
-      {
-        id: 2,
-        date: "February 10, 2025",
-        title: "Follow-up Consultation",
-        content: "Adjusted Levothyroxine dosage after latest blood work. Patient reported improved energy levels.",
-        doctor: "Dr. Tushar Maniar"
-      }
-    ],
-    medicalRecords: [
-      {
-        id: 1,
-        title: "Annual Physical",
-        date: "3/15/2024",
-        provider: "Krish Rao",
-        description: "Normal physical examination. Blood pressure slightly elevated.",
-        documents: [
-          { name: "Physical Exam Report.pdf", url: "/documents/physical-report.pdf", type: "pdf" },
-          { name: "Lab Results.pdf", url: "/documents/lab-results.pdf", type: "pdf" }
-        ],
-        status: "Complete",
-      },
-      {
-        id: 2,
-        title: "Follow-up Visit",
-        date: "2/8/2024",
-        provider: "James Ross",
-        description: "Blood sugar levels improved. Continue current medication.",
-        documents: [
-          { name: "Visit Notes.pdf", url: "/documents/visit-notes.pdf", type: "pdf" },
-          { name: "Prescription.pdf", url: "/documents/prescription.pdf", type: "pdf" }
-        ],
-        status: "Complete",
-      },
-    ]
-  },
-  "shreya-sawant": {
-    name: "Shreya Sawant",
-    age: 34,
-    gender: "Female",
-    bloodType: "A+",
-    phone: "+91 9876543210",
-    email: "shreya.sawant@gmail.com",
-    address: "Apartment 204, Palm Heights, Andheri",
-    lastVisit: "September 28th, 2025",
-    nextAppointment: "October 28th, 2025",
-    activeConditions: ["Hypertension"],
-    allergies: ["Sulfa drugs"],
-    emergencyContact: {
-      primary: "+91 9876543211",
-      primaryRelationship: "Husband",
-      backup: "+91 9123456790"
-    },
-    medicalSummary: {
-      patientSince: "March 2024",
-      totalVisits: 6,
-      lastUpdated: "September 28, 2025"
-    },
-    prescriptions: [
-      {
-        id: 1,
-        medication: "Lisinopril 10mg",
-        dosage: "Once daily",
-        startDate: "Mar 20, 2024",
-        status: "Active"
-      }
-    ],
-    clinicalNotes: [
-      {
-        id: 1,
-        date: "September 28, 2025",
-        title: "Blood Pressure Review",
-        content: "BP readings show improvement. Patient advised to continue medication and maintain low-sodium diet.",
-        doctor: "Dr. Tushar Maniar"
-      }
-    ],
-    medicalRecords: [
-      {
-        id: 1,
-        title: "Blood Pressure Check",
-        date: "9/28/2025",
-        provider: "Tushar Maniar",
-        description: "BP readings show improvement. Patient advised to continue medication.",
-        documents: [
-          { name: "BP Report.pdf", url: "/documents/bp-report.pdf", type: "pdf" },
-          { name: "Prescription.pdf", url: "/documents/prescription-2.pdf", type: "pdf" }
-        ],
-        status: "Complete",
-      }
-    ]
-  }
-};
-
-// Modal Components
-const AddPrescriptionModal = ({ isOpen, onClose, onAddPrescription, patientName }) => {
-  const [formData, setFormData] = useState({
-    medication: "",
-    dosage: "",
-    duration: "",
-    notes: "",
-    startDate: new Date().toISOString().split('T')[0]
-  });
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!formData.medication || !formData.dosage) {
-      alert("Please fill in required fields");
-      return;
-    }
-
-    const newPrescription = {
-      id: Date.now(),
-      medication: formData.medication,
-      dosage: formData.dosage,
-      duration: formData.duration,
-      notes: formData.notes,
-      startDate: formData.startDate,
-      status: "Active"
-    };
-
-    onAddPrescription(newPrescription);
-    setFormData({
-      medication: "",
-      dosage: "",
-      duration: "",
-      notes: "",
-      startDate: new Date().toISOString().split('T')[0]
-    });
-    onClose();
-  };
-
-  const handleChange = (field, value) => {
-    setFormData(prev => ({
-      ...prev,
-      [field]: value
-    }));
-  };
-
-  if (!isOpen) return null;
-
-  return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto">
-        <div className="p-6">
-          <div className="flex justify-between items-center mb-4">
-            <h2 className="text-2xl font-bold text-foreground">Prescriptions</h2>
-            <Button variant="ghost" size="sm" onClick={onClose} className="h-8 w-8 p-0">
-              <X className="h-4 w-4" />
-            </Button>
-          </div>
-          <h3 className="text-lg font-semibold text-primary mb-6">Add New Prescription</h3>
-          
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-foreground mb-2">Patient Name</label>
-              <input 
-                type="text" 
-                className="w-full p-3 border border-border rounded-lg bg-background"
-                value={patientName}
-                disabled
-              />
-            </div>
-            
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-foreground mb-2">Medicine Name *</label>
-                <input 
-                  type="text" 
-                  className="w-full p-3 border border-border rounded-lg bg-background"
-                  placeholder="Enter medicine name"
-                  value={formData.medication}
-                  onChange={(e) => handleChange("medication", e.target.value)}
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-foreground mb-2">Dosage *</label>
-                <input 
-                  type="text" 
-                  className="w-full p-3 border border-border rounded-lg bg-background"
-                  placeholder="e.g., 500mg"
-                  value={formData.dosage}
-                  onChange={(e) => handleChange("dosage", e.target.value)}
-                  required
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-foreground mb-2">Duration</label>
-                <input 
-                  type="text" 
-                  className="w-full p-3 border border-border rounded-lg bg-background"
-                  placeholder="e.g., 7 days"
-                  value={formData.duration}
-                  onChange={(e) => handleChange("duration", e.target.value)}
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-foreground mb-2">Start Date</label>
-                <input 
-                  type="date" 
-                  className="w-full p-3 border border-border rounded-lg bg-background"
-                  value={formData.startDate}
-                  onChange={(e) => handleChange("startDate", e.target.value)}
-                />
-              </div>
-            </div>
-            
-            <div>
-              <label className="block text-sm font-medium text-foreground mb-2">Notes (Optional)</label>
-              <textarea 
-                className="w-full p-3 border border-border rounded-lg bg-background min-h-[100px]"
-                placeholder="Additional instructions or notes"
-                value={formData.notes}
-                onChange={(e) => handleChange("notes", e.target.value)}
-              />
-            </div>
-          
-            <div className="h-px bg-border my-6" />
-          
-            <div className="flex gap-3">
-              <Button 
-                type="button"
-                variant="outline" 
-                className="flex-1 py-3"
-                onClick={onClose}
-              >
-                Cancel
-              </Button>
-              <Button 
-                type="submit"
-                className="flex-1 py-3 bg-gradient-to-br from-primary to-blue-600"
-              >
-                Save Prescription
-              </Button>
-            </div>
-          </form>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-const AddNoteModal = ({ isOpen, onClose, onAddNote }) => {
-  const [formData, setFormData] = useState({
-    title: "",
-    date: new Date().toISOString().split('T')[0],
-    content: ""
-  });
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!formData.title || !formData.content) {
-      alert("Please fill in required fields");
-      return;
-    }
-
-    const newNote = {
-      id: Date.now(),
-      title: formData.title,
-      date: new Date(formData.date).toLocaleDateString('en-US', { 
-        year: 'numeric', 
-        month: 'long', 
-        day: 'numeric' 
-      }),
-      content: formData.content,
-      doctor: "Dr. Tushar Maniar"
-    };
-
-    onAddNote(newNote);
-    setFormData({
-      title: "",
-      date: new Date().toISOString().split('T')[0],
-      content: ""
-    });
-    onClose();
-  };
-
-  const handleChange = (field, value) => {
-    setFormData(prev => ({
-      ...prev,
-      [field]: value
-    }));
-  };
-
-  if (!isOpen) return null;
-
-  return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-        <div className="p-6">
-          <div className="flex justify-between items-center mb-4">
-            <h2 className="text-2xl font-bold text-foreground">Add Clinical Note</h2>
-            <Button variant="ghost" size="sm" onClick={onClose} className="h-8 w-8 p-0">
-              <X className="h-4 w-4" />
-            </Button>
-          </div>
-          
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-foreground mb-2">Title *</label>
-                <input 
-                  type="text" 
-                  className="w-full p-3 border border-border rounded-lg bg-background"
-                  placeholder="Enter note title"
-                  value={formData.title}
-                  onChange={(e) => handleChange("title", e.target.value)}
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-foreground mb-2">Date *</label>
-                <input 
-                  type="date" 
-                  className="w-full p-3 border border-border rounded-lg bg-background"
-                  value={formData.date}
-                  onChange={(e) => handleChange("date", e.target.value)}
-                  required
-                />
-              </div>
-            </div>
-            
-            <div>
-              <label className="block text-sm font-medium text-foreground mb-2">Clinical Notes *</label>
-              <textarea 
-                className="w-full p-3 border border-border rounded-lg bg-background min-h-[200px]"
-                placeholder="Enter detailed clinical notes, observations, and recommendations..."
-                value={formData.content}
-                onChange={(e) => handleChange("content", e.target.value)}
-                required
-              />
-            </div>
-          
-            <div className="h-px bg-border my-6" />
-          
-            <div className="flex gap-3">
-              <Button 
-                type="button"
-                variant="outline" 
-                className="flex-1 py-3"
-                onClick={onClose}
-              >
-                Cancel
-              </Button>
-              <Button 
-                type="submit"
-                className="flex-1 py-3 bg-gradient-to-br from-primary to-blue-600"
-              >
-                Save Note
-              </Button>
-            </div>
-          </form>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-const AddRecordModal = ({ isOpen, onClose, onAddRecord }) => {
-  const [formData, setFormData] = useState({
-    title: "",
-    date: new Date().toISOString().split('T')[0],
-    provider: "",
-    description: "",
-  });
-  const [files, setFiles] = useState([]);
-  const [uploading, setUploading] = useState(false);
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!formData.title || files.length === 0) {
-      alert("Please fill in required fields and upload at least one file");
-      return;
-    }
-
-    setUploading(true);
-
-    try {
-      // Simulate file upload - replace with actual API call
-      const uploadedDocuments = await Promise.all(
-        files.map(async (file) => {
-          // In real implementation, you would upload to your backend here
-          // const formData = new FormData();
-          // formData.append('file', file);
-          // const response = await fetch('/api/upload', { method: 'POST', body: formData });
-          // const result = await response.json();
-          
-          // Simulate upload delay
-          await new Promise(resolve => setTimeout(resolve, 1000));
-          
-          return {
-            name: file.name,
-            url: URL.createObjectURL(file), // Temporary URL for demo
-            type: file.type,
-            size: file.size,
-            uploadedAt: new Date().toISOString()
-          };
-        })
-      );
-
-      const newRecord = {
-        id: Date.now(),
-        title: formData.title,
-        date: new Date(formData.date).toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: 'numeric' }),
-        provider: formData.provider || "Dr. Tushar Maniar",
-        description: formData.description,
-        documents: uploadedDocuments,
-        status: "Complete",
-      };
-
-      onAddRecord(newRecord);
-      setFormData({
-        title: "",
-        date: new Date().toISOString().split('T')[0],
-        provider: "",
-        description: "",
-      });
-      setFiles([]);
-      onClose();
-    } catch (error) {
-      alert("Failed to upload files. Please try again.");
-      console.error("Upload error:", error);
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const handleChange = (field, value) => {
-    setFormData(prev => ({
-      ...prev,
-      [field]: value
-    }));
-  };
-
-  const handleFileUpload = (event) => {
-    const selectedFiles = Array.from(event.target.files);
-    
-    // Validate file types and size
-    const validFiles = selectedFiles.filter(file => {
-      const isValidType = ['application/pdf', 'image/jpeg', 'image/png', 'image/jpg'].includes(file.type);
-      const isValidSize = file.size <= 5 * 1024 * 1024; // 5MB limit
-      
-      if (!isValidType) {
-        alert(`File ${file.name} is not a supported format. Please upload PDF, JPG, or PNG files.`);
-        return false;
-      }
-      
-      if (!isValidSize) {
-        alert(`File ${file.name} is too large. Maximum size is 5MB.`);
-        return false;
-      }
-      
-      return true;
-    });
-    
-    setFiles(prev => [...prev, ...validFiles]);
-  };
-
-  const handleFileRemove = (index) => {
-    setFiles(prev => prev.filter((_, i) => i !== index));
-  };
-
-  const getFileIcon = (file) => {
-    if (file.type === 'application/pdf') return '📄';
-    if (file.type.startsWith('image/')) return '🖼️';
-    return '📎';
-  };
-
-  if (!isOpen) return null;
-
-  return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-        <div className="p-6">
-          <div className="flex justify-between items-center mb-4">
-            <h2 className="text-2xl font-bold text-foreground">Upload Medical Record</h2>
-            <Button variant="ghost" size="sm" onClick={onClose} className="h-8 w-8 p-0">
-              <X className="h-4 w-4" />
-            </Button>
-          </div>
-          
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div>
-              <label className="block text-sm font-medium text-foreground mb-2">Record Title *</label>
-              <input 
-                type="text" 
-                className="w-full p-3 border border-border rounded-lg bg-background"
-                placeholder="e.g., Lab Results, Prescription"
-                value={formData.title}
-                onChange={(e) => handleChange("title", e.target.value)}
-                required
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-foreground mb-2">Date *</label>
-                <input 
-                  type="date" 
-                  className="w-full p-3 border border-border rounded-lg bg-background"
-                  value={formData.date}
-                  onChange={(e) => handleChange("date", e.target.value)}
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-foreground mb-2">Provider (Optional)</label>
-                <input 
-                  type="text" 
-                  className="w-full p-3 border border-border rounded-lg bg-background"
-                  placeholder="e.g., Dr. Smith"
-                  value={formData.provider}
-                  onChange={(e) => handleChange("provider", e.target.value)}
-                />
-              </div>
-            </div>
-            
-            <div>
-              <label className="block text-sm font-medium text-foreground mb-2">Description (Optional)</label>
-              <textarea 
-                className="w-full p-3 border border-border rounded-lg bg-background min-h-[100px]"
-                placeholder="Brief description of this record"
-                value={formData.description}
-                onChange={(e) => handleChange("description", e.target.value)}
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-foreground mb-2">
-                Upload Documents *
-                <span className="text-sm text-muted-foreground ml-2">
-                  Supported formats: PDF, JPG, PNG (Max 5MB each)
-                </span>
-              </label>
-              
-              <div className="border-2 border-dashed border-border rounded-lg p-6 text-center">
-                <input
-                  type="file"
-                  multiple
-                  accept=".pdf,.jpg,.jpeg,.png"
-                  onChange={handleFileUpload}
-                  className="hidden"
-                  id="file-upload"
-                />
-                <label
-                  htmlFor="file-upload"
-                  className="cursor-pointer flex flex-col items-center justify-center space-y-2"
-                >
-                  <Upload className="h-8 w-8 text-muted-foreground" />
-                  <div>
-                    <span className="text-primary font-medium">Click to upload</span>
-                    <span className="text-muted-foreground"> or drag and drop</span>
-                  </div>
-                  <p className="text-sm text-muted-foreground">
-                    PDF, JPG, PNG up to 5MB
-                  </p>
-                </label>
-              </div>
-
-              {/* Uploaded files list */}
-              {files.length > 0 && (
-                <div className="mt-4 space-y-2">
-                  <p className="text-sm font-medium text-foreground">Selected files:</p>
-                  {files.map((file, index) => (
-                    <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                      <div className="flex items-center gap-3">
-                        <span className="text-lg">{getFileIcon(file)}</span>
-                        <div>
-                          <p className="text-sm font-medium">{file.name}</p>
-                          <p className="text-xs text-muted-foreground">
-                            {(file.size / 1024 / 1024).toFixed(2)} MB
-                          </p>
-                        </div>
-                      </div>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleFileRemove(index)}
-                        className="h-6 w-6 p-0 text-red-500"
-                      >
-                        <X className="h-3 w-3" />
-                      </Button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          
-            <div className="h-px bg-border my-6" />
-          
-            <div className="flex gap-3">
-              <Button 
-                type="button"
-                variant="outline" 
-                className="flex-1 py-3"
-                onClick={onClose}
-                disabled={uploading}
-              >
-                Cancel
-              </Button>
-              <Button 
-                type="submit"
-                className="flex-1 py-3 bg-gradient-to-br from-primary to-blue-600"
-                disabled={uploading}
-              >
-                {uploading ? (
-                  <div className="flex items-center gap-2">
-                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    Uploading...
-                  </div>
-                ) : (
-                  'Upload Record'
-                )}
-              </Button>
-            </div>
-          </form>
-        </div>
-      </div>
-    </div>
-  );
-};
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/doctor_components/ui/dialog";
+import { Input } from "@/doctor_components/ui/input";
+import { Label } from "@/doctor_components/ui/label";
+import { AddPrescriptionDialog } from "../doctor_components/AddPrescriptionDialog";
 
 const PatientDetail = () => {
   const { patientId } = useParams();
   const navigate = useNavigate();
-  const [patients, setPatients] = useState(initialPatientData);
+  const { records, loading: recordsLoading, error: recordsError, addRecord } = usePatientRecords(patientId);
+  const { prescriptions, loading: prescriptionsLoading, error: prescriptionsError, addPrescription } = usePrescriptions(patientId);
+  
   const [showPrescriptionModal, setShowPrescriptionModal] = useState(false);
   const [showNoteModal, setShowNoteModal] = useState(false);
   const [showRecordModal, setShowRecordModal] = useState(false);
+  const [patientInfo, setPatientInfo] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [recordFormData, setRecordFormData] = useState({
+    title: "",
+    description: "",
+    date: new Date().toISOString().split('T')[0],
+    notes: "",
+    attachments: []
+  });
+  const [selectedFiles, setSelectedFiles] = useState([]);
+  const [submittingRecord, setSubmittingRecord] = useState(false);
 
-  const patient = patients[patientId];
-
-  const handleAddPrescription = (newPrescription) => {
-    setPatients(prev => ({
-      ...prev,
-      [patientId]: {
-        ...prev[patientId],
-        prescriptions: [...prev[patientId].prescriptions, newPrescription]
+  useEffect(() => {
+    const fetchPatientDetails = async () => {
+      try {
+        const response = await getPatientById(patientId);
+        setPatientInfo(response.data);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
       }
-    }));
-  };
+    };
 
-  const handleAddNote = (newNote) => {
-    setPatients(prev => ({
-      ...prev,
-      [patientId]: {
-        ...prev[patientId],
-        clinicalNotes: [newNote, ...prev[patientId].clinicalNotes]
-      }
-    }));
-  };
+    fetchPatientDetails();
+  }, [patientId]);
 
-  const handleAddRecord = (newRecord) => {
-    setPatients(prev => ({
-      ...prev,
-      [patientId]: {
-        ...prev[patientId],
-        medicalRecords: [newRecord, ...prev[patientId].medicalRecords]
-      }
-    }));
-  };
-
-  const handleRemovePrescription = (prescriptionId) => {
-    if (window.confirm("Are you sure you want to remove this prescription?")) {
-      setPatients(prev => ({
-        ...prev,
-        [patientId]: {
-          ...prev[patientId],
-          prescriptions: prev[patientId].prescriptions.filter(p => p.id !== prescriptionId)
-        }
-      }));
+  const handleAddPrescription = async (prescriptionData) => {
+    try {
+      await addPrescription(prescriptionData);
+      setShowPrescriptionModal(false);
+    } catch (err) {
+      console.error('Error adding prescription:', err);
+      alert('Failed to add prescription');
     }
   };
 
-  const handleRemoveNote = (noteId) => {
-    if (window.confirm("Are you sure you want to remove this note?")) {
-      setPatients(prev => ({
-        ...prev,
-        [patientId]: {
-          ...prev[patientId],
-          clinicalNotes: prev[patientId].clinicalNotes.filter(n => n.id !== noteId)
-        }
-      }));
+  const handleFileChange = (e) => {
+    const files = Array.from(e.target.files);
+    
+    const filePromises = files.map(file => {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          resolve({
+            filename: event.target.result,
+            originalName: file.name,
+            fileType: file.type,
+            fileSize: file.size
+          });
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    });
+
+    Promise.all(filePromises).then(processedFiles => {
+      setSelectedFiles([...selectedFiles, ...processedFiles]);
+      setRecordFormData({
+        ...recordFormData,
+        attachments: [...recordFormData.attachments, ...processedFiles]
+      });
+    });
+  };
+
+  const removeFile = (index) => {
+    const newFiles = selectedFiles.filter((_, i) => i !== index);
+    setSelectedFiles(newFiles);
+    setRecordFormData({
+      ...recordFormData,
+      attachments: newFiles
+    });
+  };
+
+  const handleAddRecord = async (e) => {
+    e.preventDefault();
+    setSubmittingRecord(true);
+    
+    try {
+      await addRecord(recordFormData);
+      setShowRecordModal(false);
+      setRecordFormData({
+        title: "",
+        description: "",
+        date: new Date().toISOString().split('T')[0],
+        notes: "",
+        attachments: []
+      });
+      setSelectedFiles([]);
+      alert('Medical record added successfully!');
+    } catch (err) {
+      console.error('Error adding record:', err);
+      alert('Failed to add medical record');
+    } finally {
+      setSubmittingRecord(false);
     }
   };
 
-  const handleRemoveRecord = (recordId) => {
-    if (window.confirm("Are you sure you want to remove this medical record?")) {
-      setPatients(prev => ({
-        ...prev,
-        [patientId]: {
-          ...prev[patientId],
-          medicalRecords: prev[patientId].medicalRecords.filter(r => r.id !== recordId)
-        }
-      }));
-    }
-  };
+  if (loading || recordsLoading || prescriptionsLoading) {
+    return <div className="flex items-center justify-center h-screen">Loading patient information...</div>;
+  }
 
-  const handleDownloadDocument = (document) => {
-    // In real implementation, this would download from your backend
-    // For demo, we'll create a temporary download link
-    const link = document.createElement('a');
-    link.href = document.url;
-    link.download = document.name;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
+  if (error || recordsError || prescriptionsError) {
+    return (
+      <div className="flex flex-col items-center justify-center h-screen">
+        <p className="text-red-500 mb-4">Error: {error || recordsError || prescriptionsError}</p>
+        <Button onClick={() => window.location.reload()}>Retry</Button>
+      </div>
+    );
+  }
 
-  if (!patient) {
+  if (!patientInfo) {
     return (
       <div className="min-h-screen bg-background p-8">
         <p>Patient not found</p>
@@ -807,9 +183,9 @@ const PatientDetail = () => {
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <div>
-            <h1 className="text-3xl lg:text-4xl font-bold text-foreground">{patient.name}</h1>
+            <h1 className="text-3xl lg:text-4xl font-bold text-foreground">{patientInfo.name}</h1>
             <p className="text-muted-foreground mt-1">
-              {patient.age} years old - {patient.gender} - Blood type {patient.bloodType}
+              {patientInfo.age} years old - {patientInfo.gender} - Blood type {patientInfo.bloodType}
             </p>
           </div>
         </div>
@@ -822,110 +198,98 @@ const PatientDetail = () => {
               <CardContent className="p-6 space-y-4">
                 <div className="flex items-center gap-3">
                   <Phone className="h-4 w-4 text-primary" />
-                  <span className="text-sm">{patient.phone}</span>
+                  <span className="text-sm">{patientInfo.phone}</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <Mail className="h-4 w-4 text-primary" />
-                  <span className="text-sm">{patient.email}</span>
+                  <span className="text-sm">{patientInfo.email}</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <MapPin className="h-4 w-4 text-primary" />
-                  <span className="text-sm">{patient.address}</span>
+                  <span className="text-sm">{patientInfo.address}</span>
                 </div>
               </CardContent>
             </Card>
 
-            <div className="h-px bg-border/50" />
+            {/* Medical Records */}
+            <Card className="bg-white/80 backdrop-blur-sm border-border/50 shadow-lg">
+              <CardHeader className="flex flex-row items-center justify-between">
+                <CardTitle className="flex items-center gap-2">
+                  <FileText className="h-5 w-5 text-primary" />
+                  Medical Records
+                </CardTitle>
+                <Button 
+                  onClick={() => setShowRecordModal(true)}
+                  className="bg-gradient-to-br from-primary to-blue-600"
+                >
+                  <Upload className="h-4 w-4 mr-2" />
+                  Add Record
+                </Button>
+              </CardHeader>
+              <CardContent>
+                {records.length === 0 ? (
+                  <p className="text-muted-foreground text-center py-8">No medical records yet</p>
+                ) : (
+                  <div className="space-y-6">
+                    {records.map((record) => (
+                      <div key={record._id} className="p-6 bg-gradient-to-br from-blue-50 to-purple-50 rounded-xl border border-blue-200 hover:shadow-md transition-shadow">
+                        <div className="flex justify-between items-start mb-4">
+                          <div>
+                            <h3 className="text-lg font-semibold text-blue-800">{record.title}</h3>
+                            <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
+                              <div className="flex items-center gap-1">
+                                <Calendar className="w-4 h-4" />
+                                {new Date(record.date).toLocaleDateString()}
+                              </div>
+                              <span>• {record.provider}</span>
+                            </div>
+                          </div>
+                          <Badge variant="outline" className="bg-green-100 text-green-800 border-green-200">
+                            {record.status}
+                          </Badge>
+                        </div>
 
-            {/* Last Visit */}
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold text-foreground">Last Visit</h2>
-              <Card className="bg-white/80 backdrop-blur-sm border-border/50 shadow-lg">
-                <CardContent className="p-6">
-                  <div className="flex items-center gap-3 mb-3">
-                    <Calendar className="h-5 w-5 text-primary" />
-                    <span className="text-lg font-semibold">{patient.lastVisit}</span>
-                  </div>
-                  <p className="text-muted-foreground">Next appointment scheduled</p>
-                  <p className="text-lg font-medium text-primary">{patient.nextAppointment}</p>
-                </CardContent>
-              </Card>
-            </div>
+                        <p className="text-foreground mb-4">{record.description}</p>
 
-            <div className="h-px bg-border/50" />
+                        {record.notes && (
+                          <div className="mt-4 p-4 bg-white rounded-lg border border-blue-200">
+                            <p className="text-sm font-medium text-gray-700 mb-1">Clinical Notes:</p>
+                            <p className="text-sm text-gray-600">{record.notes}</p>
+                          </div>
+                        )}
 
-            {/* Active Conditions */}
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold text-foreground">Active Conditions</h2>
-              <Card className="bg-white/80 backdrop-blur-sm border-border/50 shadow-lg">
-                <CardContent className="p-6">
-                  <div className="space-y-3">
-                    {patient.activeConditions.map((condition, index) => (
-                      <div key={index} className="flex items-center gap-3">
-                        <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                        <span>{condition}</span>
+                        {record.attachments && record.attachments.length > 0 && (
+                          <div className="mt-4 p-4 bg-white rounded-lg border border-blue-200">
+                            <p className="text-sm font-medium text-blue-900 mb-2">Attachments:</p>
+                            <div className="space-y-2">
+                              {record.attachments.map((file, idx) => (
+                                <div key={idx} className="flex items-center gap-2">
+                                  <FileText className="w-4 h-4 text-blue-600" />
+                                  <a
+                                    href={file.filename}
+                                    download={file.originalName}
+                                    className="text-sm text-blue-600 hover:text-blue-800 hover:underline"
+                                  >
+                                    {file.originalName}
+                                  </a>
+                                  <span className="text-xs text-gray-500">
+                                    ({(file.fileSize / 1024).toFixed(1)} KB)
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>
-                  <div className="mt-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
-                    <p className="text-sm text-blue-800 font-medium">
-                      {patient.activeConditions.length} active conditions
-                    </p>
-                    <p className="text-sm text-blue-600">Regular monitoring required</p>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-
-            <div className="h-px bg-border/50" />
-
-            {/* Known Allergens */}
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold text-foreground">Known Allergens</h2>
-              <Card className="bg-white/80 backdrop-blur-sm border-border/50 shadow-lg">
-                <CardContent className="p-6">
-                  <div className="space-y-3">
-                    {patient.allergies.map((allergy, index) => (
-                      <div key={index} className="flex items-center gap-3">
-                        <AlertTriangle className="h-4 w-4 text-red-500" />
-                        <span className="text-red-700 font-medium">{allergy}</span>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="mt-4 p-3 bg-red-50 rounded-lg border border-red-200">
-                    <p className="text-sm text-red-800 font-medium">
-                      {patient.allergies.length} known allergens
-                    </p>
-                    <p className="text-sm text-red-600">Critical information</p>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
+                )}
+              </CardContent>
+            </Card>
           </div>
 
-          {/* Right Column - Emergency & Summary */}
+          {/* Right Column - Prescriptions & Summary */}
           <div className="space-y-6">
-            {/* Emergency Contact */}
-            <Card className="bg-white/80 backdrop-blur-sm border-border/50 shadow-lg">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <User className="h-5 w-5 text-primary" />
-                  Emergency Contact
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div>
-                  <p className="text-sm text-muted-foreground mb-1">Primary Contact</p>
-                  <p className="font-medium">{patient.emergencyContact.primary}</p>
-                  <p className="text-sm text-muted-foreground">{patient.emergencyContact.primaryRelationship}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground mb-1">Backup Contact</p>
-                  <p className="font-medium">{patient.emergencyContact.backup}</p>
-                </div>
-              </CardContent>
-            </Card>
-
             {/* Medical Summary */}
             <Card className="bg-white/80 backdrop-blur-sm border-border/50 shadow-lg">
               <CardHeader>
@@ -937,15 +301,23 @@ const PatientDetail = () => {
               <CardContent className="space-y-4">
                 <div>
                   <p className="text-sm text-muted-foreground mb-1">Patient Since</p>
-                  <p className="font-medium">{patient.medicalSummary.patientSince}</p>
+                  <p className="font-medium">{new Date(patientInfo.registeredDate).toLocaleDateString()}</p>
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground mb-1">Total Visits</p>
-                  <p className="font-medium">{patient.medicalSummary.totalVisits} visits</p>
+                  <p className="text-sm text-muted-foreground mb-1">Active Conditions</p>
+                  <div className="space-y-2">
+                    {patientInfo.conditions?.map((condition, index) => (
+                      <p key={index} className="font-medium">{condition}</p>
+                    ))}
+                  </div>
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground mb-1">Last Updated</p>
-                  <p className="font-medium">{patient.medicalSummary.lastUpdated}</p>
+                  <p className="text-sm text-muted-foreground mb-1">Allergies</p>
+                  <div className="space-y-2">
+                    {patientInfo.allergies?.map((allergy, index) => (
+                      <p key={index} className="font-medium text-red-600">{allergy}</p>
+                    ))}
+                  </div>
                 </div>
               </CardContent>
             </Card>
@@ -966,23 +338,16 @@ const PatientDetail = () => {
                 </Button>
               </CardHeader>
               <CardContent className="space-y-4">
-                {patient.prescriptions.length === 0 ? (
+                {prescriptions.length === 0 ? (
                   <p className="text-muted-foreground text-center py-4">No prescriptions yet</p>
                 ) : (
-                  patient.prescriptions.map((prescription) => (
-                    <div key={prescription.id} className="p-3 bg-green-50 rounded-lg border border-green-200 relative group">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="absolute -top-2 -right-2 h-6 w-6 p-0 opacity-0 group-hover:opacity-100 transition-opacity bg-red-100 hover:bg-red-200 text-red-600"
-                        onClick={() => handleRemovePrescription(prescription.id)}
-                      >
-                        <X className="h-3 w-3" />
-                      </Button>
+                  prescriptions.map((prescription) => (
+                    <div key={prescription._id} className="p-3 bg-green-50 rounded-lg border border-green-200">
                       <p className="font-medium text-green-800">{prescription.medication}</p>
                       <p className="text-sm text-green-600">{prescription.dosage}</p>
                       <p className="text-xs text-muted-foreground mt-1">
-                        Since {prescription.startDate} {prescription.duration && `• ${prescription.duration}`}
+                        Since {new Date(prescription.startDate).toLocaleDateString()}
+                        {prescription.duration && ` • ${prescription.duration}`}
                       </p>
                       {prescription.notes && (
                         <p className="text-xs text-green-700 mt-1">{prescription.notes}</p>
@@ -997,158 +362,144 @@ const PatientDetail = () => {
             </Card>
           </div>
         </div>
-
-        {/* Medical Records - Full Width */}
-        <div className="mt-8">
-          <Card className="bg-white/80 backdrop-blur-sm border-border/50 shadow-lg">
-            <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle className="flex items-center gap-2">
-                <FileText className="h-5 w-5 text-primary" />
-                Medical Records
-              </CardTitle>
-              <Button 
-                onClick={() => setShowRecordModal(true)}
-                className="bg-gradient-to-br from-primary to-blue-600"
-              >
-                <Upload className="h-4 w-4 mr-2" />
-                Add Record
-              </Button>
-            </CardHeader>
-            <CardContent>
-              {patient.medicalRecords.length === 0 ? (
-                <p className="text-muted-foreground text-center py-8">No medical records yet</p>
-              ) : (
-                <div className="space-y-6">
-                  {patient.medicalRecords.map((record) => (
-                    <div key={record.id} className="p-6 bg-gradient-to-br from-blue-50 to-purple-50 rounded-xl border border-blue-200 hover:shadow-md transition-shadow relative group">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="absolute -top-2 -right-2 h-6 w-6 p-0 opacity-0 group-hover:opacity-100 transition-opacity bg-red-100 hover:bg-red-200 text-red-600"
-                        onClick={() => handleRemoveRecord(record.id)}
-                      >
-                        <Trash2 className="h-3 w-3" />
-                      </Button>
-                      
-                      <div className="flex justify-between items-start mb-4">
-                        <div>
-                          <h3 className="text-lg font-semibold text-blue-800">{record.title}</h3>
-                          <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
-                            <div className="flex items-center gap-1">
-                              <Calendar className="w-4 h-4" />
-                              {record.date}
-                            </div>
-                            <span>• Dr. {record.provider}</span>
-                          </div>
-                        </div>
-                        <Badge variant="completed" className="bg-green-100 text-green-800 border-green-200">
-                          {record.status}
-                        </Badge>
-                      </div>
-
-                      <p className="text-foreground mb-4">{record.description}</p>
-
-                      <div className="flex justify-between items-center">
-                        <div className="flex gap-3">
-                          <span className="text-sm text-muted-foreground">Documents:</span>
-                          {record.documents.map((doc, idx) => (
-                            <button
-                              key={idx}
-                              onClick={() => handleDownloadDocument(doc)}
-                              className="text-sm text-primary hover:underline font-medium flex items-center gap-1"
-                            >
-                              {doc.type === 'application/pdf' ? '📄' : '🖼️'}
-                              {doc.name}
-                            </button>
-                          ))}
-                        </div>
-                        <div className="flex gap-2">
-                          <Button variant="ghost" size="sm" className="text-foreground">
-                            <Download className="w-4 h-4 mr-2" />
-                            Download All
-                          </Button>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Clinical Notes - Full Width */}
-        <div className="mt-8">
-          <Card className="bg-white/80 backdrop-blur-sm border-border/50 shadow-lg">
-            <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle className="flex items-center gap-2">
-                <FileText className="h-5 w-5 text-primary" />
-                Clinical Notes
-              </CardTitle>
-              <Button 
-                onClick={() => setShowNoteModal(true)}
-                className="bg-gradient-to-br from-primary to-blue-600"
-              >
-                <Plus className="h-4 w-4 mr-2" />
-                Add Note
-              </Button>
-            </CardHeader>
-            <CardContent>
-              {patient.clinicalNotes.length === 0 ? (
-                <p className="text-muted-foreground text-center py-8">No clinical notes yet</p>
-              ) : (
-                <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-                  {patient.clinicalNotes.map((note) => (
-                    <div key={note.id} className="p-4 bg-gradient-to-br from-purple-50 to-blue-50 rounded-xl border border-purple-200 hover:shadow-md transition-shadow relative group">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="absolute -top-2 -right-2 h-6 w-6 p-0 opacity-0 group-hover:opacity-100 transition-opacity bg-red-100 hover:bg-red-200 text-red-600"
-                        onClick={() => handleRemoveNote(note.id)}
-                      >
-                        <X className="h-3 w-3" />
-                      </Button>
-                      <div className="flex justify-between items-start mb-3">
-                        <h3 className="font-semibold text-purple-800">{note.title}</h3>
-                        <span className="text-xs text-muted-foreground bg-white px-2 py-1 rounded-full">
-                          {note.date}
-                        </span>
-                      </div>
-                      <p className="text-sm text-purple-700 mb-3 line-clamp-4">
-                        {note.content}
-                      </p>
-                      <div className="flex justify-between items-center">
-                        <span className="text-xs text-muted-foreground">— {note.doctor}</span>
-                        <Button variant="ghost" size="sm" className="h-6 text-xs">
-                          View Full
-                        </Button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </div>
       </div>
 
-      {/* Modals */}
-      <AddPrescriptionModal 
-        isOpen={showPrescriptionModal} 
-        onClose={() => setShowPrescriptionModal(false)}
-        onAddPrescription={handleAddPrescription}
-        patientName={patient.name}
+      {/* Add Prescription Dialog */}
+      <AddPrescriptionDialog
+        open={showPrescriptionModal}
+        onOpenChange={setShowPrescriptionModal}
+        onSubmit={handleAddPrescription}
       />
-      <AddNoteModal 
-        isOpen={showNoteModal} 
-        onClose={() => setShowNoteModal(false)}
-        onAddNote={handleAddNote}
-      />
-      <AddRecordModal 
-        isOpen={showRecordModal} 
-        onClose={() => setShowRecordModal(false)}
-        onAddRecord={handleAddRecord}
-      />
+
+      {/* Add Medical Record Dialog */}
+      {showRecordModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl shadow-xl max-w-2xl w-full p-6 max-h-[90vh] overflow-y-auto">
+            <div className="flex justify-between items-center mb-6">
+              <h2 className="text-2xl font-bold text-gray-900">Add Medical Record</h2>
+              <button
+                onClick={() => setShowRecordModal(false)}
+                className="text-gray-500 hover:text-gray-700"
+              >
+                <X className="w-6 h-6" />
+              </button>
+            </div>
+
+            <form onSubmit={handleAddRecord} className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Title <span className="text-red-500">*</span>
+                </label>
+                <Input
+                  type="text"
+                  required
+                  value={recordFormData.title}
+                  onChange={(e) => setRecordFormData({ ...recordFormData, title: e.target.value })}
+                  placeholder="e.g., Annual Checkup, Lab Results, Diagnosis"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Date <span className="text-red-500">*</span>
+                </label>
+                <Input
+                  type="date"
+                  required
+                  value={recordFormData.date}
+                  onChange={(e) => setRecordFormData({ ...recordFormData, date: e.target.value })}
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Description <span className="text-red-500">*</span>
+                </label>
+                <textarea
+                  required
+                  value={recordFormData.description}
+                  onChange={(e) => setRecordFormData({ ...recordFormData, description: e.target.value })}
+                  placeholder="Detailed description of the medical record..."
+                  rows="4"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Additional Notes (Optional)
+                </label>
+                <textarea
+                  value={recordFormData.notes}
+                  onChange={(e) => setRecordFormData({ ...recordFormData, notes: e.target.value })}
+                  placeholder="Any additional clinical notes or observations..."
+                  rows="3"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Attachments (Optional)
+                </label>
+                <div className="space-y-2">
+                  <input
+                    type="file"
+                    multiple
+                    accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+                    onChange={handleFileChange}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  />
+                  <p className="text-xs text-gray-500">
+                    Accepted formats: PDF, JPG, PNG, DOC, DOCX (Max 5MB per file)
+                  </p>
+                  
+                  {selectedFiles.length > 0 && (
+                    <div className="mt-3 space-y-2">
+                      <p className="text-sm font-medium text-gray-700">Selected Files:</p>
+                      {selectedFiles.map((file, index) => (
+                        <div key={index} className="flex items-center justify-between bg-gray-50 p-2 rounded-lg">
+                          <div className="flex items-center gap-2">
+                            <FileText className="w-4 h-4 text-gray-500" />
+                            <span className="text-sm text-gray-700">{file.originalName}</span>
+                            <span className="text-xs text-gray-500">
+                              ({(file.fileSize / 1024).toFixed(1)} KB)
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => removeFile(index)}
+                            className="text-red-500 hover:text-red-700"
+                          >
+                            <X className="w-4 h-4" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex gap-3 mt-6">
+                <Button
+                  type="submit"
+                  disabled={submittingRecord}
+                  className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 rounded-xl disabled:opacity-50"
+                >
+                  {submittingRecord ? 'Adding...' : 'Add Record'}
+                </Button>
+                <Button
+                  type="button"
+                  onClick={() => setShowRecordModal(false)}
+                  className="flex-1 bg-gray-500 hover:bg-gray-600 text-white"
+                >
+                  Cancel
+                </Button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

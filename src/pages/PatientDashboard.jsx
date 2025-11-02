@@ -1,5 +1,8 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { usePatientData } from '@/hooks/use-patient-data';
+import { useAuth } from '@/context/AuthContext';
+import { updatePatientProfile } from '@/lib/api';
 import { 
   LayoutDashboard, 
   FileText, 
@@ -25,16 +28,45 @@ export default function PatientDashboard() {
   const navigate = useNavigate();
 
   const [isEditing, setIsEditing] = useState(false);
+  const { user, profile, loading, error, appointments: fetchedAppointments, medications: fetchedMedications } = usePatientData();
+  
+  // Use profile data from backend (which has the most up-to-date info)
+  const patientData = profile || user;
+  
   const [patientInfo, setPatientInfo] = useState({
-    phone: "+1 (555) 123-4567",
-    address: "123 Main Street, City, State 12345",
-    bloodGroup: "O+",
-    emergencyContact: {
-      name: "Jane Smith",
-      relationship: "Spouse",
-      phone: "+1 (555) 987-6543"
+    phone: patientData?.phone || "",
+    address: patientData?.address || "",
+    age: patientData?.age || "",
+    gender: patientData?.gender || "",
+    bloodType: patientData?.bloodType || "",
+    conditions: patientData?.conditions || [],
+    allergens: patientData?.allergens || [],
+    emergencyContact: patientData?.emergencyContact || {
+      name: "",
+      relationship: "",
+      phone: ""
     }
   });
+
+  // Update patientInfo when profile data loads
+  useEffect(() => {
+    if (patientData) {
+      setPatientInfo({
+        phone: patientData.phone || "",
+        address: patientData.address || "",
+        age: patientData.age || "",
+        gender: patientData.gender || "",
+        bloodType: patientData.bloodType || "",
+        conditions: patientData.conditions || [],
+        allergens: patientData.allergens || [],
+        emergencyContact: patientData.emergencyContact || {
+          name: "",
+          relationship: "",
+          phone: ""
+        }
+      });
+    }
+  }, [patientData]);
 
   const menuItems = [
     { path: '/patient/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
@@ -44,54 +76,34 @@ export default function PatientDashboard() {
     { path: '/patient/analytics', icon: BarChart3, label: 'Health Analytics' },
   ];
 
-  // Dashboard data
-  const upcomingAppointments = [
-    {
-      id: 1,
-      title: "General Checkup",
-      provider: "Dr. Krish Dhameja",
-      date: "October 15, 2025",
-      time: "10:00 AM",
-    },
-    {
-      id: 2,
-      title: "Follow-up Visit",
-      provider: "Dr. Saarthakk Suri",
-      date: "October 22, 2025",
-      time: "2:30 PM",
-    }
-  ];
-
-  const currentMedications = [
-    {
-      id: 1,
-      name: "Ibuprofen",
-      dosage: "400mg",
-      frequency: "Once daily",
-    },
-    {
-      id: 2,
-      name: "ala-tet capsule",
-      dosage: "400mg",
-      frequency: "2 times a day",
-    }
-  ];
+  // Use real data from backend
+  const upcomingAppointments = fetchedAppointments || [];
+  const currentMedications = fetchedMedications || [];
 
   const isActivePath = (path) => {
     return location.pathname === path;
   };
 
+  const { logout } = useAuth();
+  
   const handleLogout = () => {
-    navigate('/login');
+    logout();
   };
 
   const handleEditToggle = () => {
     setIsEditing(!isEditing);
   };
 
-  const handleSave = () => {
-    // In a real app, you would save to backend here
-    setIsEditing(false);
+  const handleSave = async () => {
+    try {
+      await updatePatientProfile(patientInfo);
+      setIsEditing(false);
+      // Optionally show a success message
+      alert('Profile updated successfully!');
+    } catch (err) {
+      console.error('Error updating profile:', err);
+      alert('Failed to update profile. Please try again.');
+    }
   };
 
   const handleInputChange = (field, value) => {
@@ -138,8 +150,8 @@ export default function PatientDashboard() {
             </div>
             {sidebarOpen && (
               <div>
-                <p className="font-semibold text-gray-800">John Patient</p>
-                <p className="text-sm text-gray-600">Patient ID: #PT001</p>
+                <p className="font-semibold text-gray-800">{user?.name || 'Loading...'}</p>
+                <p className="text-sm text-gray-600">{user?.email}</p>
               </div>
             )}
           </div>
@@ -194,7 +206,7 @@ export default function PatientDashboard() {
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                   <div>
                     <h1 className="text-4xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent">
-                      Patient Dashboard
+                      {user?.name || 'Patient'}'s Dashboard
                     </h1>
                     <p className="text-gray-600 mt-2">Welcome back! Here's your health overview and quick access.</p>
                   </div>
@@ -249,7 +261,31 @@ export default function PatientDashboard() {
                             <User className="w-5 h-5 text-gray-500" />
                             <div>
                               <p className="text-sm text-gray-600">Full Name</p>
-                              <p className="font-semibold text-gray-900">John Patient</p>
+                              <p className="font-semibold text-gray-900">{patientData?.name || 'N/A'}</p>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-3">
+                            <User className="w-5 h-5 text-gray-500" />
+                            <div>
+                              <p className="text-sm text-gray-600">Email</p>
+                              <p className="font-semibold text-gray-900">{patientData?.email || 'N/A'}</p>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-3">
+                            <User className="w-5 h-5 text-gray-500" />
+                            <div>
+                              <p className="text-sm text-gray-600">Age</p>
+                              <p className="font-semibold text-gray-900">{patientData?.age || 'Not provided'}</p>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-3">
+                            <User className="w-5 h-5 text-gray-500" />
+                            <div>
+                              <p className="text-sm text-gray-600">Gender</p>
+                              <p className="font-semibold text-gray-900">{patientData?.gender || 'Not provided'}</p>
                             </div>
                           </div>
 
@@ -265,7 +301,7 @@ export default function PatientDashboard() {
                                   className="w-full px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                 />
                               ) : (
-                                <p className="font-semibold text-gray-900">{patientInfo.phone}</p>
+                                <p className="font-semibold text-gray-900">{patientInfo.phone || 'Not provided'}</p>
                               )}
                             </div>
                           </div>
@@ -282,7 +318,7 @@ export default function PatientDashboard() {
                                   rows="2"
                                 />
                               ) : (
-                                <p className="font-semibold text-gray-900">{patientInfo.address}</p>
+                                <p className="font-semibold text-gray-900">{patientInfo.address || 'Not provided'}</p>
                               )}
                             </div>
                           </div>
@@ -290,9 +326,39 @@ export default function PatientDashboard() {
                           <div className="flex items-center gap-3">
                             <Droplets className="w-5 h-5 text-gray-500" />
                             <div>
-                              <p className="text-sm text-gray-600">Blood Group</p>
-                              <p className="font-semibold text-gray-900">{patientInfo.bloodGroup}</p>
+                              <p className="text-sm text-gray-600">Blood Type</p>
+                              <p className="font-semibold text-gray-900">{patientInfo.bloodType || 'Not provided'}</p>
                             </div>
+                          </div>
+
+                          <div className="space-y-2">
+                            <p className="text-sm text-gray-600">Medical Conditions</p>
+                            {patientInfo.conditions && patientInfo.conditions.length > 0 ? (
+                              <div className="flex flex-wrap gap-2">
+                                {patientInfo.conditions.map((condition, idx) => (
+                                  <span key={idx} className="px-3 py-1 bg-red-100 text-red-800 rounded-full text-sm font-medium">
+                                    {condition}
+                                  </span>
+                                ))}
+                              </div>
+                            ) : (
+                              <p className="font-semibold text-gray-900">None reported</p>
+                            )}
+                          </div>
+
+                          <div className="space-y-2">
+                            <p className="text-sm text-gray-600">Allergies</p>
+                            {patientInfo.allergens && patientInfo.allergens.length > 0 ? (
+                              <div className="flex flex-wrap gap-2">
+                                {patientInfo.allergens.map((allergen, idx) => (
+                                  <span key={idx} className="px-3 py-1 bg-yellow-100 text-yellow-800 rounded-full text-sm font-medium">
+                                    {allergen}
+                                  </span>
+                                ))}
+                              </div>
+                            ) : (
+                              <p className="font-semibold text-gray-900">None reported</p>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -312,7 +378,7 @@ export default function PatientDashboard() {
                                 className="w-full px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                               />
                             ) : (
-                              <p className="font-semibold text-gray-900">{patientInfo.emergencyContact.name}</p>
+                              <p className="font-semibold text-gray-900">{patientInfo.emergencyContact.name || 'Not provided'}</p>
                             )}
                           </div>
 
@@ -326,7 +392,7 @@ export default function PatientDashboard() {
                                 className="w-full px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                               />
                             ) : (
-                              <p className="font-semibold text-gray-900">{patientInfo.emergencyContact.relationship}</p>
+                              <p className="font-semibold text-gray-900">{patientInfo.emergencyContact.relationship || 'Not provided'}</p>
                             )}
                           </div>
 
@@ -340,7 +406,7 @@ export default function PatientDashboard() {
                                 className="w-full px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                               />
                             ) : (
-                              <p className="font-semibold text-gray-900">{patientInfo.emergencyContact.phone}</p>
+                              <p className="font-semibold text-gray-900">{patientInfo.emergencyContact.phone || 'Not provided'}</p>
                             )}
                           </div>
                         </div>
@@ -389,7 +455,8 @@ export default function PatientDashboard() {
                     </div>
 
                     <div className="divide-y divide-gray-100">
-                      {upcomingAppointments.map((appointment) => (
+                      {upcomingAppointments && upcomingAppointments.length > 0 ? (
+                        upcomingAppointments.map((appointment) => (
                         <div key={appointment.id} className="p-6 hover:bg-gray-50 transition-all duration-200 group">
                           <div className="flex items-start gap-4">
                             <div className="w-12 h-12 bg-gradient-to-br from-teal-500 to-emerald-500 rounded-2xl flex items-center justify-center shadow-sm">
@@ -408,10 +475,11 @@ export default function PatientDashboard() {
                             </div>
                           </div>
                         </div>
-                      ))}
+                      ))
+                      ) : null}
                     </div>
 
-                    {upcomingAppointments.length === 0 && (
+                    {(!upcomingAppointments || upcomingAppointments.length === 0) && (
                       <div className="p-8 text-center">
                         <Calendar className="w-12 h-12 text-gray-400 mx-auto mb-4" />
                         <h3 className="text-lg font-semibold text-gray-900 mb-2">No upcoming appointments</h3>
@@ -445,7 +513,8 @@ export default function PatientDashboard() {
                     </div>
 
                     <div className="divide-y divide-gray-100">
-                      {currentMedications.map((medication) => (
+                      {currentMedications && currentMedications.length > 0 ? (
+                        currentMedications.map((medication) => (
                         <div key={medication.id} className="p-6 hover:bg-gray-50 transition-all duration-200 group">
                           <div className="flex items-start gap-4">
                             <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-500 rounded-2xl flex items-center justify-center shadow-sm">
@@ -464,10 +533,11 @@ export default function PatientDashboard() {
                             </div>
                           </div>
                         </div>
-                      ))}
+                      ))
+                      ) : null}
                     </div>
 
-                    {currentMedications.length === 0 && (
+                    {(!currentMedications || currentMedications.length === 0) && (
                       <div className="p-8 text-center">
                         <Pill className="w-12 h-12 text-gray-400 mx-auto mb-4" />
                         <h3 className="text-lg font-semibold text-gray-900 mb-2">No current medications</h3>

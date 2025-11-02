@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Search, UserPlus, Trash2, Edit3, Filter } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { useSystemLogs } from "@/admin_context/SystemLogsContext";
+import { useUsers } from "../hooks/use-users";
+import { useSystemLogs } from "../hooks/use-system-logs";
 import { Button } from "@/admin_components/ui/button";
 import { Input } from "@/admin_components/ui/input";
 import {
@@ -37,8 +38,10 @@ import {
 } from "@/admin_components/ui/card";
 
 export default function ManageUsers() {
-  const { addLog } = useSystemLogs();
   const navigate = useNavigate();
+  const { users, loading, error, fetchUsers, updateUser: updateUserData, deleteUser: removeUser } = useUsers();
+  const { addLog } = useSystemLogs();
+
   const [searchQuery, setSearchQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
   const [addUserDialogOpen, setAddUserDialogOpen] = useState(false);
@@ -68,144 +71,60 @@ export default function ManageUsers() {
     status: "",
   });
 
-  const [users, setUsers] = useState([]);
-
-  const generatePatientSlug = (name) =>
-    name.toLowerCase().replace(/\s+/g, "-");
-
-  const initializePatientData = (patientData) => {
-    const slug = generatePatientSlug(patientData.name);
-
-    const completePatientData = {
-      name: patientData.name,
-      age: parseInt(patientData.age) || Math.floor(Math.random() * 50) + 18,
-      gender: patientData.gender || "Not specified",
-      bloodType: patientData.bloodType || "Not specified",
-      phone: patientData.phone || "Not specified",
-      email: patientData.email,
-      address: patientData.address || "Address not specified yet",
-      lastVisit: "Not visited yet",
-      nextAppointment: "No appointment scheduled",
-      activeConditions: [],
-      allergies: [],
-      emergencyContact: {
-        primary: patientData.emergencyContact?.primary || "Not specified",
-        primaryRelationship:
-          patientData.emergencyContact?.primaryRelationship || "Family",
-        backup: "+91 " + Math.floor(Math.random() * 9000000000 + 1000000000),
-      },
-      medicalSummary: {
-        patientSince: new Date().toLocaleDateString("en-US", {
-          year: "numeric",
-          month: "long",
-          day: "numeric",
-        }),
-        totalVisits: 0,
-        lastUpdated: new Date().toLocaleDateString("en-US", {
-          year: "numeric",
-          month: "long",
-          day: "numeric",
-        }),
-      },
-      prescriptions: [],
-      clinicalNotes: [],
-    };
-
-    const existingPatientData =
-      JSON.parse(localStorage.getItem("patientData")) || {};
-    existingPatientData[slug] = completePatientData;
-    localStorage.setItem("patientData", JSON.stringify(existingPatientData));
-
-    return slug;
-  };
-
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem("users");
-      if (saved) {
-        const parsedUsers = JSON.parse(saved);
-        setUsers(parsedUsers);
-
-        const patientData =
-          JSON.parse(localStorage.getItem("patientData")) || {};
-        parsedUsers.forEach((user) => {
-          if (user.role?.toLowerCase() === "patient") {
-            const slug = generatePatientSlug(user.name);
-            if (!patientData[slug]) initializePatientData(user);
-          }
-        });
-      } else {
-        setUsers([]);
-        localStorage.setItem("users", JSON.stringify([]));
-      }
-    } catch (err) {
-      console.error("Error loading users:", err);
-    }
+    fetchUsers();
   }, []);
 
-  useEffect(() => {
-    localStorage.setItem("users", JSON.stringify(users));
-  }, [users]);
-
-  const filteredUsers = users.filter((user) => {
+  const filteredUsers = users?.filter((user) => {
     const matchesSearch =
-      user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      user.email.toLowerCase().includes(searchQuery.toLowerCase());
+      user.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      user.email?.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesRole =
       roleFilter === "all" ||
-      user.role.toLowerCase() === roleFilter.toLowerCase();
+      user.role?.toLowerCase() === roleFilter.toLowerCase();
     return matchesSearch && matchesRole;
-  });
+  }) || [];
 
-  const handleAddUser = () => {
+  const handleAddUser = async () => {
     if (!newUserForm.name || !newUserForm.email) {
       alert("Please fill in at least name and email fields");
       return;
     }
 
-    const nextId = users.length ? Math.max(...users.map((u) => u.id)) + 1 : 1;
-    const newUser = {
-      id: nextId,
-      name: newUserForm.name.trim(),
-      email: newUserForm.email.trim(),
-      role:
-        newUserForm.role.charAt(0).toUpperCase() +
-        newUserForm.role.slice(1),
-      status: "Active",
-    };
+    try {
+      const userData = {
+        name: newUserForm.name.trim(),
+        email: newUserForm.email.trim(),
+        role: newUserForm.role.charAt(0).toUpperCase() + newUserForm.role.slice(1),
+      };
 
-    const updatedUsers = [...users, newUser].sort((a, b) =>
-      a.name.localeCompare(b.name)
-    );
-    setUsers(updatedUsers);
+      await updateUserData(userData);
+      await fetchUsers();
 
-    if (newUserForm.role.toLowerCase() === "patient") {
-      initializePatientData(newUserForm);
+      await addLog({
+        action: "User Created",
+        details: `Added new user: ${userData.name}`,
+      });
+
+      setAddUserDialogOpen(false);
+      setNewUserForm({
+        name: "",
+        email: "",
+        phone: "",
+        role: "patient",
+        age: "",
+        gender: "",
+        bloodType: "",
+        address: "",
+        emergencyContact: {
+          primary: "",
+          primaryRelationship: "Family",
+        },
+      });
+    } catch (error) {
+      console.error('Error adding user:', error);
+      alert('Failed to add user. Please try again.');
     }
-
-    addLog({
-      action: "User Created",
-      user: "Admin",
-      role: "Admin",
-      details: `Added new user: ${newUser.name}`,
-      actionColor: "green",
-    });
-
-    setAddUserDialogOpen(false);
-    setNewUserForm({
-      name: "",
-      email: "",
-      phone: "",
-      role: "patient",
-      age: "",
-      gender: "",
-      bloodType: "",
-      address: "",
-      emergencyContact: {
-        primary: "",
-        primaryRelationship: "Family",
-      },
-    });
   };
 
   const handleEditUser = (user) => {
@@ -219,35 +138,29 @@ export default function ManageUsers() {
     setEditUserDialogOpen(true);
   };
 
-  const handleSaveUser = () => {
+  const handleSaveUser = async () => {
     if (!selectedUser) return;
 
-    const updatedUsers = users.map((u) =>
-      u.id === selectedUser.id
-        ? {
-            ...u,
-            name: editUserForm.name.trim(),
-            email: editUserForm.email.trim(),
-            role:
-              editUserForm.role.charAt(0).toUpperCase() +
-              editUserForm.role.slice(1),
-            status: editUserForm.status,
-          }
-        : u
-    );
+    try {
+      await updateUserData(selectedUser._id, {
+        name: editUserForm.name.trim(),
+        email: editUserForm.email.trim(),
+        role: editUserForm.role.charAt(0).toUpperCase() + editUserForm.role.slice(1),
+        status: editUserForm.status,
+      });
 
-    setUsers(updatedUsers.sort((a, b) => a.name.localeCompare(b.name)));
+      await addLog({
+        action: "User Updated",
+        details: `Updated user info for ${selectedUser.name}`,
+      });
 
-    addLog({
-      action: "User Updated",
-      user: "Admin",
-      role: "Admin",
-      details: `Updated user info for ${selectedUser.name}`,
-      actionColor: "blue",
-    });
-
-    setEditUserDialogOpen(false);
-    setSelectedUser(null);
+      await fetchUsers();
+      setEditUserDialogOpen(false);
+      setSelectedUser(null);
+    } catch (error) {
+      console.error('Error updating user:', error);
+      alert('Failed to update user. Please try again.');
+    }
   };
 
   const handleDeleteUser = (user) => {
@@ -255,24 +168,23 @@ export default function ManageUsers() {
     setDeleteDialogOpen(true);
   };
 
-  const confirmDeleteUser = () => {
+  const confirmDeleteUser = async () => {
     if (!selectedUser) return;
 
-    const updatedUsers = users
-      .filter((u) => u.id !== selectedUser.id)
-      .sort((a, b) => a.name.localeCompare(b.name));
-    setUsers(updatedUsers);
+    try {
+      await removeUser(selectedUser._id);
+      await addLog({
+        action: "User Deleted",
+        details: `Deleted user: ${selectedUser.name}`,
+      });
 
-    addLog({
-      action: "User Deleted",
-      user: "Admin",
-      role: "Admin",
-      details: `Deleted user: ${selectedUser.name}`,
-      actionColor: "red",
-    });
-
-    setDeleteDialogOpen(false);
-    setSelectedUser(null);
+      await fetchUsers();
+      setDeleteDialogOpen(false);
+      setSelectedUser(null);
+    } catch (error) {
+      console.error('Error deleting user:', error);
+      alert('Failed to delete user. Please try again.');
+    }
   };
 
   const getRoleColor = (role) => {
@@ -292,12 +204,28 @@ export default function ManageUsers() {
 
   const handleUserNameClick = (user) => {
     if (user.role.toLowerCase() === "patient") {
-      const patientSlug = generatePatientSlug(user.name);
+      const patientSlug = user._id;
       navigate(`/admin/patient/${patientSlug}`);
     }
   };
 
-  // ✅ No DashboardLayout wrapper — this renders inside your dashboard
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <p>Loading users...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex flex-col items-center justify-center h-screen">
+        <p className="text-red-500 mb-4">Error loading users: {error}</p>
+        <Button onClick={fetchUsers}>Retry</Button>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -370,7 +298,7 @@ export default function ManageUsers() {
               </TableHeader>
               <TableBody>
                 {filteredUsers.map((user) => (
-                  <TableRow key={user.id}>
+                  <TableRow key={user._id}>
                     <TableCell>
                       <span
                         onClick={() => handleUserNameClick(user)}
@@ -395,7 +323,7 @@ export default function ManageUsers() {
                           user.status === "Active" ? "secondary" : "outline"
                         }
                       >
-                        {user.status}
+                        {user.status || 'Active'}
                       </Badge>
                     </TableCell>
                     <TableCell className="flex gap-2">

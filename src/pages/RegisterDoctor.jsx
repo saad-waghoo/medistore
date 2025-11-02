@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { User, Mail, Lock, Stethoscope, Award, Calendar, Building, Phone } from "lucide-react";
 import { register } from "@/lib/api";
+import { useAuth } from "@/context/AuthContext";
 
 export default function RegisterDoctor() {
   const [form, setForm] = useState({
@@ -20,6 +21,7 @@ export default function RegisterDoctor() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const navigate = useNavigate();
+  const auth = useAuth();
 
   const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -28,64 +30,31 @@ export default function RegisterDoctor() {
     setError("");
     setSubmitting(true);
     try {
+      if (form.password !== form.confirmPassword) {
+        throw new Error('Passwords do not match');
+      }
+
       const payload = {
         role: "doctor",
         name: form.fullName,
         email: form.email,
         password: form.password,
-        meta: {
-          registrationNumber: form.registrationNumber,
-          specialization: form.specialization,
-          experience: form.experience,
-          hospitalName: form.hospitalName,
-          contact: form.contact,
-        },
+        gender: "", // This can be added to the form if needed
+        phone: form.contact,
+        registrationNumber: form.registrationNumber,
+        specialization: form.specialization,
+        experience: parseInt(form.experience),
+        hospitalName: form.hospitalName
       };
       
-      // Try remote registration first
-      let user = null;
-      try {
-        user = await register(payload);
-      } catch (apiErr) {
-        console.warn("Remote register failed — falling back to local user:", apiErr);
+      const response = await register(payload);
+
+      if (response.success && response.token) {
+        // Use AuthContext to handle login
+        auth.login(response.data, response.token);
+      } else {
+        throw new Error('Registration failed');
       }
-
-      // Fallback to local user creation
-      if (!user) {
-        user = {
-          id: Date.now(),
-          name: payload.name,
-          email: payload.email,
-          role: "doctor",
-          meta: payload.meta,
-        };
-      }
-
-      // Store doctor session (consistent with your login page)
-      localStorage.setItem("medistore:doctor", JSON.stringify(user));
-
-      // Also add to global users list for admin management
-      try {
-        const saved = JSON.parse(localStorage.getItem("users")) || [];
-        const exists = saved.some((u) => u.email?.toLowerCase() === user.email?.toLowerCase());
-        if (!exists) {
-          const newEntry = {
-            id: user.id || Date.now(),
-            name: user.name,
-            email: user.email,
-            role: "Doctor",
-            status: "Active",
-          };
-          saved.push(newEntry);
-          saved.sort((a, b) => a.name.localeCompare(b.name));
-          localStorage.setItem("users", JSON.stringify(saved));
-        }
-      } catch (err) {
-        console.warn("Could not persist users list locally:", err);
-      }
-
-      // Navigate directly to doctor dashboard
-      navigate("/doctor");
     } catch (err) {
       setError(err?.message || "Sign up failed");
     } finally {

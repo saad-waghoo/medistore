@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import {
   Users,
   Calendar,
@@ -5,6 +6,7 @@ import {
   ChevronRight,
   Stethoscope,
   TrendingUp,
+  Loader2,
 } from "lucide-react";
 import { StatCard } from "@/doctor_components/StatCard";
 import { NotificationItem } from "@/doctor_components/NotificationItem";
@@ -14,28 +16,96 @@ import {
   CardHeader,
   CardTitle,
 } from "@/doctor_components/ui/card";
+import { getDoctorPatients, getDoctorAppointments } from "@/lib/api";
+import { useAuth } from "@/context/AuthContext";
 
 const Dashboard = () => {
-  const notifications = [
-    {
-      title: "New appointment request from Shreya Sawant",
-      time: "5 min ago",
-      type: "appointment",
+  const { user } = useAuth();
+  const [stats, setStats] = useState({
+    totalPatients: 0,
+    totalAppointments: 0,
+    todayAppointments: 0,
+    pendingAppointments: 0,
+    completedConsultations: 0,
+  });
+  const [recentAppointments, setRecentAppointments] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchDashboardData();
+  }, []);
+
+  const fetchDashboardData = async () => {
+    try {
+      setLoading(true);
+      
+      // Fetch patients and appointments
+      const [patientsRes, appointmentsRes] = await Promise.all([
+        getDoctorPatients(),
+        getDoctorAppointments(),
+      ]);
+
+      const patients = patientsRes.data || [];
+      const appointments = appointmentsRes.data || [];
+
+      // Calculate stats
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const tomorrow = new Date(today);
+      tomorrow.setDate(tomorrow.getDate() + 1);
+
+      const todayAppts = appointments.filter(appt => {
+        const apptDate = new Date(appt.date);
+        apptDate.setHours(0, 0, 0, 0);
+        return apptDate.getTime() === today.getTime();
+      });
+
+      const pending = appointments.filter(appt => appt.status === 'pending');
+      const completed = appointments.filter(appt => appt.status === 'completed');
+
+      // Get upcoming appointments (next 5)
+      const upcoming = appointments
+        .filter(appt => new Date(appt.date) >= today && appt.status !== 'cancelled')
+        .sort((a, b) => new Date(a.date) - new Date(b.date))
+        .slice(0, 5);
+
+      setStats({
+        totalPatients: patients.length,
+        totalAppointments: appointments.length,
+        todayAppointments: todayAppts.length,
+        pendingAppointments: pending.length,
+        completedConsultations: completed.length,
+      });
+
+      setRecentAppointments(upcoming);
+    } catch (error) {
+      console.error('Error fetching dashboard data:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Create notifications from pending appointments
+  const notifications = recentAppointments
+    .filter(appt => appt.status === 'pending')
+    .slice(0, 3)
+    .map(appt => ({
+      title: `New appointment request from ${appt.patient?.name || 'Patient'}`,
+      time: 'Pending',
+      type: 'appointment',
       unread: true,
-    },
-    {
-      title: "Lab results uploaded for Patient ID #1234",
-      time: "1 hour ago",
-      type: "lab",
-      unread: true,
-    },
-    {
-      title: "Prescription approved for Jayden Rodrigues",
-      time: "2 hours ago",
-      type: "prescription",
-      unread: false,
-    },
-  ];
+    }));
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <Loader2 className="w-12 h-12 animate-spin text-blue-600 mx-auto" />
+          <p className="mt-4 text-gray-600">Loading dashboard...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/20 to-indigo-50/30">
@@ -52,12 +122,12 @@ const Dashboard = () => {
                   <h1 className="text-3xl lg:text-4xl font-bold text-foreground">
                     Welcome back,{" "}
                     <span className="text-transparent bg-gradient-to-r from-primary to-blue-600 bg-clip-text">
-                      Dr. Tushar
+                      {user?.name || 'Doctor'}
                     </span>
                   </h1>
                   <div className="flex items-center gap-3 mt-2">
                     <span className="px-3 py-1 bg-primary/10 text-primary rounded-full text-sm font-medium">
-                      Cardiologist
+                      {user?.role || 'Doctor'}
                     </span>
                     <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
                       <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
@@ -67,7 +137,6 @@ const Dashboard = () => {
                 </div>
               </div>
               <p className="text-lg text-muted-foreground max-w-2xl leading-relaxed">
-                Nanavati Hospital, Cardiology Department •{" "}
                 {new Date().toLocaleDateString("en-US", {
                   weekday: "long",
                   year: "numeric",
@@ -80,141 +149,141 @@ const Dashboard = () => {
             {/* Stats Overview */}
             <div className="flex gap-4 lg:gap-6">
               <div className="text-center p-4 bg-white/80 backdrop-blur-sm rounded-2xl border border-border/50 shadow-sm min-w-[100px]">
-                <div className="text-2xl font-bold text-foreground">248</div>
+                <div className="text-2xl font-bold text-foreground">{stats.totalPatients}</div>
                 <div className="text-xs text-muted-foreground mt-1">
                   Patients
                 </div>
-                <div className="flex items-center justify-center gap-1 text-xs text-green-600 mt-2">
-                  <TrendingUp className="h-3 w-3" />
-                  +12
-                </div>
               </div>
               <div className="text-center p-4 bg-white/80 backdrop-blur-sm rounded-2xl border border-border/50 shadow-sm min-w-[100px]">
-                <div className="text-2xl font-bold text-foreground">18</div>
+                <div className="text-2xl font-bold text-foreground">{stats.totalAppointments}</div>
                 <div className="text-xs text-muted-foreground mt-1">
                   Appointments
                 </div>
                 <div className="text-xs text-orange-600 mt-2 font-medium">
-                  Today: 5
+                  Today: {stats.todayAppointments}
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Main Content Grid */}
-        <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
-          {/* Left Column - Stats Cards */}
-          <div className="xl:col-span-2 space-y-6">
-            {/* Enhanced Stats Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <StatCard
-                icon={Users}
-                value="248"
-                label="Total Patients"
-                subtitle="+12 this month"
-                subtitleColor="text-green-600"
-                linkTo="/doctor/patients"
-                gradient="from-blue-500 to-indigo-600"
-                className="hover:scale-[1.02] transition-transform duration-200"
-              />
-              <StatCard
-                icon={Calendar}
-                value="18"
-                label="Upcoming Appointments"
-                subtitle="Today: 5"
-                subtitleColor="text-orange-600"
-                linkTo="/doctor/appointments"
-                gradient="from-orange-500 to-red-500"
-                className="hover:scale-[1.02] transition-transform duration-200"
-              />
-            </div>
+        {/* Stats Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <StatCard
+            title="Total Patients"
+            value={stats.totalPatients}
+            icon={Users}
+            iconColor="text-blue-500"
+            bgColor="bg-blue-500/10"
+          />
+          <StatCard
+            title="Upcoming Appointments"
+            value={stats.totalAppointments}
+            subtitle={`Today: ${stats.todayAppointments}`}
+            icon={Calendar}
+            iconColor="text-teal-500"
+            bgColor="bg-teal-500/10"
+          />
+          <StatCard
+            title="Pending"
+            value={stats.pendingAppointments}
+            icon={Bell}
+            iconColor="text-yellow-500"
+            bgColor="bg-yellow-500/10"
+          />
+          <StatCard
+            title="Completed"
+            value={stats.completedConsultations}
+            icon={ChevronRight}
+            iconColor="text-blue-500"
+            bgColor="bg-blue-500/10"
+          />
+        </div>
 
-            {/* Additional Metrics */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <Card className="bg-white/80 backdrop-blur-sm border-border/50 shadow-sm hover:shadow-md transition-shadow">
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm font-medium text-muted-foreground">
-                        Consultations
-                      </p>
-                      <p className="text-2xl font-bold mt-1">42</p>
-                    </div>
-                    <div className="p-2 bg-green-100 rounded-lg">
-                      <Stethoscope className="h-4 w-4 text-green-600" />
-                    </div>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Upcoming Appointments */}
+          <div className="lg:col-span-2">
+            <Card className="bg-white/80 backdrop-blur-sm border-border/50 shadow-sm">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-xl">
+                  <Calendar className="h-5 w-5 text-primary" />
+                  Upcoming Appointments
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {recentAppointments.length === 0 ? (
+                  <div className="text-center py-8 text-muted-foreground">
+                    No upcoming appointments
                   </div>
-                </CardContent>
-              </Card>
-              <Card className="bg-white/80 backdrop-blur-sm border-border/50 shadow-sm hover:shadow-md transition-shadow">
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm font-medium text-muted-foreground">
-                        Pending
-                      </p>
-                      <p className="text-2xl font-bold mt-1">8</p>
-                    </div>
-                    <div className="p-2 bg-yellow-100 rounded-lg">
-                      <Bell className="h-4 w-4 text-yellow-600" />
-                    </div>
+                ) : (
+                  <div className="space-y-4">
+                    {recentAppointments.map((appointment) => (
+                      <div
+                        key={appointment._id}
+                        className="p-4 border border-border rounded-xl hover:bg-muted/50 transition-colors"
+                      >
+                        <div className="flex items-start justify-between">
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2 mb-1">
+                              <h3 className="font-semibold text-foreground">
+                                {appointment.patient?.name || 'Patient'}
+                              </h3>
+                              <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
+                                appointment.status === 'pending' 
+                                  ? 'bg-yellow-100 text-yellow-800' 
+                                  : appointment.status === 'scheduled'
+                                  ? 'bg-green-100 text-green-800'
+                                  : 'bg-gray-100 text-gray-800'
+                              }`}>
+                                {appointment.status}
+                              </span>
+                            </div>
+                            <p className="text-sm text-muted-foreground">
+                              {new Date(appointment.date).toLocaleDateString('en-US', {
+                                month: 'short',
+                                day: 'numeric',
+                                year: 'numeric'
+                              })} at {appointment.time}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                </CardContent>
-              </Card>
-              <Card className="bg-white/80 backdrop-blur-sm border-border/50 shadow-sm hover:shadow-md transition-shadow">
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm font-medium text-muted-foreground">
-                        Completed
-                      </p>
-                      <p className="text-2xl font-bold mt-1">34</p>
-                    </div>
-                    <div className="p-2 bg-blue-100 rounded-lg">
-                      <Calendar className="h-4 w-4 text-blue-600" />
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
+                )}
+              </CardContent>
+            </Card>
           </div>
 
-          {/* Right Column - Notifications */}
-          <div className="xl:col-span-1">
-            <Card className="bg-white/80 backdrop-blur-sm border-border/50 shadow-lg h-full">
-              <CardHeader className="pb-4">
+          {/* Notifications */}
+          <div className="lg:col-span-1">
+            <Card className="bg-white/80 backdrop-blur-sm border-border/50 shadow-sm">
+              <CardHeader>
                 <div className="flex items-center justify-between">
-                  <CardTitle className="flex items-center gap-3 text-xl font-semibold">
-                    <div className="p-2 bg-gradient-to-br from-primary to-primary/80 rounded-xl">
-                      <Bell className="h-5 w-5 text-white" />
-                    </div>
+                  <CardTitle className="flex items-center gap-2 text-xl">
+                    <Bell className="h-5 w-5 text-primary" />
                     Notifications
                   </CardTitle>
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>
-                    <span className="text-sm font-medium text-foreground">
-                      2 new
+                  {notifications.length > 0 && (
+                    <span className="flex items-center gap-1.5 text-sm text-red-600 font-medium">
+                      <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
+                      {notifications.length} new
                     </span>
-                  </div>
+                  )}
                 </div>
               </CardHeader>
-              <CardContent className="pt-0">
-                <div className="space-y-4">
-                  {notifications.map((notification, index) => (
-                    <NotificationItem
-                      key={index}
-                      title={notification.title}
-                      time={notification.time}
-                      type={notification.type}
-                      unread={notification.unread}
-                    />
-                  ))}
-                </div>
-                <button className="w-full mt-6 py-3 text-primary font-medium text-sm hover:bg-primary/5 rounded-xl transition-colors flex items-center justify-center gap-2 group">
-                  View all notifications
-                  <ChevronRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
-                </button>
+              <CardContent>
+                {notifications.length === 0 ? (
+                  <div className="text-center py-8 text-muted-foreground">
+                    No new notifications
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {notifications.map((notification, index) => (
+                      <NotificationItem key={index} {...notification} />
+                    ))}
+                  </div>
+                )}
               </CardContent>
             </Card>
           </div>

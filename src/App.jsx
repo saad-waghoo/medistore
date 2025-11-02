@@ -5,6 +5,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { AuthProvider } from './context/AuthContext';
 
 import LoginPage from "./pages/LoginPage";
 import RoleSelectionPage from "./pages/RoleSelectionPage";
@@ -39,37 +40,35 @@ import DoctorNotFound from "@/doctor_pages/NotFound";
 // ✅ Query Client
 const queryClient = new QueryClient();
 
-// ✅ Simple Admin Auth Guard
-const AdminRoute = ({ children }) => {
-  let admin = null;
-  try {
-    admin = JSON.parse(localStorage.getItem("medistore:admin"));
-  } catch {}
-  if (!admin) return <Navigate to="/login" replace />;
+import { useAuth } from './context/AuthContext';
+
+// ✅ Protected Route Component
+const ProtectedRoute = ({ children, allowedRoles }) => {
+  const { user, loading } = useAuth();
+  
+  if (loading) {
+    return <div>Loading...</div>;
+  }
+  
+  if (!user || !allowedRoles.includes(user.role)) {
+    return <Navigate to="/login" replace />;
+  }
+  
   return children;
 };
 
-// ✅ Simple Doctor Auth Guard
-const DoctorRoute = ({ children }) => {
-  let doctor = null;
-  try {
-    // Check both possible storage locations for backward compatibility
-    doctor = JSON.parse(localStorage.getItem("medistore:doctor")) || 
-             JSON.parse(localStorage.getItem("medistore:user"));
-  } catch {}
-  if (!doctor || doctor.role !== "doctor") return <Navigate to="/login" replace />;
-  return children;
-};
+// ✅ Role-specific route guards
+const AdminRoute = ({ children }) => (
+  <ProtectedRoute allowedRoles={['admin']}>{children}</ProtectedRoute>
+);
 
-// ✅ Simple Patient Auth Guard
-const PatientRoute = ({ children }) => {
-  let patient = null;
-  try {
-    patient = JSON.parse(localStorage.getItem("medistore:user"));
-  } catch {}
-  if (!patient || patient.role !== "patient") return <Navigate to="/login" replace />;
-  return children;
-};
+const DoctorRoute = ({ children }) => (
+  <ProtectedRoute allowedRoles={['doctor']}>{children}</ProtectedRoute>
+);
+
+const PatientRoute = ({ children }) => (
+  <ProtectedRoute allowedRoles={['patient']}>{children}</ProtectedRoute>
+);
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -77,7 +76,8 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
-        <Routes>
+        <AuthProvider>
+          <Routes>
           {/* 🌐 PUBLIC ROUTES */}
           <Route path="/" element={<RoleSelectionPage />} />
           <Route path="/login" element={<LoginPage />} />
@@ -149,6 +149,7 @@ const App = () => (
           {/* 🚫 404 CATCH-ALL */}
           <Route path="*" element={<NotFound />} />
         </Routes>
+        </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>

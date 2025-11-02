@@ -96,8 +96,8 @@ export default function RegisterAdmin() {
         console.warn("Could not persist users list locally:", err);
       }
 
-      // go to admin login so they can authenticate (or you can navigate directly to /admin if you prefer)
-      navigate("/admin/login");
+      // Registration already stores the token, so navigate directly to admin dashboard
+      navigate("/admin");
     } catch (err) {
       setError(err?.message || "Sign up failed");
     } finally {

@@ -6,6 +6,7 @@ import {
   LogOut,
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
+import { useAuth } from "@/context/AuthContext";
 import {
   Sidebar,
   SidebarContent,
@@ -26,14 +27,7 @@ const menuItems = [
 
 export function AppSidebar() {
   const { open } = useSidebar();
-
-  const handleLogout = () => {
-    // Clear doctor session
-    localStorage.removeItem("medistore:doctor");
-    localStorage.removeItem("medistore:user");
-    // Redirect to login
-    window.location.href = "/login";
-  };
+  const { logout } = useAuth();
 
   return (
     <Sidebar className="border-r border-sidebar-border">
@@ -76,7 +70,7 @@ export function AppSidebar() {
         <div className="mt-auto p-4">
           <SidebarMenuButton asChild>
             <button 
-              onClick={handleLogout}
+              onClick={logout}
               className="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors hover:bg-sidebar-accent text-sidebar-foreground w-full"
             >
               <LogOut className="h-5 w-5" />

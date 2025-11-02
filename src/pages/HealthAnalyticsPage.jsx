@@ -1,6 +1,18 @@
 import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, ResponsiveContainer, Tooltip } from "recharts";
+import { Activity, TrendingUp, Info } from "lucide-react";
+import { useState, useEffect } from "react";
+import { useAuth } from "@/context/AuthContext";
 
 export default function HealthAnalyticsPage() {
+  const { user } = useAuth();
+  const [selectedRange, setSelectedRange] = useState("6months");
+
+  // Note: This is demo data. In a real implementation, this would come from:
+  // - Medical devices/wearables API
+  // - Manual health data entry by patient
+  // - Doctor-entered vitals from appointments
+  // - Integration with health monitoring systems
+  
   const bloodPressureData = [
     { month: "Jan", systolic: 120, diastolic: 80 },
     { month: "Feb", systolic: 122, diastolic: 81 },
@@ -69,15 +81,38 @@ export default function HealthAnalyticsPage() {
             <p className="text-gray-600 mt-2">Track and monitor your health metrics over time</p>
           </div>
           <div className="relative">
-            <select className="px-4 py-3 border border-gray-300 rounded-xl bg-white text-gray-900 shadow-sm hover:shadow-md transition-all duration-200 appearance-none cursor-pointer pr-10 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent">
-              <option>Last 6 months</option>
-              <option>Last year</option>
-              <option>All time</option>
+            <select 
+              value={selectedRange}
+              onChange={(e) => setSelectedRange(e.target.value)}
+              className="px-4 py-3 border border-gray-300 rounded-xl bg-white text-gray-900 shadow-sm hover:shadow-md transition-all duration-200 appearance-none cursor-pointer pr-10 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+            >
+              <option value="6months">Last 6 months</option>
+              <option value="1year">Last year</option>
+              <option value="all">All time</option>
             </select>
             <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-gray-500">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
               </svg>
+            </div>
+          </div>
+        </div>
+
+        {/* Demo Data Notice */}
+        <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-4">
+          <div className="flex items-start gap-3">
+            <Info className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
+            <div className="flex-1">
+              <h3 className="font-semibold text-blue-900 mb-1">Demo Health Data</h3>
+              <p className="text-sm text-blue-800">
+                This page shows sample health analytics. In a production system, this data would be:
+              </p>
+              <ul className="text-sm text-blue-800 mt-2 space-y-1 ml-4">
+                <li>• Synced from wearable devices (smartwatch, fitness tracker)</li>
+                <li>• Manually logged by you through a health diary</li>
+                <li>• Recorded by doctors during appointments</li>
+                <li>• Integrated with medical monitoring equipment</li>
+              </ul>
             </div>
           </div>
         </div>
@@ -93,9 +128,7 @@ export default function HealthAnalyticsPage() {
                   <p className="text-sm text-gray-600 mt-1">Systolic / Diastolic (mmHg)</p>
                 </div>
                 <div className="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center">
-                  <svg className="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                  </svg>
+                  <Activity className="w-5 h-5 text-green-600" />
                 </div>
               </div>
               
@@ -140,7 +173,7 @@ export default function HealthAnalyticsPage() {
 
               <div className="flex items-center justify-between mt-6 pt-6 border-t border-gray-100">
                 <div>
-                  <p className="text-sm text-gray-600">Current BP</p>
+                  <p className="text-sm text-gray-600">Latest Reading</p>
                   <p className="text-2xl font-bold text-gray-900">120/80</p>
                 </div>
                 <div className="flex gap-4">
@@ -166,9 +199,7 @@ export default function HealthAnalyticsPage() {
                   <p className="text-sm text-gray-600 mt-1">Fasting glucose level (mg/dL)</p>
                 </div>
                 <div className="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center">
-                  <svg className="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
+                  <TrendingUp className="w-5 h-5 text-green-600" />
                 </div>
               </div>
               
@@ -203,11 +234,11 @@ export default function HealthAnalyticsPage() {
 
               <div className="flex items-center justify-between mt-6 pt-6 border-t border-gray-100">
                 <div>
-                  <p className="text-sm text-gray-600">Avg Glucose</p>
+                  <p className="text-sm text-gray-600">Avg Glucose (6 months)</p>
                   <p className="text-2xl font-bold text-gray-900">94 mg/dL</p>
                 </div>
                 <div className="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-medium">
-                  Normal
+                  Normal Range
                 </div>
               </div>
             </div>
@@ -328,6 +359,22 @@ export default function HealthAnalyticsPage() {
               </div>
             </div>
           </div>
+        </div>
+
+        {/* Implementation Note */}
+        <div className="bg-white rounded-xl border border-gray-200 p-6">
+          <h3 className="font-semibold text-gray-900 mb-3">💡 Future Enhancement</h3>
+          <p className="text-sm text-gray-600 mb-3">
+            To make this page functional with real data, you would need to:
+          </p>
+          <ol className="text-sm text-gray-600 space-y-2 ml-4">
+            <li>1. Create a <code className="bg-gray-100 px-2 py-0.5 rounded text-xs">HealthMetric</code> model in the database to store health readings</li>
+            <li>2. Add API endpoints for patients to log vitals (weight, blood pressure, glucose, etc.)</li>
+            <li>3. Create a form/modal for patients to input daily health measurements</li>
+            <li>4. Integrate with wearable device APIs (Fitbit, Apple Health, Google Fit)</li>
+            <li>5. Allow doctors to record vitals during appointments</li>
+            <li>6. Fetch and display actual patient health data in these charts</li>
+          </ol>
         </div>
       </div>
     </div>
