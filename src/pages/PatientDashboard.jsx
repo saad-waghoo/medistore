@@ -456,19 +456,21 @@ export default function PatientDashboard() {
 
                     <div className="divide-y divide-gray-100">
                       {upcomingAppointments && upcomingAppointments.length > 0 ? (
-                        upcomingAppointments.map((appointment) => (
-                        <div key={appointment.id} className="p-6 hover:bg-gray-50 transition-all duration-200 group">
+                        upcomingAppointments.slice(0, 3).map((appointment) => (
+                        <div key={appointment._id} className="p-6 hover:bg-gray-50 transition-all duration-200 group">
                           <div className="flex items-start gap-4">
                             <div className="w-12 h-12 bg-gradient-to-br from-teal-500 to-emerald-500 rounded-2xl flex items-center justify-center shadow-sm">
                               <Calendar className="w-6 h-6 text-white" />
                             </div>
                             <div className="flex-1">
                               <h3 className="text-lg font-semibold text-gray-900 group-hover:text-teal-600 transition-colors">
-                                {appointment.title}
+                                {appointment.reason || 'General Consultation'}
                               </h3>
-                              <p className="text-gray-600 mb-2">{appointment.provider}</p>
+                              <p className="text-gray-600 mb-2">
+                                {appointment.doctor ? `Dr. ${appointment.doctor.name}` : 'Doctor TBA'}
+                              </p>
                               <div className="flex items-center gap-4 text-sm text-gray-600">
-                                <span>{appointment.date}</span>
+                                <span>{new Date(appointment.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
                                 <span>•</span>
                                 <span>{appointment.time}</span>
                               </div>
@@ -514,21 +516,21 @@ export default function PatientDashboard() {
 
                     <div className="divide-y divide-gray-100">
                       {currentMedications && currentMedications.length > 0 ? (
-                        currentMedications.map((medication) => (
-                        <div key={medication.id} className="p-6 hover:bg-gray-50 transition-all duration-200 group">
+                        currentMedications.slice(0, 4).map((medication) => (
+                        <div key={medication._id} className="p-6 hover:bg-gray-50 transition-all duration-200 group">
                           <div className="flex items-start gap-4">
                             <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-500 rounded-2xl flex items-center justify-center shadow-sm">
                               <Pill className="w-6 h-6 text-white" />
                             </div>
                             <div className="flex-1">
                               <h3 className="text-lg font-semibold text-gray-900 group-hover:text-green-600 transition-colors">
-                                {medication.name}
+                                {medication.medicationName || 'Unnamed Medication'}
                               </h3>
                               <div className="flex items-center gap-4 text-sm text-gray-600">
                                 <span className="bg-blue-100 text-blue-800 px-2 py-1 rounded-full font-medium">
                                   {medication.dosage}
                                 </span>
-                                <span>{medication.frequency}</span>
+                                {medication.duration && <span>{medication.duration}</span>}
                               </div>
                             </div>
                           </div>

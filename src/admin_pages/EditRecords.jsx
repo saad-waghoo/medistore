@@ -11,33 +11,34 @@ import {
   CardHeader,
   CardTitle,
 } from "@/admin_components/ui/card";
+import { getAdminUsers } from "@/lib/api";
 
 export default function EditRecords() {
   const { addLog } = useSystemLogs();
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
   const [patients, setPatients] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  // Generate a slug from the patient name
-  const generatePatientSlug = (name) => {
-    return name.toLowerCase().replace(/\s+/g, "-");
-  };
-
-  // Load users (patients) from localStorage on mount
+  // Load patients from API
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem("users");
-      if (saved) {
-        const allUsers = JSON.parse(saved);
-        const onlyPatients = allUsers.filter(
-          (u) => u.role && u.role.toLowerCase() === "patient"
-        );
-        setPatients(onlyPatients);
-      }
-    } catch (err) {
-      console.error("Error loading users:", err);
-    }
+    fetchPatients();
   }, []);
+
+  const fetchPatients = async () => {
+    try {
+      setLoading(true);
+      const response = await getAdminUsers();
+      const onlyPatients = response.data.filter(
+        (u) => u.role && u.role.toLowerCase() === "patient"
+      );
+      setPatients(onlyPatients);
+    } catch (err) {
+      console.error("Error loading patients:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const matchingPatients = patients.filter((p) =>
     p.name.toLowerCase().includes(searchQuery.toLowerCase())
@@ -45,7 +46,6 @@ export default function EditRecords() {
 
   // Navigate to patient detail page for editing
   const handleEditButtonClick = (patient) => {
-    const patientSlug = generatePatientSlug(patient.name);
     addLog({
       action: "Record Updated",
       user: "Admin",
@@ -53,7 +53,7 @@ export default function EditRecords() {
       details: `Editing records for ${patient.name}`,
       actionColor: "blue",
     });
-    navigate(`/admin/patient/${patientSlug}`);
+    navigate(`/admin/patient/${patient._id}`);
   };
 
   return (

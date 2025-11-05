@@ -39,14 +39,12 @@ export async function login({ email, password }) {
   return data;
 }
 
-export async function register({ name, email, password, role }) {
+export async function register(userData) {
   const data = await request('/auth/register', {
     method: 'POST',
     body: JSON.stringify({
-      name,
-      email,
-      password,
-      role: role || 'patient',
+      ...userData,
+      role: userData.role || 'patient',
     }),
   });
 
@@ -104,6 +102,13 @@ export async function createSystemLog(logData) {
 export async function getUsers(filters = {}) {
   const queryString = new URLSearchParams(filters).toString();
   return request(`/admin/users${queryString ? `?${queryString}` : ''}`);
+}
+
+export async function createUser(userData) {
+  return request('/auth/register', {
+    method: 'POST',
+    body: JSON.stringify({ ...userData, password: 'password123' }),
+  });
 }
 
 export async function updateUser(id, userData) {
@@ -218,6 +223,10 @@ export async function updatePrescription(id, prescriptionData) {
 
 export async function getPrescriptions(patientId) {
   return request(`/doctor/prescriptions${patientId ? `?patientId=${patientId}` : ''}`);
+}
+
+export async function getDoctorMedicalRecords(patientId) {
+  return request(`/doctor/medical-records${patientId ? `?patientId=${patientId}` : ''}`);
 }
 
 // Patient APIs

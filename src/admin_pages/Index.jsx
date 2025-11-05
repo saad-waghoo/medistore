@@ -124,33 +124,14 @@ export default function Index() {
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div className="text-center md:text-left">
-        <h1 className="text-4xl font-bold text-foreground mb-2 bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
+      <div className="space-y-2">
+        <h1 className="text-4xl font-bold bg-gradient-to-r from-gray-900 via-gray-800 to-gray-700 bg-clip-text text-transparent">
           {user?.name || 'Admin'}'s Dashboard
         </h1>
-        <p className="text-lg text-muted-foreground">
+        <p className="text-base text-gray-600">
           Welcome back! Here's your system overview and analytics.
         </p>
       </div>
-
-      {/* System Overview */}
-      <Card className="bg-gradient-to-r from-primary to-primary/90 p-8 shadow-xl border-0 transition-all duration-300 hover:shadow-2xl">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between">
-          <div>
-            <h2 className="text-2xl font-bold text-white mb-2">System Overview</h2>
-            <p className="text-white/90 text-lg max-w-2xl">
-              Monitor and manage all aspects of the MediStore platform. Track patient growth, doctor registrations, and
-              system performance in real-time.
-            </p>
-          </div>
-          <div className="mt-4 md:mt-0">
-            <div className="bg-white/20 backdrop-blur-sm rounded-lg p-4 border border-white/30">
-              <p className="text-white font-semibold">Real-time Analytics</p>
-              <p className="text-white/80 text-sm">Updated from database</p>
-            </div>
-          </div>
-        </div>
-      </Card>
 
       {/* Stats Section */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -192,73 +173,86 @@ export default function Index() {
       </div>
 
       {/* Growth Chart */}
-      <Card className="p-6 shadow-card border-0 transition-all duration-300 hover:shadow-xl">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="bg-primary/10 p-2 rounded-lg">
-            <BarChart3 className="h-6 w-6 text-primary" />
+      <Card className="p-8 shadow-lg border border-gray-100 transition-all duration-300 hover:shadow-xl bg-white">
+        <div className="flex items-start gap-4 mb-8">
+          <div className="bg-gradient-to-br from-teal-500 to-emerald-500 p-3 rounded-xl shadow-sm">
+            <BarChart3 className="h-6 w-6 text-white" />
           </div>
-          <div>
-            <h2 className="text-xl font-bold text-foreground">Patient Growth Trend</h2>
-            <p className="text-muted-foreground text-sm">
+          <div className="flex-1">
+            <h2 className="text-2xl font-bold text-gray-900 mb-1">Patient Growth Trend</h2>
+            <p className="text-gray-600">
               Cumulative patient registration over time
             </p>
           </div>
         </div>
 
         {monthlyData.length > 0 ? (
-          <ResponsiveContainer width="100%" height={300}>
+          <ResponsiveContainer width="100%" height={320}>
             <LineChart data={monthlyData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-              <XAxis dataKey="month" stroke="#666" fontSize={12} />
-              <YAxis stroke="#666" fontSize={12} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+              <XAxis 
+                dataKey="month" 
+                stroke="#9ca3af" 
+                fontSize={13}
+                tickLine={false}
+                axisLine={{ stroke: '#e5e7eb' }}
+              />
+              <YAxis 
+                stroke="#9ca3af" 
+                fontSize={13}
+                tickLine={false}
+                axisLine={{ stroke: '#e5e7eb' }}
+              />
               <Tooltip
                 contentStyle={{
                   backgroundColor: "white",
-                  border: "1px solid #e2e8f0",
-                  borderRadius: "8px",
-                  boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
+                  border: "1px solid #e5e7eb",
+                  borderRadius: "12px",
+                  boxShadow: "0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)",
+                  padding: "12px 16px"
                 }}
+                labelStyle={{ fontWeight: 600, color: "#374151", marginBottom: "4px" }}
               />
               <Line
                 type="monotone"
                 dataKey="total"
-                stroke="#16a34a"
+                stroke="#14b8a6"
                 strokeWidth={3}
-                dot={{ fill: "#16a34a", strokeWidth: 2, r: 4 }}
-                activeDot={{ r: 6, fill: "#15803d" }}
+                dot={{ fill: "#14b8a6", strokeWidth: 2, r: 5 }}
+                activeDot={{ r: 7, fill: "#0d9488", strokeWidth: 3, stroke: "#fff" }}
               />
             </LineChart>
           </ResponsiveContainer>
         ) : (
-          <div className="h-[300px] flex items-center justify-center border-2 border-dashed border-gray-200 rounded-lg">
+          <div className="h-[320px] flex items-center justify-center border-2 border-dashed border-gray-200 rounded-xl bg-gray-50">
             <div className="text-center">
-              <BarChart3 className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-              <p className="text-gray-500 text-lg">No patient data available yet</p>
-              <p className="text-gray-400 text-sm">Patient registrations will appear here</p>
+              <BarChart3 className="h-16 w-16 text-gray-300 mx-auto mb-4" />
+              <p className="text-gray-600 text-lg font-medium">No patient data available yet</p>
+              <p className="text-gray-400 text-sm mt-1">Patient registrations will appear here</p>
             </div>
           </div>
         )}
       </Card>
 
       {/* Quick Stats Summary */}
-      <Card className="p-6 bg-gradient-to-br from-blue-50 to-indigo-50 border-blue-200">
-        <h3 className="text-lg font-semibold text-foreground mb-4">Platform Summary</h3>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="text-center">
-            <p className="text-3xl font-bold text-blue-600">{stats.totalPatients + stats.totalDoctors}</p>
-            <p className="text-sm text-muted-foreground">Total Users</p>
+      <Card className="p-8 bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 border-0 shadow-lg">
+        <h3 className="text-xl font-bold text-gray-900 mb-6">Platform Summary</h3>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+          <div className="text-center p-4 bg-white/80 backdrop-blur-sm rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+            <p className="text-4xl font-bold text-blue-600 mb-2">{stats.totalPatients + stats.totalDoctors}</p>
+            <p className="text-sm font-medium text-gray-600">Total Users</p>
           </div>
-          <div className="text-center">
-            <p className="text-3xl font-bold text-green-600">{stats.totalDoctors}</p>
-            <p className="text-sm text-muted-foreground">Active Doctors</p>
+          <div className="text-center p-4 bg-white/80 backdrop-blur-sm rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+            <p className="text-4xl font-bold text-green-600 mb-2">{stats.totalDoctors}</p>
+            <p className="text-sm font-medium text-gray-600">Active Doctors</p>
           </div>
-          <div className="text-center">
-            <p className="text-3xl font-bold text-purple-600">{stats.totalAppointments}</p>
-            <p className="text-sm text-muted-foreground">Appointments</p>
+          <div className="text-center p-4 bg-white/80 backdrop-blur-sm rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+            <p className="text-4xl font-bold text-purple-600 mb-2">{stats.totalAppointments}</p>
+            <p className="text-sm font-medium text-gray-600">Appointments</p>
           </div>
-          <div className="text-center">
-            <p className="text-3xl font-bold text-orange-600">{stats.pendingAppointments}</p>
-            <p className="text-sm text-muted-foreground">Pending</p>
+          <div className="text-center p-4 bg-white/80 backdrop-blur-sm rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+            <p className="text-4xl font-bold text-orange-600 mb-2">{stats.pendingAppointments}</p>
+            <p className="text-sm font-medium text-gray-600">Pending</p>
           </div>
         </div>
       </Card>

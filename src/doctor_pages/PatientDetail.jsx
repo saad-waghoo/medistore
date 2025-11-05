@@ -44,7 +44,7 @@ import { AddPrescriptionDialog } from "../doctor_components/AddPrescriptionDialo
 const PatientDetail = () => {
   const { patientId } = useParams();
   const navigate = useNavigate();
-  const { records, loading: recordsLoading, error: recordsError, addRecord } = usePatientRecords(patientId);
+  const { records, loading: recordsLoading, error: recordsError, addRecord } = usePatientRecords(patientId, true);
   const { prescriptions, loading: prescriptionsLoading, error: prescriptionsError, addPrescription } = usePrescriptions(patientId);
   
   const [showPrescriptionModal, setShowPrescriptionModal] = useState(false);
@@ -177,7 +177,7 @@ const PatientDetail = () => {
         <div className="flex items-center gap-4 mb-8">
           <Button 
             variant="ghost" 
-            onClick={() => navigate("/patients")}
+            onClick={() => navigate("/doctor/patients")}
             className="p-2 hover:bg-white/80 backdrop-blur-sm"
           >
             <ArrowLeft className="h-5 w-5" />
@@ -301,22 +301,30 @@ const PatientDetail = () => {
               <CardContent className="space-y-4">
                 <div>
                   <p className="text-sm text-muted-foreground mb-1">Patient Since</p>
-                  <p className="font-medium">{new Date(patientInfo.registeredDate).toLocaleDateString()}</p>
+                  <p className="font-medium">{new Date(patientInfo.createdAt).toLocaleDateString()}</p>
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground mb-1">Active Conditions</p>
                   <div className="space-y-2">
-                    {patientInfo.conditions?.map((condition, index) => (
-                      <p key={index} className="font-medium">{condition}</p>
-                    ))}
+                    {patientInfo.conditions && patientInfo.conditions.length > 0 ? (
+                      patientInfo.conditions.map((condition, index) => (
+                        <p key={index} className="font-medium">{condition}</p>
+                      ))
+                    ) : (
+                      <p className="text-sm text-gray-500">No conditions recorded</p>
+                    )}
                   </div>
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground mb-1">Allergies</p>
                   <div className="space-y-2">
-                    {patientInfo.allergies?.map((allergy, index) => (
-                      <p key={index} className="font-medium text-red-600">{allergy}</p>
-                    ))}
+                    {patientInfo.allergens && patientInfo.allergens.length > 0 ? (
+                      patientInfo.allergens.map((allergy, index) => (
+                        <p key={index} className="font-medium text-red-600">{allergy}</p>
+                      ))
+                    ) : (
+                      <p className="text-sm text-gray-500">No known allergies</p>
+                    )}
                   </div>
                 </div>
               </CardContent>
@@ -369,6 +377,7 @@ const PatientDetail = () => {
         open={showPrescriptionModal}
         onOpenChange={setShowPrescriptionModal}
         onSubmit={handleAddPrescription}
+        patientName={patientInfo?.name}
       />
 
       {/* Add Medical Record Dialog */}

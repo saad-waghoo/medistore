@@ -1,4 +1,5 @@
 import User from '../models/User.js';
+import { createLog } from '../middleware/logger.js';
 
 // @desc    Register user
 // @route   POST /api/auth/register
@@ -54,6 +55,14 @@ export const register = async (req, res) => {
     // Create user
     const user = await User.create(userData);
 
+    // Log registration
+    await createLog(
+      'User Registration',
+      user._id,
+      `New ${role} account created: ${name} (${email})`,
+      req
+    );
+
     sendTokenResponse(user, 201, res);
   } catch (error) {
     // Check for duplicate key error
@@ -105,6 +114,14 @@ export const login = async (req, res) => {
         error: 'Invalid credentials'
       });
     }
+
+    // Log successful login
+    await createLog(
+      'User Login',
+      user._id,
+      `${user.role} logged in: ${user.name} (${user.email})`,
+      req
+    );
 
     sendTokenResponse(user, 200, res);
   } catch (error) {

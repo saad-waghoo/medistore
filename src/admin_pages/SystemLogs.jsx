@@ -26,12 +26,35 @@ export default function SystemLogs() {
   const [actionFilter, setActionFilter] = useState("all");
   const [dateFilter, setDateFilter] = useState("all");
 
-  const { logs } = useSystemLogs();
+  const { logs, loading, error } = useSystemLogs();
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
+          <p className="mt-4 text-muted-foreground">Loading system logs...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <p className="text-red-500 mb-4">Error loading logs: {error}</p>
+          <Button onClick={() => window.location.reload()}>Retry</Button>
+        </div>
+      </div>
+    );
+  }
 
   const filteredLogs = logs.filter((log) => {
+    const role = log.performedBy?.role || 'unknown';
     const matchesRole =
       roleFilter === "all" ||
-      log.role.toLowerCase() === roleFilter.toLowerCase();
+      role.toLowerCase() === roleFilter.toLowerCase();
     const matchesAction =
       actionFilter === "all" ||
       log.action.toLowerCase().includes(actionFilter.toLowerCase());
@@ -42,9 +65,9 @@ export default function SystemLogs() {
   const exportToExcel = () => {
     const rows = filteredLogs.map((log) => ({
       Action: log.action,
-      User: log.user,
-      Role: log.role,
-      Timestamp: log.timestamp,
+      User: log.performedBy?.name || 'Unknown',
+      Role: log.performedBy?.role || 'Unknown',
+      Timestamp: new Date(log.timestamp).toLocaleString(),
       Details: log.details,
     }));
     const worksheet = XLSX.utils.json_to_sheet(rows);
@@ -68,16 +91,21 @@ export default function SystemLogs() {
     );
   };
 
-  const getActionBadgeColor = (color) => {
-    const colors = {
-      blue: "bg-blue-100 text-blue-800 border-blue-200",
-      green: "bg-green-100 text-green-800 border-green-200",
-      purple: "bg-purple-100 text-purple-800 border-purple-200",
-      red: "bg-red-100 text-red-800 border-red-200",
-      orange: "bg-orange-100 text-orange-800 border-orange-200",
-      yellow: "bg-yellow-100 text-yellow-800 border-yellow-200",
-    };
-    return colors[color] || colors.blue;
+  const getActionBadgeColor = (action) => {
+    const actionLower = action.toLowerCase();
+    if (actionLower.includes('created') || actionLower.includes('added')) {
+      return "bg-green-100 text-green-800 border-green-200";
+    }
+    if (actionLower.includes('updated') || actionLower.includes('modified')) {
+      return "bg-blue-100 text-blue-800 border-blue-200";
+    }
+    if (actionLower.includes('deleted') || actionLower.includes('removed')) {
+      return "bg-red-100 text-red-800 border-red-200";
+    }
+    if (actionLower.includes('login') || actionLower.includes('logout')) {
+      return "bg-purple-100 text-purple-800 border-purple-200";
+    }
+    return "bg-gray-100 text-gray-800 border-gray-200";
   };
 
   const getRoleBadgeColor = (role) => {
@@ -194,32 +222,32 @@ export default function SystemLogs() {
               <TableBody>
                 {filteredLogs.map((log) => (
                   <TableRow
-                    key={log.id}
+                    key={log._id}
                     className="hover:bg-muted/30 transition-colors group"
                   >
                     <TableCell className="py-4">
                       <Badge
                         className={`${getActionBadgeColor(
-                          log.actionColor
+                          log.action
                         )} border font-medium px-3 py-1`}
                       >
                         {log.action}
                       </Badge>
                     </TableCell>
                     <TableCell className="py-4 font-semibold">
-                      {log.user}
+                      {log.performedBy?.name || 'Unknown User'}
                     </TableCell>
                     <TableCell className="py-4">
                       <Badge
                         className={`${getRoleBadgeColor(
-                          log.role
+                          log.performedBy?.role || 'unknown'
                         )} border font-medium px-3 py-1`}
                       >
-                        {log.role}
+                        {log.performedBy?.role || 'Unknown'}
                       </Badge>
                     </TableCell>
                     <TableCell className="py-4 text-muted-foreground">
-                      {log.timestamp}
+                      {new Date(log.timestamp).toLocaleString()}
                     </TableCell>
                     <TableCell className="py-4">{log.details}</TableCell>
                   </TableRow>

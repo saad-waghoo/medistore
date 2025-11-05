@@ -45,7 +45,10 @@ const testAccounts = {
       age: 45,
       gender: 'Male',
       phone: '+91 9876543210',
-      address: 'A-101, Sunshine Apartments, Bandra West, Mumbai'
+      address: 'A-101, Sunshine Apartments, Bandra West, Mumbai',
+      bloodType: 'O+',
+      conditions: ['Hypertension', 'High Cholesterol'],
+      allergens: ['Penicillin']
     },
     {
       email: 'anita.verma@gmail.com',
@@ -54,7 +57,10 @@ const testAccounts = {
       age: 32,
       gender: 'Female',
       phone: '+91 9823456789',
-      address: 'B-205, Green Valley Society, Andheri East, Mumbai'
+      address: 'B-205, Green Valley Society, Andheri East, Mumbai',
+      bloodType: 'A+',
+      conditions: ['Seasonal Allergies'],
+      allergens: ['Dust', 'Pollen']
     },
     {
       email: 'vikram.singh@gmail.com',
@@ -63,7 +69,10 @@ const testAccounts = {
       age: 28,
       gender: 'Male',
       phone: '+91 9765432109',
-      address: 'C-303, Palm Heights, Powai, Mumbai'
+      address: 'C-303, Palm Heights, Powai, Mumbai',
+      bloodType: 'B+',
+      conditions: ['Previous Knee Injury'],
+      allergens: []
     },
     {
       email: 'priya.joshi@gmail.com',
@@ -72,7 +81,10 @@ const testAccounts = {
       age: 55,
       gender: 'Female',
       phone: '+91 9654321098',
-      address: 'D-402, Royal Gardens, Juhu, Mumbai'
+      address: 'D-402, Royal Gardens, Juhu, Mumbai',
+      bloodType: 'AB+',
+      conditions: ['Type 2 Diabetes', 'Mild Hypertension'],
+      allergens: ['Sulfa drugs']
     },
     {
       email: 'amit.shah@gmail.com',
@@ -81,7 +93,10 @@ const testAccounts = {
       age: 38,
       gender: 'Male',
       phone: '+91 9543210987',
-      address: 'E-104, Skyline Towers, Lower Parel, Mumbai'
+      address: 'E-104, Skyline Towers, Lower Parel, Mumbai',
+      bloodType: 'A-',
+      conditions: ['Mild Asthma'],
+      allergens: ['Peanuts', 'Shellfish']
     }
   ]
 };
@@ -135,7 +150,10 @@ async function seedDatabase() {
         age: pat.age,
         gender: pat.gender,
         phone: pat.phone,
-        address: pat.address
+        address: pat.address,
+        bloodType: pat.bloodType,
+        conditions: pat.conditions,
+        allergens: pat.allergens
       });
       patients.push(patient);
     }

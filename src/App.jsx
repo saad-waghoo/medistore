@@ -34,7 +34,6 @@ import DoctorDashboard from "@/doctor_pages/Dashboard";
 import DoctorPatients from "@/doctor_pages/Patients";
 import DoctorPatientDetail from "@/doctor_pages/PatientDetail";
 import DoctorAppointments from "@/doctor_pages/Appointments";
-import DoctorPrescriptions from "@/doctor_pages/Prescriptions";
 import DoctorNotFound from "@/doctor_pages/NotFound";
 
 // ✅ Query Client
@@ -136,7 +135,6 @@ const App = () => (
                         <Route path="patients" element={<DoctorPatients />} />
                         <Route path="patients/:patientId" element={<DoctorPatientDetail />} />
                         <Route path="appointments" element={<DoctorAppointments />} />
-                        <Route path="prescriptions" element={<DoctorPrescriptions />} />
                         <Route path="*" element={<DoctorNotFound />} />
                       </Routes>
                     </main>

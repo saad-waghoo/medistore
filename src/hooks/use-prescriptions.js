@@ -25,7 +25,10 @@ export function usePrescriptions(patientId = null) {
 
   const addPrescription = async (prescriptionData) => {
     try {
-      const response = await createPrescription(prescriptionData);
+      const response = await createPrescription({
+        ...prescriptionData,
+        patient: patientId
+      });
       setPrescriptions(prevPrescriptions => [...prevPrescriptions, response.data]);
       return response.data;
     } catch (err) {

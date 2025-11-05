@@ -54,25 +54,12 @@ export default function RegisterAdmin() {
       // try remote register (mockapi or real backend)
       let user = null;
       try {
-        user = await register(payload); // if this rejects it will go to catch below
+        user = await register(payload);
       } catch (apiErr) {
-        // If remote api fails (or you are using a mock), fallback to local user creation
-        console.warn("Remote register failed or not available — falling back to local user:", apiErr);
+        console.warn("Remote register failed:", apiErr);
+        setError(apiErr?.message || "Registration failed. Please try again.");
+        return;
       }
-
-      if (!user) {
-        // create a local user object (fallback)
-        user = {
-          id: Date.now(),
-          name: payload.name,
-          email: payload.email,
-          role: "Admin",
-          meta: payload.meta,
-        };
-      }
-
-      // store admin session separately (so admin flows can check medistore:admin)
-      localStorage.setItem("medistore:admin", JSON.stringify(user));
 
       // Also add this user to the global 'users' list so Manage Users / dashboards can see the admin in the same place
       try {
@@ -96,8 +83,9 @@ export default function RegisterAdmin() {
         console.warn("Could not persist users list locally:", err);
       }
 
-      // Registration already stores the token, so navigate directly to admin dashboard
-      navigate("/admin");
+      // After successful registration, redirect to login page
+      alert("Admin account created successfully! Please log in.");
+      navigate("/login");
     } catch (err) {
       setError(err?.message || "Sign up failed");
     } finally {

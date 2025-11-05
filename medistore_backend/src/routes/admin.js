@@ -1,6 +1,7 @@
 import express from 'express';
 import { getLogs, createLog, getUsers, updateUser, deleteUser } from '../controllers/admin.js';
 import { protect, authorize } from '../middleware/auth.js';
+import { createLog as createSystemLog } from '../middleware/logger.js';
 import MedicalRecord from '../models/MedicalRecord.js';
 import Prescription from '../models/Prescription.js';
 import Appointment from '../models/Appointment.js';
@@ -50,6 +51,7 @@ router.post('/medical-records', async (req, res) => {
     
     const record = await MedicalRecord.create({
       patient: patientId,
+      doctor: req.user.id, // Use the logged-in admin's ID as doctor
       title,
       description,
       date: date || Date.now(),
@@ -60,6 +62,14 @@ router.post('/medical-records', async (req, res) => {
     const populatedRecord = await MedicalRecord.findById(record._id)
       .populate('patient', 'name email')
       .populate('doctor', 'name email');
+    
+    // Log the action
+    await createSystemLog(
+      'Medical Record Created (Admin)',
+      req.user.id,
+      `Admin created medical record "${title}" for patient ${populatedRecord.patient.name}`,
+      req
+    );
     
     res.status(201).json({
       success: true,
@@ -137,6 +147,44 @@ router.get('/prescriptions', async (req, res) => {
     });
   } catch (error) {
     res.status(500).json({
+      success: false,
+      error: error.message
+    });
+  }
+});
+
+router.post('/prescriptions', async (req, res) => {
+  try {
+    const { patientId, medicationName, dosage, duration, instructions } = req.body;
+    
+    const prescription = await Prescription.create({
+      patient: patientId,
+      doctor: req.user.id, // Use the logged-in admin's ID as doctor
+      medicationName,
+      dosage,
+      duration,
+      instructions,
+      datePrescribed: Date.now()
+    });
+
+    const populatedPrescription = await Prescription.findById(prescription._id)
+      .populate('patient', 'name email')
+      .populate('doctor', 'name email');
+    
+    // Log the action
+    await createSystemLog(
+      'Prescription Created (Admin)',
+      req.user.id,
+      `Admin prescribed ${medicationName} (${dosage}) to patient ${populatedPrescription.patient.name}`,
+      req
+    );
+    
+    res.status(201).json({
+      success: true,
+      data: populatedPrescription
+    });
+  } catch (error) {
+    res.status(400).json({
       success: false,
       error: error.message
     });

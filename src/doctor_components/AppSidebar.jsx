@@ -2,7 +2,6 @@ import {
   LayoutDashboard,
   Users,
   Calendar,
-  FileText,
   LogOut,
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
@@ -22,7 +21,6 @@ const menuItems = [
   { title: "Dashboard", url: "/doctor", icon: LayoutDashboard },
   { title: "My Patients", url: "/doctor/patients", icon: Users },
   { title: "Appointments", url: "/doctor/appointments", icon: Calendar },
-  { title: "Prescriptions", url: "/doctor/prescriptions", icon: FileText },
 ];
 
 export function AppSidebar() {

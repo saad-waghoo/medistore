@@ -21,6 +21,14 @@ export const protect = async (req, res, next) => {
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     req.user = await User.findById(decoded.id);
+    
+    if (!req.user) {
+      return res.status(401).json({ 
+        success: false, 
+        error: 'User no longer exists. Please log in again.' 
+      });
+    }
+    
     next();
   } catch (err) {
     return res.status(401).json({ 

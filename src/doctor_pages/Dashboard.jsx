@@ -170,33 +170,33 @@ const Dashboard = () => {
         {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           <StatCard
-            title="Total Patients"
+            label="Total Patients"
             value={stats.totalPatients}
             icon={Users}
-            iconColor="text-blue-500"
-            bgColor="bg-blue-500/10"
+            linkTo="/doctor/patients"
           />
           <StatCard
-            title="Upcoming Appointments"
+            label="Total Appointments"
             value={stats.totalAppointments}
             subtitle={`Today: ${stats.todayAppointments}`}
+            subtitleColor="text-orange-600"
             icon={Calendar}
-            iconColor="text-teal-500"
-            bgColor="bg-teal-500/10"
+            linkTo="/doctor/appointments"
           />
           <StatCard
-            title="Pending"
+            label="Pending Requests"
             value={stats.pendingAppointments}
+            subtitle="Awaiting response"
+            subtitleColor="text-yellow-600"
             icon={Bell}
-            iconColor="text-yellow-500"
-            bgColor="bg-yellow-500/10"
+            linkTo="/doctor/appointments"
           />
           <StatCard
-            title="Completed"
+            label="Completed Visits"
             value={stats.completedConsultations}
-            icon={ChevronRight}
-            iconColor="text-blue-500"
-            bgColor="bg-blue-500/10"
+            subtitle="All time"
+            subtitleColor="text-green-600"
+            icon={TrendingUp}
           />
         </div>
 

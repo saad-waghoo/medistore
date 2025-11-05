@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { getUsers, updateUser, deleteUser } from '../lib/api';
+import { getUsers, createUser, updateUser, deleteUser } from '../lib/api';
 
 export function useUsers() {
   const [users, setUsers] = useState([]);
@@ -20,6 +20,17 @@ export function useUsers() {
       setError(err.message);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const addUser = async (userData) => {
+    try {
+      const response = await createUser(userData);
+      await fetchUsers(); // Refresh the list
+      return response.data;
+    } catch (err) {
+      setError(err.message);
+      throw err;
     }
   };
 
@@ -53,6 +64,7 @@ export function useUsers() {
     loading,
     error,
     fetchUsers,
+    createUser: addUser,
     updateUser: updateUserData,
     deleteUser: removeUser
   };

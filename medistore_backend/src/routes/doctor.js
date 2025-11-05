@@ -1,5 +1,6 @@
 import express from 'express';
 import { protect } from '../middleware/auth.js';
+import { createLog } from '../middleware/logger.js';
 import User from '../models/User.js';
 import Appointment from '../models/Appointment.js';
 import MedicalRecord from '../models/MedicalRecord.js';
@@ -156,6 +157,17 @@ router.post('/medical-records', protect, async (req, res) => {
 
     await record.save();
     
+    // Populate patient name for logging
+    await record.populate('patient', 'name email');
+    
+    // Log the action
+    await createLog(
+      'Medical Record Created',
+      req.user.id,
+      `Created medical record "${record.title}" for patient ${record.patient.name}`,
+      req
+    );
+    
     res.status(201).json({
       success: true,
       data: record
@@ -178,13 +190,20 @@ router.get('/medical-records', protect, async (req, res) => {
       });
     }
 
-    const query = { doctor: req.user.id };
+    let query = {};
+    
     if (req.query.patientId) {
+      // If patientId is provided, show ALL records for that patient
+      // (both doctor-created and patient self-reported)
       query.patient = req.query.patientId;
+    } else {
+      // If no patientId, show only records created by this doctor
+      query.doctor = req.user.id;
     }
 
     const records = await MedicalRecord.find(query)
       .populate('patient', 'name email')
+      .populate('doctor', 'name email')
       .sort({ date: -1 });
 
     res.json({
@@ -215,6 +234,17 @@ router.post('/prescriptions', protect, async (req, res) => {
     });
 
     await prescription.save();
+    
+    // Populate patient name for logging
+    await prescription.populate('patient', 'name email');
+    
+    // Log the action
+    await createLog(
+      'Prescription Created',
+      req.user.id,
+      `Prescribed ${prescription.medicationName} (${prescription.dosage}) to patient ${prescription.patient.name}`,
+      req
+    );
     
     res.status(201).json({
       success: true,

@@ -1,22 +1,24 @@
 import { useState } from "react";
 import { useEffect } from "react";
-import { getPatientMedicalRecords, createMedicalRecord } from "../lib/api";
+import { getPatientMedicalRecords, createMedicalRecord, getDoctorMedicalRecords } from "../lib/api";
 
-export function usePatientRecords(patientId) {
+export function usePatientRecords(patientId, isDoctorView = false) {
   const [records, setRecords] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    if (patientId) {
+    if (patientId || !isDoctorView) {
       fetchRecords();
     }
-  }, [patientId]);
+  }, [patientId, isDoctorView]);
 
   const fetchRecords = async () => {
     try {
       setLoading(true);
-      const response = await getPatientMedicalRecords();
+      const response = isDoctorView 
+        ? await getDoctorMedicalRecords(patientId)
+        : await getPatientMedicalRecords();
       setRecords(response.data);
       setError(null);
     } catch (err) {
@@ -30,7 +32,7 @@ export function usePatientRecords(patientId) {
     try {
       const response = await createMedicalRecord({
         ...recordData,
-        patientId
+        patient: patientId
       });
       setRecords(prevRecords => [...prevRecords, response.data]);
       return response.data;

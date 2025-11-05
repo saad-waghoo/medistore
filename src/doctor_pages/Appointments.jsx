@@ -69,6 +69,8 @@ export default function Appointments() {
     switch (status) {
       case "completed":
         return "bg-green-100 text-green-800 border-green-200";
+      case "scheduled":
+        return "bg-blue-100 text-blue-800 border-blue-200";
       case "pending":
         return "bg-yellow-100 text-yellow-800 border-yellow-200";
       case "cancelled":
@@ -82,6 +84,8 @@ export default function Appointments() {
     switch (status) {
       case "completed":
         return <CheckCircle className="w-4 h-4 text-green-600" />;
+      case "scheduled":
+        return <CheckCircle className="w-4 h-4 text-blue-600" />;
       case "pending":
         return <Clock className="w-4 h-4 text-yellow-600" />;
       case "cancelled":
@@ -182,7 +186,7 @@ export default function Appointments() {
                       <User className="w-5 h-5 text-primary" />
                     </div>
                     <div>
-                      <h3 className="font-semibold">{appointment.patientName}</h3>
+                      <h3 className="font-semibold">{appointment.patient?.name || 'Unknown Patient'}</h3>
                       <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 text-sm text-muted-foreground mt-1">
                         <div className="flex items-center gap-1">
                           <Calendar className="w-4 h-4" />
@@ -218,8 +222,9 @@ export default function Appointments() {
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="pending">Pending</SelectItem>
+                        <SelectItem value="scheduled">Accept</SelectItem>
                         <SelectItem value="completed">Complete</SelectItem>
-                        <SelectItem value="cancelled">Cancel</SelectItem>
+                        <SelectItem value="cancelled">Reject</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>

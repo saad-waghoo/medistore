@@ -1,19 +1,9 @@
 import { useEffect, useState } from "react";
-import { Search, UserPlus, Trash2, Edit3, Filter } from "lucide-react";
+import { Search, Filter } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useUsers } from "../hooks/use-users";
-import { useSystemLogs } from "../hooks/use-system-logs";
 import { Button } from "@/admin_components/ui/button";
 import { Input } from "@/admin_components/ui/input";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/admin_components/ui/dialog";
-import { Label } from "@/admin_components/ui/label";
 import {
   Select,
   SelectContent,
@@ -39,37 +29,10 @@ import {
 
 export default function ManageUsers() {
   const navigate = useNavigate();
-  const { users, loading, error, fetchUsers, updateUser: updateUserData, deleteUser: removeUser } = useUsers();
-  const { addLog } = useSystemLogs();
+  const { users, loading, error, fetchUsers } = useUsers();
 
   const [searchQuery, setSearchQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
-  const [addUserDialogOpen, setAddUserDialogOpen] = useState(false);
-  const [editUserDialogOpen, setEditUserDialogOpen] = useState(false);
-  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [selectedUser, setSelectedUser] = useState(null);
-
-  const [newUserForm, setNewUserForm] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    role: "patient",
-    age: "",
-    gender: "",
-    bloodType: "",
-    address: "",
-    emergencyContact: {
-      primary: "",
-      primaryRelationship: "Family",
-    },
-  });
-
-  const [editUserForm, setEditUserForm] = useState({
-    name: "",
-    email: "",
-    role: "",
-    status: "",
-  });
 
   useEffect(() => {
     fetchUsers();
@@ -84,108 +47,6 @@ export default function ManageUsers() {
       user.role?.toLowerCase() === roleFilter.toLowerCase();
     return matchesSearch && matchesRole;
   }) || [];
-
-  const handleAddUser = async () => {
-    if (!newUserForm.name || !newUserForm.email) {
-      alert("Please fill in at least name and email fields");
-      return;
-    }
-
-    try {
-      const userData = {
-        name: newUserForm.name.trim(),
-        email: newUserForm.email.trim(),
-        role: newUserForm.role.charAt(0).toUpperCase() + newUserForm.role.slice(1),
-      };
-
-      await updateUserData(userData);
-      await fetchUsers();
-
-      await addLog({
-        action: "User Created",
-        details: `Added new user: ${userData.name}`,
-      });
-
-      setAddUserDialogOpen(false);
-      setNewUserForm({
-        name: "",
-        email: "",
-        phone: "",
-        role: "patient",
-        age: "",
-        gender: "",
-        bloodType: "",
-        address: "",
-        emergencyContact: {
-          primary: "",
-          primaryRelationship: "Family",
-        },
-      });
-    } catch (error) {
-      console.error('Error adding user:', error);
-      alert('Failed to add user. Please try again.');
-    }
-  };
-
-  const handleEditUser = (user) => {
-    setSelectedUser(user);
-    setEditUserForm({
-      name: user.name,
-      email: user.email,
-      role: user.role.toLowerCase(),
-      status: user.status,
-    });
-    setEditUserDialogOpen(true);
-  };
-
-  const handleSaveUser = async () => {
-    if (!selectedUser) return;
-
-    try {
-      await updateUserData(selectedUser._id, {
-        name: editUserForm.name.trim(),
-        email: editUserForm.email.trim(),
-        role: editUserForm.role.charAt(0).toUpperCase() + editUserForm.role.slice(1),
-        status: editUserForm.status,
-      });
-
-      await addLog({
-        action: "User Updated",
-        details: `Updated user info for ${selectedUser.name}`,
-      });
-
-      await fetchUsers();
-      setEditUserDialogOpen(false);
-      setSelectedUser(null);
-    } catch (error) {
-      console.error('Error updating user:', error);
-      alert('Failed to update user. Please try again.');
-    }
-  };
-
-  const handleDeleteUser = (user) => {
-    setSelectedUser(user);
-    setDeleteDialogOpen(true);
-  };
-
-  const confirmDeleteUser = async () => {
-    if (!selectedUser) return;
-
-    try {
-      await removeUser(selectedUser._id);
-      await addLog({
-        action: "User Deleted",
-        details: `Deleted user: ${selectedUser.name}`,
-      });
-
-      await fetchUsers();
-      setDeleteDialogOpen(false);
-      setSelectedUser(null);
-    } catch (error) {
-      console.error('Error deleting user:', error);
-      alert('Failed to delete user. Please try again.');
-    }
-  };
 
   const getRoleColor = (role) => {
     switch (role.toLowerCase()) {
@@ -235,16 +96,9 @@ export default function ManageUsers() {
             Manage Users
           </h1>
           <p className="text-lg text-muted-foreground">
-            View and manage all system users and their permissions
+            All registered users in the system - Click on patient names to view their complete medical records, add prescriptions, and manage their health data
           </p>
         </div>
-        <Button
-          onClick={() => setAddUserDialogOpen(true)}
-          className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg hover:shadow-xl transition-all duration-300 px-6 py-2 h-auto"
-        >
-          <UserPlus className="mr-2 h-5 w-5" />
-          <span className="text-base font-semibold">Add New User</span>
-        </Button>
       </div>
 
       {/* Filters + Search */}
@@ -302,7 +156,7 @@ export default function ManageUsers() {
                     <TableCell>
                       <span
                         onClick={() => handleUserNameClick(user)}
-                        className={`cursor-pointer hover:text-primary font-medium`}
+                        className={`${user.role.toLowerCase() === 'patient' ? 'cursor-pointer hover:text-primary hover:underline' : ''} font-medium`}
                       >
                         {user.name}
                       </span>
@@ -327,21 +181,16 @@ export default function ManageUsers() {
                       </Badge>
                     </TableCell>
                     <TableCell className="flex gap-2">
-                      <Button
-                        size="icon"
-                        variant="outline"
-                        onClick={() => handleEditUser(user)}
-                      >
-                        <Edit3 className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        size="icon"
-                        variant="outline"
-                        onClick={() => handleDeleteUser(user)}
-                        className="text-red-500 hover:bg-red-50"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
+                      {user.role.toLowerCase() === 'patient' && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleUserNameClick(user)}
+                          className="hover:bg-primary hover:text-white"
+                        >
+                          View Details
+                        </Button>
+                      )}
                     </TableCell>
                   </TableRow>
                 ))}
@@ -354,128 +203,6 @@ export default function ManageUsers() {
           )}
         </CardContent>
       </Card>
-
-      {/* Add User Dialog */}
-      <Dialog open={addUserDialogOpen} onOpenChange={setAddUserDialogOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Add New User</DialogTitle>
-            <DialogDescription>
-              Fill in the details below to create a new user.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="grid gap-4 py-4">
-            <Label>Name</Label>
-            <Input
-              value={newUserForm.name}
-              onChange={(e) =>
-                setNewUserForm({ ...newUserForm, name: e.target.value })
-              }
-              placeholder="Enter full name"
-            />
-            <Label>Email</Label>
-            <Input
-              value={newUserForm.email}
-              onChange={(e) =>
-                setNewUserForm({ ...newUserForm, email: e.target.value })
-              }
-              placeholder="Enter email"
-            />
-            <Label>Role</Label>
-            <Select
-              value={newUserForm.role}
-              onValueChange={(val) =>
-                setNewUserForm({ ...newUserForm, role: val })
-              }
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Select role" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="admin">Admin</SelectItem>
-                <SelectItem value="doctor">Doctor</SelectItem>
-                <SelectItem value="pharmacist">Pharmacist</SelectItem>
-                <SelectItem value="patient">Patient</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <DialogFooter>
-            <Button onClick={handleAddUser}>Save</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* Edit User Dialog */}
-      <Dialog open={editUserDialogOpen} onOpenChange={setEditUserDialogOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Edit User</DialogTitle>
-          </DialogHeader>
-          <div className="grid gap-4 py-4">
-            <Label>Name</Label>
-            <Input
-              value={editUserForm.name}
-              onChange={(e) =>
-                setEditUserForm({ ...editUserForm, name: e.target.value })
-              }
-            />
-            <Label>Email</Label>
-            <Input
-              value={editUserForm.email}
-              onChange={(e) =>
-                setEditUserForm({ ...editUserForm, email: e.target.value })
-              }
-            />
-            <Label>Role</Label>
-            <Select
-              value={editUserForm.role}
-              onValueChange={(val) =>
-                setEditUserForm({ ...editUserForm, role: val })
-              }
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Select role" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="admin">Admin</SelectItem>
-                <SelectItem value="doctor">Doctor</SelectItem>
-                <SelectItem value="pharmacist">Pharmacist</SelectItem>
-                <SelectItem value="patient">Patient</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <DialogFooter>
-            <Button onClick={handleSaveUser}>Save Changes</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* Delete Confirmation Dialog */}
-      <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Confirm Delete</DialogTitle>
-            <DialogDescription>
-              Are you sure you want to delete{" "}
-              <strong>{selectedUser?.name}</strong>?
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => setDeleteDialogOpen(false)}
-            >
-              Cancel
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={confirmDeleteUser}
-            >
-              Delete
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

@@ -17,20 +17,21 @@ const prescriptionSchema = z.object({
   patientName: z
     .string()
     .min(2, "Patient name must be at least 2 characters")
-    .max(100),
+    .max(100)
+    .optional(),
   medicationName: z
     .string()
     .min(2, "Medication name must be at least 2 characters")
     .max(200),
   dosage: z.string().min(1, "Dosage is required").max(100),
   duration: z.string().min(1, "Duration is required").max(100),
-  notes: z
+  instructions: z
     .string()
-    .max(1000, "Notes must be less than 1000 characters")
+    .max(1000, "Instructions must be less than 1000 characters")
     .optional(),
 });
 
-export function AddPrescriptionDialog({ open, onOpenChange }) {
+export function AddPrescriptionDialog({ open, onOpenChange, onSubmit: onSubmitProp, patientName }) {
   const {
     register,
     handleSubmit,
@@ -40,11 +41,20 @@ export function AddPrescriptionDialog({ open, onOpenChange }) {
     resolver: zodResolver(prescriptionSchema),
   });
 
-  const onSubmit = (data) => {
-    console.log("Prescription data:", data);
-    toast.success("Prescription added successfully!");
-    reset();
-    onOpenChange(false);
+  const onSubmit = async (data) => {
+    try {
+      // Call the parent's onSubmit handler if provided
+      if (onSubmitProp) {
+        await onSubmitProp(data);
+      }
+      
+      toast.success("Prescription added successfully!");
+      reset();
+      onOpenChange(false);
+    } catch (error) {
+      console.error("Error adding prescription:", error);
+      toast.error("Failed to add prescription");
+    }
   };
 
   return (
@@ -55,7 +65,7 @@ export function AddPrescriptionDialog({ open, onOpenChange }) {
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
+          {!patientName && (
             <div className="space-y-2">
               <Label htmlFor="patientName">Patient Name</Label>
               <Input
@@ -69,7 +79,16 @@ export function AddPrescriptionDialog({ open, onOpenChange }) {
                 </p>
               )}
             </div>
+          )}
 
+          {patientName && (
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+              <p className="text-sm text-gray-600">Prescription for:</p>
+              <p className="font-semibold text-gray-900">{patientName}</p>
+            </div>
+          )}
+
+          <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="medicationName">Medicine Name</Label>
               <Input
@@ -116,15 +135,15 @@ export function AddPrescriptionDialog({ open, onOpenChange }) {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="notes">Notes (Optional)</Label>
+            <Label htmlFor="instructions">Instructions (Optional)</Label>
             <Textarea
-              id="notes"
+              id="instructions"
               placeholder="Additional instructions or notes"
               rows={4}
-              {...register("notes")}
+              {...register("instructions")}
             />
-            {errors.notes && (
-              <p className="text-sm text-destructive">{errors.notes.message}</p>
+            {errors.instructions && (
+              <p className="text-sm text-destructive">{errors.instructions.message}</p>
             )}
           </div>
 
