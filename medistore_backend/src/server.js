@@ -53,6 +53,8 @@ app.get('/api', (req, res) => {
   res.json({ message: 'Welcome to MediStore API' });
 });
 
+//random comment
+
 // Error handling middleware
 app.use((err, req, res, next) => {
   console.error(err.stack);
