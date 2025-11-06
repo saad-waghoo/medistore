@@ -48,7 +48,7 @@ app.get('/', (req, res) => {
   res.json({ message: 'Welcome to MediStore API' });
 });
 
-// Health check route for deployment
+// Health check route for deployment (must be after all other routes)
 app.get('/api', (req, res) => {
   res.json({ message: 'Welcome to MediStore API' });
 });
