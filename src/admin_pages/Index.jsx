@@ -233,29 +233,6 @@ export default function Index() {
           </div>
         )}
       </Card>
-
-      {/* Quick Stats Summary */}
-      <Card className="p-8 bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 border-0 shadow-lg">
-        <h3 className="text-xl font-bold text-gray-900 mb-6">Platform Summary</h3>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-          <div className="text-center p-4 bg-white/80 backdrop-blur-sm rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
-            <p className="text-4xl font-bold text-blue-600 mb-2">{stats.totalPatients + stats.totalDoctors}</p>
-            <p className="text-sm font-medium text-gray-600">Total Users</p>
-          </div>
-          <div className="text-center p-4 bg-white/80 backdrop-blur-sm rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
-            <p className="text-4xl font-bold text-green-600 mb-2">{stats.totalDoctors}</p>
-            <p className="text-sm font-medium text-gray-600">Active Doctors</p>
-          </div>
-          <div className="text-center p-4 bg-white/80 backdrop-blur-sm rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
-            <p className="text-4xl font-bold text-purple-600 mb-2">{stats.totalAppointments}</p>
-            <p className="text-sm font-medium text-gray-600">Appointments</p>
-          </div>
-          <div className="text-center p-4 bg-white/80 backdrop-blur-sm rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
-            <p className="text-4xl font-bold text-orange-600 mb-2">{stats.pendingAppointments}</p>
-            <p className="text-sm font-medium text-gray-600">Pending</p>
-          </div>
-        </div>
-      </Card>
     </div>
   );
 }
