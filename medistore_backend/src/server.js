@@ -48,6 +48,11 @@ app.get('/', (req, res) => {
   res.json({ message: 'Welcome to MediStore API' });
 });
 
+// Health check route for deployment
+app.get('/api', (req, res) => {
+  res.json({ message: 'Welcome to MediStore API' });
+});
+
 // Error handling middleware
 app.use((err, req, res, next) => {
   console.error(err.stack);
