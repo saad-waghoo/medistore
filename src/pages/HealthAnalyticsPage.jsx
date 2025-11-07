@@ -360,22 +360,6 @@ export default function HealthAnalyticsPage() {
             </div>
           </div>
         </div>
-
-        {/* Implementation Note */}
-        <div className="bg-white rounded-xl border border-gray-200 p-6">
-          <h3 className="font-semibold text-gray-900 mb-3">💡 Future Enhancement</h3>
-          <p className="text-sm text-gray-600 mb-3">
-            To make this page functional with real data, you would need to:
-          </p>
-          <ol className="text-sm text-gray-600 space-y-2 ml-4">
-            <li>1. Create a <code className="bg-gray-100 px-2 py-0.5 rounded text-xs">HealthMetric</code> model in the database to store health readings</li>
-            <li>2. Add API endpoints for patients to log vitals (weight, blood pressure, glucose, etc.)</li>
-            <li>3. Create a form/modal for patients to input daily health measurements</li>
-            <li>4. Integrate with wearable device APIs (Fitbit, Apple Health, Google Fit)</li>
-            <li>5. Allow doctors to record vitals during appointments</li>
-            <li>6. Fetch and display actual patient health data in these charts</li>
-          </ol>
-        </div>
       </div>
     </div>
   );
