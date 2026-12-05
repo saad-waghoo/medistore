@@ -1,5 +1,7 @@
 # MediStore
 
+[![CI](https://github.com/saad-waghoo/medistore/actions/workflows/ci.yml/badge.svg)](https://github.com/saad-waghoo/medistore/actions/workflows/ci.yml)
+
 An electronic health records platform for patients, doctors, pharmacists and administrators, built around one question: **who is allowed to read this chart, and can we prove it?**
 
 TypeScript end to end: MongoDB, Express 5, React 18 and Node, with request schemas shared between the API and the web app.
