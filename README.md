@@ -4,6 +4,10 @@ An electronic health records platform for patients, doctors, pharmacists and adm
 
 TypeScript end to end: MongoDB, Express 5, React 18 and Node, with request schemas shared between the API and the web app.
 
+**Live demo: [medistore-kjsse.vercel.app](https://medistore-kjsse.vercel.app)**, with one-click demo accounts for every role. The free API server sleeps when idle, so the first sign-in can take up to a minute. The AI features run locally (see below).
+
+![A tour of MediStore: the landing page, then signing in as a doctor](docs/demo/overview.gif)
+
 ## Try it in one command
 
 ```bash
@@ -50,6 +54,30 @@ The ML service is internal. The API stays the gatekeeper: it checks access, send
 doctor's search covers only their own patients and carries no names), and audits every call. Triage logs the
 suggestion, never the symptoms.
 
+### See it working
+
+Recorded from the running app with the demo data. The captions are added for this README.
+
+**Symptom triage.** A patient describes their symptoms while booking; MediStore suggests a specialty and pre-selects a
+matching doctor. Emergency symptoms bypass the model entirely.
+
+![Symptom triage: heartburn is routed to gastroenterology, crushing chest pain triggers an emergency warning](docs/demo/triage.gif)
+
+**Plain-English search.** Each query is turned into exact conditions, shown back to the doctor, and every match lists
+the evidence from the record.
+
+![Plain-English patient search, including a negated query](docs/demo/search.gif)
+
+**History summary.** The language model writes only the narrative; problems, medications and vitals are copied from the
+record. (The wait for the model is sped up in this recording.)
+
+![Summarising a patient's history](docs/demo/summary.gif)
+
+**Prescription OCR.** A pharmacist photographs a paper prescription; MediStore reads the fields and finds the matching
+prescription on file.
+
+![Reading a photographed prescription into structured fields](docs/demo/ocr.gif)
+
 ## What makes it more than CRUD
 
 **Access is a relationship, not a role.** Being a doctor isn't enough to open a chart. A doctor needs an active *care link* with that patient, created when the patient books with them or an admin assigns them. Without one, the API answers `404`, not `403`, so it doesn't even confirm the patient exists. One function (`requireChartAccess`) guards every clinical route.
@@ -62,6 +90,9 @@ suggestion, never the symptoms.
 
 **Clinical safety checks.**
 - Prescriptions are screened against recorded allergies by drug class, so a penicillin allergy blocks amoxicillin. Overrides need an explicit acknowledgement and are flagged on the prescription and in the audit log.
+
+  ![Prescribing amoxicillin to a patient with a penicillin allergy triggers a drug-class warning](docs/demo/allergy.gif)
+
 - Dispensing is a single atomic MongoDB update, so five pharmacists clicking at once can't over-fill a prescription (this is tested).
 - Records are append-only. Corrections are amendments with a reason, and the original text is kept.
 - A partial unique index makes double-booking a doctor impossible at the database level.

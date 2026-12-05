@@ -59,7 +59,15 @@ export function BookingDialog({
   const [suggested, setSuggested] = useState<Set<string>>(new Set());
 
   const applyTriage = (r: TriageResult) => {
-    if (r.redFlags.length) return;
+    if (r.redFlags.length) {
+      // An emergency replaces any earlier suggestion: nothing should look like a recommended booking.
+      if (doctorId && suggested.has(doctorId)) {
+        setDoctorId('');
+        setSlot(null);
+      }
+      setSuggested(new Set());
+      return;
+    }
     const ids = r.doctors.filter((d) => d.specialty === r.recommended).map((d) => d.id);
     setSuggested(new Set(ids));
     if (ids[0]) {
