@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+.pytest_cache/
+# Downloaded and generated; rebuild with scripts/download_data.py and the train/evaluate modules
+data/
+models/
+reports/*.log

@@ -1,0 +1,99 @@
+{
+  "patients": 40,
+  "note": "Synthetic Synthea patients; notes generated from structured data.",
+  "systems": {
+    "Extractive baseline (lead sentences)": {
+      "problem_recall": 0.9626488095238095,
+      "medication_recall": 0.5866529304029304,
+      "unsupported_mention_rate": 0.0,
+      "summaries_with_any_unsupported": 0.0,
+      "rouge_l": 0.19307992972646054,
+      "mean_words": 45.525,
+      "mean_seconds": 1.5777349472045898e-05
+    },
+    "Qwen2.5-0.5B-Instruct, notes only": {
+      "problem_recall": 0.6324107142857143,
+      "medication_recall": 0.6451646443833944,
+      "unsupported_mention_rate": 0.009216589861751152,
+      "summaries_with_any_unsupported": 0.05,
+      "rouge_l": 0.14116530651537146,
+      "mean_words": 42.6,
+      "mean_seconds": 2.1285190522670745
+    },
+    "Qwen2.5-0.5B-Instruct + guard": {
+      "problem_recall": 0.6109821428571429,
+      "medication_recall": 0.6451646443833944,
+      "unsupported_mention_rate": 0.0,
+      "summaries_with_any_unsupported": 0.0,
+      "rouge_l": 0.13765004013618104,
+      "mean_words": 41.725,
+      "mean_seconds": 2.1285190522670745,
+      "sentences_dropped_per_summary": 0.05
+    },
+    "Qwen2.5-0.5B-Instruct + guard + facts (deployed)": {
+      "problem_recall": 1.0,
+      "medication_recall": 1.0,
+      "unsupported_mention_rate": 0.0,
+      "summaries_with_any_unsupported": 0.0,
+      "rouge_l": 0.6531213385634969,
+      "mean_words": 73.625,
+      "mean_seconds": 2.1285190522670745
+    },
+    "Qwen2.5-1.5B-Instruct, notes only": {
+      "problem_recall": 0.8818154761904762,
+      "medication_recall": 0.7608268467643468,
+      "unsupported_mention_rate": 0.0,
+      "summaries_with_any_unsupported": 0.0,
+      "rouge_l": 0.17851240556800613,
+      "mean_words": 76.725,
+      "mean_seconds": 7.969427567720413
+    },
+    "Qwen2.5-1.5B-Instruct + guard": {
+      "problem_recall": 0.8818154761904762,
+      "medication_recall": 0.7608268467643468,
+      "unsupported_mention_rate": 0.0,
+      "summaries_with_any_unsupported": 0.0,
+      "rouge_l": 0.17851240556800613,
+      "mean_words": 76.725,
+      "mean_seconds": 7.969427567720413,
+      "sentences_dropped_per_summary": 0.0
+    },
+    "Qwen2.5-1.5B-Instruct + guard + facts (deployed)": {
+      "problem_recall": 1.0,
+      "medication_recall": 1.0,
+      "unsupported_mention_rate": 0.0,
+      "summaries_with_any_unsupported": 0.0,
+      "rouge_l": 0.4876905780564874,
+      "mean_words": 108.625,
+      "mean_seconds": 7.969427567720413
+    }
+  },
+  "example_patient": {
+    "facts": "20-year-old male. Active problems: chronic pain, sinusitis. Current medications: acetaminophen. Allergies: none recorded. Latest: Blood pressure 133/90 mmHg; BMI 21.4; Heart rate 75 bpm.",
+    "outputs": {
+      "Extractive baseline (lead sentences)": {
+        "text": "Visit for general examination of patient. PMH: chronic pain, sinusitis. 20-year-old male here for general examination of patient. PMH: chronic pain, sinusitis. Started acetaminophen 325 mg. Visit for gingivitis. PMH: chronic pain, sinusitis."
+      },
+      "Qwen2.5-0.5B-Instruct, notes only": {
+        "text": "The patient has been experiencing chronic pain and sinusitis since childhood. He has been taking ibuprofen for his pain and sinus issues. He has also been following up regularly with his doctor."
+      },
+      "Qwen2.5-0.5B-Instruct + guard": {
+        "text": "The patient has been experiencing chronic pain and sinusitis since childhood. He has been taking ibuprofen for his pain and sinus issues. He has also been following up regularly with his doctor.",
+        "dropped_sentences": 0
+      },
+      "Qwen2.5-0.5B-Instruct + guard + facts (deployed)": {
+        "text": "20-year-old male. Active problems: chronic pain, sinusitis. Current medications: acetaminophen. Allergies: none recorded. Latest: Blood pressure 133/90 mmHg; BMI 21.4; Heart rate 75 bpm. The patient has been experiencing chronic pain and sinusitis since childhood. He has been taking ibuprofen for his pain and sinus issues. He has also been following up regularly with his doctor."
+      },
+      "Qwen2.5-1.5B-Instruct, notes only": {
+        "text": "The patient has been experiencing chronic pain and sinusitis, which have persisted despite ongoing treatment with ibuprofen. A fracture subluxation of the wrist was diagnosed on July 5, 2024, and he is scheduled for follow-up in three months. His blood pressure and weight have remained stable, and he continues to take acetaminophen for gingivitis. The patient's overall condition remains stable, with no new significant findings noted."
+      },
+      "Qwen2.5-1.5B-Instruct + guard": {
+        "text": "The patient has been experiencing chronic pain and sinusitis, which have persisted despite ongoing treatment with ibuprofen. A fracture subluxation of the wrist was diagnosed on July 5, 2024, and he is scheduled for follow-up in three months. His blood pressure and weight have remained stable, and he continues to take acetaminophen for gingivitis. The patient's overall condition remains stable, with no new significant findings noted.",
+        "dropped_sentences": 0
+      },
+      "Qwen2.5-1.5B-Instruct + guard + facts (deployed)": {
+        "text": "20-year-old male. Active problems: chronic pain, sinusitis. Current medications: acetaminophen. Allergies: none recorded. Latest: Blood pressure 133/90 mmHg; BMI 21.4; Heart rate 75 bpm. The patient has been experiencing chronic pain and sinusitis, which have persisted despite ongoing treatment with ibuprofen. A fracture subluxation of the wrist was diagnosed on July 5, 2024, and he is scheduled for follow-up in three months. His blood pressure and weight have remained stable, and he continues to take acetaminophen for gingivitis. The patient's overall condition remains stable, with no new significant findings noted."
+      }
+    }
+  }
+}

@@ -1,0 +1,339 @@
+{
+  "note": "Synthetic prescriptions rendered and photographed in software; no real prescriptions.",
+  "results": {
+    "printed / scan / raw (baseline)": {
+      "n": 150,
+      "field_accuracy": {
+        "patient": 1.0,
+        "dob": 0.9933333333333333,
+        "date": 1.0,
+        "drug": 1.0,
+        "strength": 1.0,
+        "form": 1.0,
+        "sig": 1.0,
+        "quantity": 1.0,
+        "refills": 1.0,
+        "prescriber": 1.0
+      },
+      "mean_field_accuracy": 0.9993333333333332,
+      "all_fields_correct": 0.9933333333333333,
+      "sig_cer": 0.0,
+      "seconds_per_image": 0.1918
+    },
+    "printed / scan / preprocessed": {
+      "n": 150,
+      "field_accuracy": {
+        "patient": 1.0,
+        "dob": 0.9933333333333333,
+        "date": 1.0,
+        "drug": 1.0,
+        "strength": 1.0,
+        "form": 1.0,
+        "sig": 1.0,
+        "quantity": 1.0,
+        "refills": 1.0,
+        "prescriber": 1.0
+      },
+      "mean_field_accuracy": 0.9993333333333332,
+      "all_fields_correct": 0.9933333333333333,
+      "sig_cer": 0.0,
+      "seconds_per_image": 0.3924666666666667
+    },
+    "printed / phone / raw (baseline)": {
+      "n": 150,
+      "field_accuracy": {
+        "patient": 0.8666666666666667,
+        "dob": 0.84,
+        "date": 0.9133333333333333,
+        "drug": 0.9933333333333333,
+        "strength": 0.6866666666666666,
+        "form": 0.6866666666666666,
+        "sig": 0.6866666666666666,
+        "quantity": 0.98,
+        "refills": 0.9666666666666667,
+        "prescriber": 0.94
+      },
+      "mean_field_accuracy": 0.8560000000000001,
+      "all_fields_correct": 0.48,
+      "sig_cer": 0.2262608853332072,
+      "seconds_per_image": 0.1776666666666666
+    },
+    "printed / phone / preprocessed": {
+      "n": 150,
+      "field_accuracy": {
+        "patient": 1.0,
+        "dob": 0.9933333333333333,
+        "date": 0.9933333333333333,
+        "drug": 1.0,
+        "strength": 1.0,
+        "form": 1.0,
+        "sig": 1.0,
+        "quantity": 1.0,
+        "refills": 1.0,
+        "prescriber": 1.0
+      },
+      "mean_field_accuracy": 0.9986666666666666,
+      "all_fields_correct": 0.9866666666666667,
+      "sig_cer": 0.0,
+      "seconds_per_image": 0.3281333333333334
+    },
+    "printed / harsh / raw (baseline)": {
+      "n": 150,
+      "field_accuracy": {
+        "patient": 0.52,
+        "dob": 0.5266666666666666,
+        "date": 0.56,
+        "drug": 0.8866666666666667,
+        "strength": 0.41333333333333333,
+        "form": 0.3933333333333333,
+        "sig": 0.24666666666666667,
+        "quantity": 0.5266666666666666,
+        "refills": 0.5266666666666666,
+        "prescriber": 0.46
+      },
+      "mean_field_accuracy": 0.506,
+      "all_fields_correct": 0.09333333333333334,
+      "sig_cer": 0.5568638447639862,
+      "seconds_per_image": 0.18273333333333328
+    },
+    "printed / harsh / preprocessed": {
+      "n": 150,
+      "field_accuracy": {
+        "patient": 0.8333333333333334,
+        "dob": 0.7933333333333333,
+        "date": 0.7333333333333333,
+        "drug": 0.9733333333333334,
+        "strength": 0.9333333333333333,
+        "form": 0.8933333333333333,
+        "sig": 0.66,
+        "quantity": 0.7266666666666667,
+        "refills": 0.6666666666666666,
+        "prescriber": 0.68
+      },
+      "mean_field_accuracy": 0.7893333333333333,
+      "all_fields_correct": 0.3333333333333333,
+      "sig_cer": 0.15992430354624407,
+      "seconds_per_image": 0.28193333333333337
+    },
+    "handwriting / scan / raw (baseline)": {
+      "n": 50,
+      "field_accuracy": {
+        "patient": 1.0,
+        "dob": 0.92,
+        "date": 0.94,
+        "drug": 1.0,
+        "strength": 1.0,
+        "form": 1.0,
+        "sig": 0.76,
+        "quantity": 1.0,
+        "refills": 1.0,
+        "prescriber": 1.0
+      },
+      "mean_field_accuracy": 0.962,
+      "all_fields_correct": 0.7,
+      "sig_cer": 0.014608973609775533,
+      "seconds_per_image": 0.17739999999999997
+    },
+    "handwriting / scan / preprocessed": {
+      "n": 50,
+      "field_accuracy": {
+        "patient": 1.0,
+        "dob": 0.9,
+        "date": 0.96,
+        "drug": 1.0,
+        "strength": 1.0,
+        "form": 1.0,
+        "sig": 0.76,
+        "quantity": 1.0,
+        "refills": 0.9,
+        "prescriber": 1.0
+      },
+      "mean_field_accuracy": 0.952,
+      "all_fields_correct": 0.68,
+      "sig_cer": 0.014608973609775533,
+      "seconds_per_image": 0.3856
+    },
+    "handwriting / phone / raw (baseline)": {
+      "n": 50,
+      "field_accuracy": {
+        "patient": 0.94,
+        "dob": 0.76,
+        "date": 0.92,
+        "drug": 1.0,
+        "strength": 0.8,
+        "form": 0.8,
+        "sig": 0.58,
+        "quantity": 0.98,
+        "refills": 0.96,
+        "prescriber": 0.94
+      },
+      "mean_field_accuracy": 0.868,
+      "all_fields_correct": 0.42,
+      "sig_cer": 0.17328056571487116,
+      "seconds_per_image": 0.1784
+    },
+    "handwriting / phone / preprocessed": {
+      "n": 50,
+      "field_accuracy": {
+        "patient": 1.0,
+        "dob": 0.94,
+        "date": 0.96,
+        "drug": 1.0,
+        "strength": 1.0,
+        "form": 1.0,
+        "sig": 0.76,
+        "quantity": 1.0,
+        "refills": 1.0,
+        "prescriber": 1.0
+      },
+      "mean_field_accuracy": 0.966,
+      "all_fields_correct": 0.72,
+      "sig_cer": 0.015215034215836141,
+      "seconds_per_image": 0.32280000000000003
+    },
+    "handwriting / harsh / raw (baseline)": {
+      "n": 50,
+      "field_accuracy": {
+        "patient": 0.46,
+        "dob": 0.32,
+        "date": 0.48,
+        "drug": 0.84,
+        "strength": 0.46,
+        "form": 0.54,
+        "sig": 0.12,
+        "quantity": 0.64,
+        "refills": 0.5,
+        "prescriber": 0.52
+      },
+      "mean_field_accuracy": 0.4879999999999999,
+      "all_fields_correct": 0.06,
+      "sig_cer": 0.6624030144772632,
+      "seconds_per_image": 0.1758
+    },
+    "handwriting / harsh / preprocessed": {
+      "n": 50,
+      "field_accuracy": {
+        "patient": 0.74,
+        "dob": 0.56,
+        "date": 0.7,
+        "drug": 0.92,
+        "strength": 0.72,
+        "form": 0.84,
+        "sig": 0.38,
+        "quantity": 0.72,
+        "refills": 0.66,
+        "prescriber": 0.72
+      },
+      "mean_field_accuracy": 0.696,
+      "all_fields_correct": 0.28,
+      "sig_cer": 0.2504328508519451,
+      "seconds_per_image": 0.2764
+    }
+  },
+  "ablation_harsh_printed": {
+    "without localise": {
+      "n": 150,
+      "field_accuracy": {
+        "patient": 0.7333333333333333,
+        "dob": 0.74,
+        "date": 0.72,
+        "drug": 0.9866666666666667,
+        "strength": 0.6866666666666666,
+        "form": 0.6866666666666666,
+        "sig": 0.47333333333333333,
+        "quantity": 0.6866666666666666,
+        "refills": 0.74,
+        "prescriber": 0.62
+      },
+      "mean_field_accuracy": 0.7073333333333334,
+      "all_fields_correct": 0.2,
+      "sig_cer": 0.36552776616805566,
+      "seconds_per_image": 0.2962666666666667
+    },
+    "without flatten": {
+      "n": 150,
+      "field_accuracy": {
+        "patient": 0.74,
+        "dob": 0.7266666666666667,
+        "date": 0.7333333333333333,
+        "drug": 0.96,
+        "strength": 0.24,
+        "form": 0.19333333333333333,
+        "sig": 0.37333333333333335,
+        "quantity": 0.66,
+        "refills": 0.54,
+        "prescriber": 0.5733333333333334
+      },
+      "mean_field_accuracy": 0.5740000000000001,
+      "all_fields_correct": 0.06,
+      "sig_cer": 0.3045412181240372,
+      "seconds_per_image": 0.23966666666666658
+    },
+    "without denoise": {
+      "n": 150,
+      "field_accuracy": {
+        "patient": 0.7733333333333333,
+        "dob": 0.7866666666666666,
+        "date": 0.6866666666666666,
+        "drug": 0.9733333333333334,
+        "strength": 0.9333333333333333,
+        "form": 0.8933333333333333,
+        "sig": 0.5333333333333333,
+        "quantity": 0.6466666666666666,
+        "refills": 0.58,
+        "prescriber": 0.6933333333333334
+      },
+      "mean_field_accuracy": 0.75,
+      "all_fields_correct": 0.26666666666666666,
+      "sig_cer": 0.25814173218924985,
+      "seconds_per_image": 0.2261333333333333
+    },
+    "without deskew": {
+      "n": 150,
+      "field_accuracy": {
+        "patient": 0.8066666666666666,
+        "dob": 0.7666666666666667,
+        "date": 0.7066666666666667,
+        "drug": 0.96,
+        "strength": 0.9066666666666666,
+        "form": 0.8666666666666667,
+        "sig": 0.62,
+        "quantity": 0.7266666666666667,
+        "refills": 0.66,
+        "prescriber": 0.68
+      },
+      "mean_field_accuracy": 0.7699999999999999,
+      "all_fields_correct": 0.3333333333333333,
+      "sig_cer": 0.19388168498311734,
+      "seconds_per_image": 0.27080000000000004
+    },
+    "with CLAHE added back": {
+      "n": 150,
+      "field_accuracy": {
+        "patient": 0.7866666666666666,
+        "dob": 0.7533333333333333,
+        "date": 0.6466666666666666,
+        "drug": 0.9733333333333334,
+        "strength": 0.94,
+        "form": 0.8933333333333333,
+        "sig": 0.5,
+        "quantity": 0.6,
+        "refills": 0.5133333333333333,
+        "prescriber": 0.6266666666666667
+      },
+      "mean_field_accuracy": 0.7233333333333334,
+      "all_fields_correct": 0.26666666666666666,
+      "sig_cer": 0.3051175993054939,
+      "seconds_per_image": 0.2753333333333334
+    }
+  },
+  "pipeline_decision": {
+    "note": "Development set (seed 3030, 60 printed prescriptions), separate from the test set; used to decide whether CLAHE stays in the pipeline.",
+    "results": {
+      "phone with CLAHE": 1.0,
+      "phone without CLAHE": 0.9983333333333333,
+      "harsh with CLAHE": 0.7816666666666665,
+      "harsh without CLAHE": 0.8533333333333333
+    }
+  }
+}

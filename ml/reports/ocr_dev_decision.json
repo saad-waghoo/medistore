@@ -1,0 +1,9 @@
+{
+  "note": "Development set (seed 3030, 60 printed prescriptions), separate from the test set; used to decide whether CLAHE stays in the pipeline.",
+  "results": {
+    "phone with CLAHE": 1.0,
+    "phone without CLAHE": 0.9983333333333333,
+    "harsh with CLAHE": 0.7816666666666665,
+    "harsh without CLAHE": 0.8533333333333333
+  }
+}

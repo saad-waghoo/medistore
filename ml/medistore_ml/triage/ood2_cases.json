@@ -1,0 +1,56 @@
+[
+  {"text": "acid comes up my throat at night, i sleep propped on pillows", "specialty": "Gastroenterology"},
+  {"text": "stomach ulcer pain again, burning in the pit of my stomach", "specialty": "Gastroenterology"},
+  {"text": "my eyes look yellow and I'm itchy all over, stools pale", "specialty": "Gastroenterology"},
+  {"text": "food sits in my chest after meals and burns", "specialty": "Gastroenterology"},
+
+  {"text": "bad heads with sickness, can't stand bright light", "specialty": "Neurology"},
+  {"text": "half my head pulses and I see sparkles first", "specialty": "Neurology"},
+  {"text": "headaches 3 times a week that make me vomit", "specialty": "Neurology"},
+  {"text": "aura then a crushing headache for hours on one side", "specialty": "Neurology"},
+
+  {"text": "rough itchy patches with silver scales on my lower back", "specialty": "Dermatology"},
+  {"text": "weepy yellow crusts on my daughter's chin spreading", "specialty": "Dermatology"},
+  {"text": "itchy round rash under my breasts, red edges", "specialty": "Dermatology"},
+  {"text": "toenails thick and yellow, skin peeling between toes", "specialty": "Dermatology"},
+
+  {"text": "puffing on my blue inhaler all day, tight chest", "specialty": "Pulmonology"},
+  {"text": "fever, sharp pain when breathing in, coughing yellow stuff", "specialty": "Pulmonology"},
+  {"text": "wheeze at night and coughing when it's cold outside", "specialty": "Pulmonology"},
+  {"text": "out of breath, chesty cough and chills for 4 days", "specialty": "Pulmonology"},
+
+  {"text": "home monitor shows 170/105 most mornings", "specialty": "Cardiology"},
+  {"text": "rope-like veins on my thighs that throb after standing", "specialty": "Cardiology"},
+  {"text": "my GP said my BP is high, I get headaches at the back of my head", "specialty": "Cardiology"},
+  {"text": "legs feel heavy and swollen veins show through the skin", "specialty": "Cardiology"},
+
+  {"text": "drinking litres of water a day and still thirsty, peeing all the time", "specialty": "Endocrinology"},
+  {"text": "numb feet, blurry eyes and lost 6 kg without dieting", "specialty": "Endocrinology"},
+  {"text": "my glucose meter reads over 300", "specialty": "Endocrinology"},
+  {"text": "very tired, constant hunger and frequent urination", "specialty": "Endocrinology"},
+
+  {"text": "my neck is stiff and my hands go numb when I look up", "specialty": "Orthopedics"},
+  {"text": "knuckles swollen and painful, worse in the morning", "specialty": "Orthopedics"},
+  {"text": "knee joint swells after walking and grinds", "specialty": "Orthopedics"},
+  {"text": "achy stiff joints in both wrists and ankles", "specialty": "Orthopedics"},
+
+  {"text": "it burns to pee and I keep needing to go at night", "specialty": "Urology"},
+  {"text": "pink tinged urine and pressure in my bladder", "specialty": "Urology"},
+  {"text": "smelly cloudy pee and pain above my pubic bone", "specialty": "Urology"},
+  {"text": "frequent urination with stinging and a low fever", "specialty": "Urology"},
+
+  {"text": "fever every 48 hours with sweats since my trip to Africa", "specialty": "Infectious disease"},
+  {"text": "spotty itchy blisters on my child's face and tummy and a fever", "specialty": "Infectious disease"},
+  {"text": "high fever, severe joint pain and a rash after mosquito bites", "specialty": "Infectious disease"},
+  {"text": "fever that keeps rising each day, belly ache, constipated, after eating street food", "specialty": "Infectious disease"},
+
+  {"text": "hives all over after eating shellfish", "specialty": "Allergy and immunology"},
+  {"text": "itchy watery eyes and sneezing in pollen season", "specialty": "Allergy and immunology"},
+  {"text": "rash and itching since I started a new painkiller", "specialty": "Allergy and immunology"},
+  {"text": "my skin breaks out every time I take penicillin", "specialty": "Allergy and immunology"},
+
+  {"text": "cold symptoms, sore throat and a runny nose", "specialty": "Primary care"},
+  {"text": "sneezy and congested, mild aches for a couple of days", "specialty": "Primary care"},
+  {"text": "blocked sinuses and a tickly cough", "specialty": "Primary care"},
+  {"text": "feeling grotty with a snotty nose and sore throat", "specialty": "Primary care"}
+]

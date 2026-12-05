@@ -1,0 +1,23 @@
+# Core
+numpy>=1.26,<3
+pandas>=2.2
+scikit-learn>=1.5
+# Pretrained models
+torch>=2.4
+transformers>=4.46,<5
+sentence-transformers>=3.2
+# OCR + image processing
+python-doctr>=1.1
+opencv-python-headless>=4.10
+pillow>=10.4
+rapidfuzz>=3.10
+# Evaluation and reports
+rouge-score>=0.1.2
+matplotlib>=3.9
+# Service
+fastapi>=0.115
+uvicorn>=0.32
+python-multipart>=0.0.12
+pydantic>=2.9
+# Tests
+pytest>=8.3

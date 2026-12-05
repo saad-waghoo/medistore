@@ -1,0 +1,1873 @@
+{
+  "patients": 100,
+  "dense_threshold": 0.7100000000000002,
+  "splits": {
+    "dev": {
+      "Dense retrieval (bge-small)": {
+        "precision": 0.46685811995022525,
+        "recall": 0.5141679152591624,
+        "f1": 0.4353525615050934,
+        "exact_set_match": 0.1,
+        "f1_nonempty": 0.40563427526851936,
+        "nonempty_queries": 19,
+        "per_query": [
+          {
+            "query": "patients on metformin",
+            "truth": 5,
+            "returned": 12,
+            "precision": 0.25,
+            "recall": 0.6,
+            "f1": 0.35294117647058826
+          },
+          {
+            "query": "diabetics with high BP",
+            "truth": 6,
+            "returned": 12,
+            "precision": 0.16666666666666666,
+            "recall": 0.3333333333333333,
+            "f1": 0.2222222222222222
+          },
+          {
+            "query": "who is taking lisinopril",
+            "truth": 21,
+            "returned": 1,
+            "precision": 1.0,
+            "recall": 0.047619047619047616,
+            "f1": 0.0909090909090909
+          },
+          {
+            "query": "patients with hypertension on amlodipine",
+            "truth": 19,
+            "returned": 17,
+            "precision": 1.0,
+            "recall": 0.8947368421052632,
+            "f1": 0.9444444444444444
+          },
+          {
+            "query": "obese women",
+            "truth": 14,
+            "returned": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "query": "patients over 65 with heart disease",
+            "truth": 5,
+            "returned": 26,
+            "precision": 0.15384615384615385,
+            "recall": 0.8,
+            "f1": 0.25806451612903225
+          },
+          {
+            "query": "anyone on opioids",
+            "truth": 15,
+            "returned": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "query": "patients on statins without diabetes",
+            "truth": 16,
+            "returned": 22,
+            "precision": 0.4090909090909091,
+            "recall": 0.5625,
+            "f1": 0.47368421052631576
+          },
+          {
+            "query": "kids with asthma",
+            "truth": 3,
+            "returned": 3,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients with chronic kidney disease",
+            "truth": 7,
+            "returned": 10,
+            "precision": 0.7,
+            "recall": 1.0,
+            "f1": 0.8235294117647058
+          },
+          {
+            "query": "people with anemia",
+            "truth": 36,
+            "returned": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "query": "patients on blood pressure meds with BP above goal",
+            "truth": 9,
+            "returned": 11,
+            "precision": 0.36363636363636365,
+            "recall": 0.4444444444444444,
+            "f1": 0.39999999999999997
+          },
+          {
+            "query": "men with prediabetes",
+            "truth": 23,
+            "returned": 6,
+            "precision": 0.8333333333333334,
+            "recall": 0.21739130434782608,
+            "f1": 0.3448275862068966
+          },
+          {
+            "query": "patients with glucose over 120",
+            "truth": 2,
+            "returned": 12,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "query": "patients taking clopidogrel and nitroglycerin",
+            "truth": 15,
+            "returned": 15,
+            "precision": 0.9333333333333333,
+            "recall": 0.9333333333333333,
+            "f1": 0.9333333333333333
+          },
+          {
+            "query": "patients with osteoarthritis on naproxen",
+            "truth": 9,
+            "returned": 19,
+            "precision": 0.47368421052631576,
+            "recall": 1.0,
+            "f1": 0.6428571428571429
+          },
+          {
+            "query": "hypertensive patients not on any blood pressure medication",
+            "truth": 0,
+            "returned": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients with high cholesterol",
+            "truth": 20,
+            "returned": 28,
+            "precision": 0.6785714285714286,
+            "recall": 0.95,
+            "f1": 0.7916666666666667
+          },
+          {
+            "query": "patients on insulin",
+            "truth": 7,
+            "returned": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "query": "elderly patients with chronic pain",
+            "truth": 6,
+            "returned": 8,
+            "precision": 0.375,
+            "recall": 0.5,
+            "f1": 0.42857142857142855
+          }
+        ]
+      },
+      "Parser, exact + fuzzy only": {
+        "precision": 0.9225,
+        "recall": 0.95,
+        "f1": 0.9310344827586207,
+        "exact_set_match": 0.9,
+        "f1_nonempty": 0.9800362976406533,
+        "nonempty_queries": 19,
+        "per_query": [
+          {
+            "query": "patients on metformin",
+            "truth": 5,
+            "returned": 5,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "diabetics with high BP",
+            "truth": 6,
+            "returned": 6,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "who is taking lisinopril",
+            "truth": 21,
+            "returned": 21,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients with hypertension on amlodipine",
+            "truth": 19,
+            "returned": 19,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "obese women",
+            "truth": 14,
+            "returned": 14,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients over 65 with heart disease",
+            "truth": 5,
+            "returned": 5,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "anyone on opioids",
+            "truth": 15,
+            "returned": 15,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients on statins without diabetes",
+            "truth": 16,
+            "returned": 16,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "kids with asthma",
+            "truth": 3,
+            "returned": 3,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients with chronic kidney disease",
+            "truth": 7,
+            "returned": 7,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "people with anemia",
+            "truth": 36,
+            "returned": 36,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients on blood pressure meds with BP above goal",
+            "truth": 9,
+            "returned": 20,
+            "precision": 0.45,
+            "recall": 1.0,
+            "f1": 0.6206896551724138
+          },
+          {
+            "query": "men with prediabetes",
+            "truth": 23,
+            "returned": 23,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients with glucose over 120",
+            "truth": 2,
+            "returned": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients taking clopidogrel and nitroglycerin",
+            "truth": 15,
+            "returned": 15,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients with osteoarthritis on naproxen",
+            "truth": 9,
+            "returned": 9,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "hypertensive patients not on any blood pressure medication",
+            "truth": 0,
+            "returned": 31,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "query": "patients with high cholesterol",
+            "truth": 20,
+            "returned": 20,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients on insulin",
+            "truth": 7,
+            "returned": 7,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "elderly patients with chronic pain",
+            "truth": 6,
+            "returned": 6,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        ]
+      },
+      "Parser + embedding normalisation": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "exact_set_match": 1.0,
+        "f1_nonempty": 1.0,
+        "nonempty_queries": 19,
+        "per_query": [
+          {
+            "query": "patients on metformin",
+            "truth": 5,
+            "returned": 5,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "diabetics with high BP",
+            "truth": 6,
+            "returned": 6,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "who is taking lisinopril",
+            "truth": 21,
+            "returned": 21,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients with hypertension on amlodipine",
+            "truth": 19,
+            "returned": 19,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "obese women",
+            "truth": 14,
+            "returned": 14,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients over 65 with heart disease",
+            "truth": 5,
+            "returned": 5,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "anyone on opioids",
+            "truth": 15,
+            "returned": 15,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients on statins without diabetes",
+            "truth": 16,
+            "returned": 16,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "kids with asthma",
+            "truth": 3,
+            "returned": 3,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients with chronic kidney disease",
+            "truth": 7,
+            "returned": 7,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "people with anemia",
+            "truth": 36,
+            "returned": 36,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients on blood pressure meds with BP above goal",
+            "truth": 9,
+            "returned": 9,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "men with prediabetes",
+            "truth": 23,
+            "returned": 23,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients with glucose over 120",
+            "truth": 2,
+            "returned": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients taking clopidogrel and nitroglycerin",
+            "truth": 15,
+            "returned": 15,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients with osteoarthritis on naproxen",
+            "truth": 9,
+            "returned": 9,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "hypertensive patients not on any blood pressure medication",
+            "truth": 0,
+            "returned": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients with high cholesterol",
+            "truth": 20,
+            "returned": 20,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients on insulin",
+            "truth": 7,
+            "returned": 7,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "elderly patients with chronic pain",
+            "truth": 6,
+            "returned": 6,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        ]
+      }
+    },
+    "test": {
+      "Dense retrieval (bge-small)": {
+        "precision": 0.3699954151240916,
+        "recall": 0.3295182528045431,
+        "f1": 0.26138930044970443,
+        "exact_set_match": 0.041666666666666664,
+        "f1_nonempty": 0.23969741867240488,
+        "nonempty_queries": 22,
+        "per_query": [
+          {
+            "query": "patients on metformin with high BP",
+            "truth": 3,
+            "returned": 26,
+            "precision": 0.11538461538461539,
+            "recall": 1.0,
+            "f1": 0.20689655172413793
+          },
+          {
+            "query": "show me everyone with type 2 diabetes",
+            "truth": 16,
+            "returned": 2,
+            "precision": 1.0,
+            "recall": 0.125,
+            "f1": 0.2222222222222222
+          },
+          {
+            "query": "people taking blood thinners",
+            "truth": 1,
+            "returned": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "query": "HTN patients with uncontrolled blood pressure",
+            "truth": 8,
+            "returned": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "query": "females over 50 on simvastatin",
+            "truth": 3,
+            "returned": 20,
+            "precision": 0.15,
+            "recall": 1.0,
+            "f1": 0.2608695652173913
+          },
+          {
+            "query": "pts with CKD",
+            "truth": 7,
+            "returned": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "query": "patients prescribed hydrochlorothiazide",
+            "truth": 14,
+            "returned": 16,
+            "precision": 0.8125,
+            "recall": 0.9285714285714286,
+            "f1": 0.8666666666666666
+          },
+          {
+            "query": "obese patients with prediabetes",
+            "truth": 22,
+            "returned": 7,
+            "precision": 1.0,
+            "recall": 0.3181818181818182,
+            "f1": 0.4827586206896552
+          },
+          {
+            "query": "anyone on painkillers",
+            "truth": 34,
+            "returned": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "query": "patients with coronary artery disease taking metoprolol",
+            "truth": 16,
+            "returned": 20,
+            "precision": 0.8,
+            "recall": 1.0,
+            "f1": 0.888888888888889
+          },
+          {
+            "query": "patients with anaemia under 30",
+            "truth": 2,
+            "returned": 8,
+            "precision": 0.125,
+            "recall": 0.5,
+            "f1": 0.2
+          },
+          {
+            "query": "diabetic men",
+            "truth": 11,
+            "returned": 1,
+            "precision": 1.0,
+            "recall": 0.09090909090909091,
+            "f1": 0.16666666666666669
+          },
+          {
+            "query": "patients on ACE inhibitors",
+            "truth": 21,
+            "returned": 18,
+            "precision": 0.5,
+            "recall": 0.42857142857142855,
+            "f1": 0.4615384615384615
+          },
+          {
+            "query": "people with arthritis",
+            "truth": 14,
+            "returned": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "query": "patients on narcotics",
+            "truth": 15,
+            "returned": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "query": "men over 60 with elevated BP",
+            "truth": 2,
+            "returned": 17,
+            "precision": 0.058823529411764705,
+            "recall": 0.5,
+            "f1": 0.10526315789473684
+          },
+          {
+            "query": "patients with sinus infections",
+            "truth": 27,
+            "returned": 11,
+            "precision": 0.8181818181818182,
+            "recall": 0.3333333333333333,
+            "f1": 0.4736842105263157
+          },
+          {
+            "query": "patients with systolic over 150",
+            "truth": 0,
+            "returned": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "diabetics not on metformin",
+            "truth": 11,
+            "returned": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "query": "patients taking amlodipine or lisinopril",
+            "truth": 31,
+            "returned": 15,
+            "precision": 1.0,
+            "recall": 0.4838709677419355,
+            "f1": 0.6521739130434783
+          },
+          {
+            "query": "patients with high blood sugar",
+            "truth": 1,
+            "returned": 23,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "query": "women on birth control",
+            "truth": 4,
+            "returned": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "query": "patients on metfromin",
+            "truth": 5,
+            "returned": 2,
+            "precision": 0.5,
+            "recall": 0.2,
+            "f1": 0.28571428571428575
+          },
+          {
+            "query": "seniors taking antihistamines",
+            "truth": 0,
+            "returned": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        ]
+      },
+      "Parser, exact + fuzzy only": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "exact_set_match": 1.0,
+        "f1_nonempty": 1.0,
+        "nonempty_queries": 22,
+        "per_query": [
+          {
+            "query": "patients on metformin with high BP",
+            "truth": 3,
+            "returned": 3,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "show me everyone with type 2 diabetes",
+            "truth": 16,
+            "returned": 16,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "people taking blood thinners",
+            "truth": 1,
+            "returned": 1,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "HTN patients with uncontrolled blood pressure",
+            "truth": 8,
+            "returned": 8,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "females over 50 on simvastatin",
+            "truth": 3,
+            "returned": 3,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "pts with CKD",
+            "truth": 7,
+            "returned": 7,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients prescribed hydrochlorothiazide",
+            "truth": 14,
+            "returned": 14,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "obese patients with prediabetes",
+            "truth": 22,
+            "returned": 22,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "anyone on painkillers",
+            "truth": 34,
+            "returned": 34,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients with coronary artery disease taking metoprolol",
+            "truth": 16,
+            "returned": 16,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients with anaemia under 30",
+            "truth": 2,
+            "returned": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "diabetic men",
+            "truth": 11,
+            "returned": 11,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients on ACE inhibitors",
+            "truth": 21,
+            "returned": 21,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "people with arthritis",
+            "truth": 14,
+            "returned": 14,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients on narcotics",
+            "truth": 15,
+            "returned": 15,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "men over 60 with elevated BP",
+            "truth": 2,
+            "returned": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients with sinus infections",
+            "truth": 27,
+            "returned": 27,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients with systolic over 150",
+            "truth": 0,
+            "returned": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "diabetics not on metformin",
+            "truth": 11,
+            "returned": 11,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients taking amlodipine or lisinopril",
+            "truth": 31,
+            "returned": 31,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients with high blood sugar",
+            "truth": 1,
+            "returned": 1,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "women on birth control",
+            "truth": 4,
+            "returned": 4,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients on metfromin",
+            "truth": 5,
+            "returned": 5,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "seniors taking antihistamines",
+            "truth": 0,
+            "returned": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        ]
+      },
+      "Parser + embedding normalisation": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "exact_set_match": 1.0,
+        "f1_nonempty": 1.0,
+        "nonempty_queries": 22,
+        "per_query": [
+          {
+            "query": "patients on metformin with high BP",
+            "truth": 3,
+            "returned": 3,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "show me everyone with type 2 diabetes",
+            "truth": 16,
+            "returned": 16,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "people taking blood thinners",
+            "truth": 1,
+            "returned": 1,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "HTN patients with uncontrolled blood pressure",
+            "truth": 8,
+            "returned": 8,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "females over 50 on simvastatin",
+            "truth": 3,
+            "returned": 3,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "pts with CKD",
+            "truth": 7,
+            "returned": 7,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients prescribed hydrochlorothiazide",
+            "truth": 14,
+            "returned": 14,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "obese patients with prediabetes",
+            "truth": 22,
+            "returned": 22,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "anyone on painkillers",
+            "truth": 34,
+            "returned": 34,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients with coronary artery disease taking metoprolol",
+            "truth": 16,
+            "returned": 16,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients with anaemia under 30",
+            "truth": 2,
+            "returned": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "diabetic men",
+            "truth": 11,
+            "returned": 11,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients on ACE inhibitors",
+            "truth": 21,
+            "returned": 21,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "people with arthritis",
+            "truth": 14,
+            "returned": 14,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients on narcotics",
+            "truth": 15,
+            "returned": 15,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "men over 60 with elevated BP",
+            "truth": 2,
+            "returned": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients with sinus infections",
+            "truth": 27,
+            "returned": 27,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients with systolic over 150",
+            "truth": 0,
+            "returned": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "diabetics not on metformin",
+            "truth": 11,
+            "returned": 11,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients taking amlodipine or lisinopril",
+            "truth": 31,
+            "returned": 31,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients with high blood sugar",
+            "truth": 1,
+            "returned": 1,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "women on birth control",
+            "truth": 4,
+            "returned": 4,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients on metfromin",
+            "truth": 5,
+            "returned": 5,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "seniors taking antihistamines",
+            "truth": 0,
+            "returned": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        ]
+      }
+    },
+    "stress": {
+      "Dense retrieval (bge-small)": {
+        "precision": 0.3597222222222222,
+        "recall": 0.22692438982761562,
+        "f1": 0.22188282396615733,
+        "exact_set_match": 0.0,
+        "f1_nonempty": 0.23493475478769596,
+        "nonempty_queries": 17,
+        "per_query": [
+          {
+            "query": "folks whose blood pressure is through the roof",
+            "truth": 20,
+            "returned": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "query": "anyone on something for cholesterol",
+            "truth": 22,
+            "returned": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "query": "patients with sugar problems",
+            "truth": 16,
+            "returned": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "query": "ppl on metformn w/ bp > 140",
+            "truth": 0,
+            "returned": 2,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "query": "who's prescribed a statin and has CAD",
+            "truth": 16,
+            "returned": 8,
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666
+          },
+          {
+            "query": "patients aged 40 to 60",
+            "truth": 28,
+            "returned": 32,
+            "precision": 0.4375,
+            "recall": 0.5,
+            "f1": 0.4666666666666667
+          },
+          {
+            "query": "non-diabetic patients on amlodipine",
+            "truth": 10,
+            "returned": 16,
+            "precision": 0.4375,
+            "recall": 0.7,
+            "f1": 0.5384615384615384
+          },
+          {
+            "query": "patients whose last BP was high",
+            "truth": 20,
+            "returned": 10,
+            "precision": 0.2,
+            "recall": 0.1,
+            "f1": 0.13333333333333333
+          },
+          {
+            "query": "overweight women on simvastatin",
+            "truth": 2,
+            "returned": 5,
+            "precision": 0.4,
+            "recall": 1.0,
+            "f1": 0.5714285714285715
+          },
+          {
+            "query": "hypertensives",
+            "truth": 31,
+            "returned": 1,
+            "precision": 1.0,
+            "recall": 0.03225806451612903,
+            "f1": 0.0625
+          },
+          {
+            "query": "patients with kidney problems",
+            "truth": 7,
+            "returned": 2,
+            "precision": 1.0,
+            "recall": 0.2857142857142857,
+            "f1": 0.4444444444444445
+          },
+          {
+            "query": "patients with a heart condition",
+            "truth": 16,
+            "returned": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "query": "on both clopidogrel and simvastatin",
+            "truth": 15,
+            "returned": 13,
+            "precision": 1.0,
+            "recall": 0.8666666666666667,
+            "f1": 0.9285714285714286
+          },
+          {
+            "query": "patients on hctz",
+            "truth": 14,
+            "returned": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "query": "people who take tylenol",
+            "truth": 22,
+            "returned": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "query": "anemic females",
+            "truth": 10,
+            "returned": 1,
+            "precision": 1.0,
+            "recall": 0.1,
+            "f1": 0.18181818181818182
+          },
+          {
+            "query": "patients with obesity but no prediabetes",
+            "truth": 18,
+            "returned": 4,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "query": "people over sixty with htn",
+            "truth": 10,
+            "returned": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        ]
+      },
+      "Parser, exact + fuzzy only": {
+        "precision": 0.49160535747972084,
+        "recall": 0.5555555555555556,
+        "f1": 0.5098588916923652,
+        "exact_set_match": 0.4444444444444444,
+        "f1_nonempty": 0.4810270617919161,
+        "nonempty_queries": 17,
+        "per_query": [
+          {
+            "query": "folks whose blood pressure is through the roof",
+            "truth": 20,
+            "returned": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "query": "anyone on something for cholesterol",
+            "truth": 22,
+            "returned": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "query": "patients with sugar problems",
+            "truth": 16,
+            "returned": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "query": "ppl on metformn w/ bp > 140",
+            "truth": 0,
+            "returned": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "who's prescribed a statin and has CAD",
+            "truth": 16,
+            "returned": 16,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients aged 40 to 60",
+            "truth": 28,
+            "returned": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "query": "non-diabetic patients on amlodipine",
+            "truth": 10,
+            "returned": 19,
+            "precision": 0.5263157894736842,
+            "recall": 1.0,
+            "f1": 0.6896551724137931
+          },
+          {
+            "query": "patients whose last BP was high",
+            "truth": 20,
+            "returned": 20,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "overweight women on simvastatin",
+            "truth": 2,
+            "returned": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "hypertensives",
+            "truth": 31,
+            "returned": 31,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients with kidney problems",
+            "truth": 7,
+            "returned": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "query": "patients with a heart condition",
+            "truth": 16,
+            "returned": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "query": "on both clopidogrel and simvastatin",
+            "truth": 15,
+            "returned": 15,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients on hctz",
+            "truth": 14,
+            "returned": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "query": "people who take tylenol",
+            "truth": 22,
+            "returned": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "query": "anemic females",
+            "truth": 10,
+            "returned": 10,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients with obesity but no prediabetes",
+            "truth": 18,
+            "returned": 18,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "people over sixty with htn",
+            "truth": 10,
+            "returned": 31,
+            "precision": 0.3225806451612903,
+            "recall": 1.0,
+            "f1": 0.4878048780487805
+          }
+        ]
+      },
+      "Parser + embedding normalisation": {
+        "precision": 0.7401433691756272,
+        "recall": 0.7777777777777778,
+        "f1": 0.7493224932249323,
+        "exact_set_match": 0.7222222222222222,
+        "f1_nonempty": 0.7345767575322812,
+        "nonempty_queries": 17,
+        "per_query": [
+          {
+            "query": "folks whose blood pressure is through the roof",
+            "truth": 20,
+            "returned": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "query": "anyone on something for cholesterol",
+            "truth": 22,
+            "returned": 22,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients with sugar problems",
+            "truth": 16,
+            "returned": 16,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "ppl on metformn w/ bp > 140",
+            "truth": 0,
+            "returned": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "who's prescribed a statin and has CAD",
+            "truth": 16,
+            "returned": 16,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients aged 40 to 60",
+            "truth": 28,
+            "returned": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "query": "non-diabetic patients on amlodipine",
+            "truth": 10,
+            "returned": 9,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "query": "patients whose last BP was high",
+            "truth": 20,
+            "returned": 20,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "overweight women on simvastatin",
+            "truth": 2,
+            "returned": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "hypertensives",
+            "truth": 31,
+            "returned": 31,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients with kidney problems",
+            "truth": 7,
+            "returned": 7,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients with a heart condition",
+            "truth": 16,
+            "returned": 16,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "on both clopidogrel and simvastatin",
+            "truth": 15,
+            "returned": 15,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients on hctz",
+            "truth": 14,
+            "returned": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "query": "people who take tylenol",
+            "truth": 22,
+            "returned": 22,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "anemic females",
+            "truth": 10,
+            "returned": 10,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "patients with obesity but no prediabetes",
+            "truth": 18,
+            "returned": 18,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "query": "people over sixty with htn",
+            "truth": 10,
+            "returned": 31,
+            "precision": 0.3225806451612903,
+            "recall": 1.0,
+            "f1": 0.4878048780487805
+          }
+        ]
+      }
+    }
+  },
+  "parses": {
+    "patients on metformin with high BP": {
+      "constraints": [
+        "latest BP \u2265 140/90",
+        "on metformin"
+      ],
+      "unmatched": []
+    },
+    "show me everyone with type 2 diabetes": {
+      "constraints": [
+        "diabetes"
+      ],
+      "unmatched": []
+    },
+    "people taking blood thinners": {
+      "constraints": [
+        "on anticoagulant"
+      ],
+      "unmatched": []
+    },
+    "HTN patients with uncontrolled blood pressure": {
+      "constraints": [
+        "latest BP \u2265 140/90",
+        "hypertension"
+      ],
+      "unmatched": []
+    },
+    "females over 50 on simvastatin": {
+      "constraints": [
+        "over 50",
+        "female",
+        "on simvastatin"
+      ],
+      "unmatched": []
+    },
+    "pts with CKD": {
+      "constraints": [
+        "chronic kidney disease"
+      ],
+      "unmatched": []
+    },
+    "patients prescribed hydrochlorothiazide": {
+      "constraints": [
+        "on hydrochlorothiazide"
+      ],
+      "unmatched": []
+    },
+    "obese patients with prediabetes": {
+      "constraints": [
+        "obesity",
+        "prediabetes"
+      ],
+      "unmatched": []
+    },
+    "anyone on painkillers": {
+      "constraints": [
+        "on painkiller"
+      ],
+      "unmatched": []
+    },
+    "patients with coronary artery disease taking metoprolol": {
+      "constraints": [
+        "heart disease",
+        "on metoprolol"
+      ],
+      "unmatched": []
+    },
+    "patients with anaemia under 30": {
+      "constraints": [
+        "under 30",
+        "anemia"
+      ],
+      "unmatched": []
+    },
+    "diabetic men": {
+      "constraints": [
+        "male",
+        "diabetes"
+      ],
+      "unmatched": []
+    },
+    "patients on ACE inhibitors": {
+      "constraints": [
+        "on ace inhibitor"
+      ],
+      "unmatched": []
+    },
+    "people with arthritis": {
+      "constraints": [
+        "osteoarthritis"
+      ],
+      "unmatched": []
+    },
+    "patients on narcotics": {
+      "constraints": [
+        "on opioid"
+      ],
+      "unmatched": []
+    },
+    "men over 60 with elevated BP": {
+      "constraints": [
+        "latest BP \u2265 140/90",
+        "over 60",
+        "male"
+      ],
+      "unmatched": []
+    },
+    "patients with sinus infections": {
+      "constraints": [
+        "sinusitis"
+      ],
+      "unmatched": []
+    },
+    "patients with systolic over 150": {
+      "constraints": [
+        "latest systolic BP >= 150"
+      ],
+      "unmatched": []
+    },
+    "diabetics not on metformin": {
+      "constraints": [
+        "diabetes",
+        "not on metformin"
+      ],
+      "unmatched": []
+    },
+    "patients taking amlodipine or lisinopril": {
+      "constraints": [
+        "on amlodipine or on lisinopril"
+      ],
+      "unmatched": []
+    },
+    "patients with high blood sugar": {
+      "constraints": [
+        "latest glucose >= 126"
+      ],
+      "unmatched": []
+    },
+    "women on birth control": {
+      "constraints": [
+        "female",
+        "on contraceptive"
+      ],
+      "unmatched": []
+    },
+    "patients on metfromin": {
+      "constraints": [
+        "on metformin"
+      ],
+      "unmatched": []
+    },
+    "seniors taking antihistamines": {
+      "constraints": [
+        "aged 65+",
+        "on antihistamine"
+      ],
+      "unmatched": []
+    },
+    "folks whose blood pressure is through the roof": {
+      "constraints": [],
+      "unmatched": [
+        "folks blood pressure through roof"
+      ]
+    },
+    "anyone on something for cholesterol": {
+      "constraints": [
+        "on statin"
+      ],
+      "unmatched": []
+    },
+    "patients with sugar problems": {
+      "constraints": [
+        "diabetes"
+      ],
+      "unmatched": []
+    },
+    "ppl on metformn w/ bp > 140": {
+      "constraints": [
+        "latest systolic BP >= 140",
+        "on metformin"
+      ],
+      "unmatched": [
+        "ppl"
+      ]
+    },
+    "who's prescribed a statin and has CAD": {
+      "constraints": [
+        "on statin",
+        "heart disease"
+      ],
+      "unmatched": [
+        "s"
+      ]
+    },
+    "patients aged 40 to 60": {
+      "constraints": [],
+      "unmatched": [
+        "aged 40 to 60"
+      ]
+    },
+    "non-diabetic patients on amlodipine": {
+      "constraints": [
+        "diabetes",
+        "on amlodipine"
+      ],
+      "unmatched": []
+    },
+    "patients whose last BP was high": {
+      "constraints": [
+        "latest BP \u2265 140/90"
+      ],
+      "unmatched": [
+        "last"
+      ]
+    },
+    "overweight women on simvastatin": {
+      "constraints": [
+        "female",
+        "obesity",
+        "on simvastatin"
+      ],
+      "unmatched": []
+    },
+    "hypertensives": {
+      "constraints": [
+        "hypertension"
+      ],
+      "unmatched": []
+    },
+    "patients with kidney problems": {
+      "constraints": [
+        "chronic kidney disease"
+      ],
+      "unmatched": []
+    },
+    "patients with a heart condition": {
+      "constraints": [
+        "heart disease"
+      ],
+      "unmatched": []
+    },
+    "on both clopidogrel and simvastatin": {
+      "constraints": [
+        "on clopidogrel",
+        "on simvastatin"
+      ],
+      "unmatched": []
+    },
+    "patients on hctz": {
+      "constraints": [],
+      "unmatched": [
+        "hctz"
+      ]
+    },
+    "people who take tylenol": {
+      "constraints": [
+        "on acetaminophen"
+      ],
+      "unmatched": []
+    },
+    "anemic females": {
+      "constraints": [
+        "female",
+        "anemia"
+      ],
+      "unmatched": []
+    },
+    "patients with obesity but no prediabetes": {
+      "constraints": [
+        "obesity",
+        "no prediabetes"
+      ],
+      "unmatched": []
+    },
+    "people over sixty with htn": {
+      "constraints": [
+        "hypertension"
+      ],
+      "unmatched": [
+        "over sixty"
+      ]
+    }
+  }
+}

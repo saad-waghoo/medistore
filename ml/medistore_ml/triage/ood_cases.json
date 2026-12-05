@@ -1,0 +1,67 @@
+[
+  {"text": "my tummy burns after kebabs and i keep burping acid", "specialty": "Gastroenterology"},
+  {"text": "gnawing pain under my ribs that eases when I eat, worse at night", "specialty": "Gastroenterology"},
+  {"text": "my skin and the whites of my eyes have gone yellowish and my pee is like cola", "specialty": "Gastroenterology"},
+  {"text": "sour taste in my throat every morning and a hoarse voice", "specialty": "Gastroenterology"},
+  {"text": "bloated, upper belly ache, and black-ish poo for a few days", "specialty": "Gastroenterology"},
+
+  {"text": "pounding one-sided headaches with flashing zigzag lights before they start", "specialty": "Neurology"},
+  {"text": "head throbs, i throw up and have to lie in a dark room for hours", "specialty": "Neurology"},
+  {"text": "recurring headaches behind my eye that get worse with noise", "specialty": "Neurology"},
+  {"text": "every few weeks a pulsing headache wipes me out for a day", "specialty": "Neurology"},
+  {"text": "my vision goes wavy then a bad head pain follows on the left side", "specialty": "Neurology"},
+
+  {"text": "scaly silvery patches on my scalp and elbows that itch", "specialty": "Dermatology"},
+  {"text": "crusty honey-coloured sores around my kid's nose", "specialty": "Dermatology"},
+  {"text": "itchy ring shaped red rash in my groin that's spreading", "specialty": "Dermatology"},
+  {"text": "white flaky itchy skin between my toes", "specialty": "Dermatology"},
+  {"text": "thick red plaques on my knees that crack and bleed", "specialty": "Dermatology"},
+
+  {"text": "wheezy and tight chested at night, worse around dust", "specialty": "Pulmonology"},
+  {"text": "high temperature and coughing up green gunk, my side hurts when i breathe in", "specialty": "Pulmonology"},
+  {"text": "my inhaler isn't helping, whistling sound when I breathe out", "specialty": "Pulmonology"},
+  {"text": "chesty cough with rusty coloured phlegm and shivering", "specialty": "Pulmonology"},
+  {"text": "breathless after a cold, coughing fits that won't settle", "specialty": "Pulmonology"},
+
+  {"text": "readings at the pharmacy machine were 165 over 100, I get morning headaches", "specialty": "Cardiology"},
+  {"text": "bulging blue veins on the back of my legs, heavy and achy by evening", "specialty": "Cardiology"},
+  {"text": "doctor said my pressure is too high, I feel dizzy and my neck pounds", "specialty": "Cardiology"},
+  {"text": "lumpy purple veins on my shins, ankles swell when I stand all day", "specialty": "Cardiology"},
+  {"text": "my blood pressure keeps creeping up and I get nosebleeds", "specialty": "Cardiology"},
+
+  {"text": "always parched, peeing constantly, and losing weight without trying", "specialty": "Endocrinology"},
+  {"text": "cuts on my feet heal really slowly and my vision is blurry", "specialty": "Endocrinology"},
+  {"text": "tingling in my feet, so tired, and I'm thirsty all day", "specialty": "Endocrinology"},
+  {"text": "I wake up four times a night to wee and I'm always hungry", "specialty": "Endocrinology"},
+  {"text": "my finger prick sugar was 280 and I feel shaky", "specialty": "Endocrinology"},
+
+  {"text": "stiff sore neck that clicks, pins and needles down my arms", "specialty": "Orthopedics"},
+  {"text": "my finger joints are swollen and hard to bend in the morning", "specialty": "Orthopedics"},
+  {"text": "hips ache when I walk and the knees creak going downstairs", "specialty": "Orthopedics"},
+  {"text": "grinding pain in my neck when I turn my head, shoulders feel weak", "specialty": "Orthopedics"},
+  {"text": "joints puffy and warm, hard to grip a cup", "specialty": "Orthopedics"},
+
+  {"text": "stings when I wee and it smells strong, need to go every half hour", "specialty": "Urology"},
+  {"text": "cloudy urine with lower tummy cramps and a slight fever", "specialty": "Urology"},
+  {"text": "burning down below when peeing and a bit of blood in it", "specialty": "Urology"},
+  {"text": "constant urge to pee but only a little comes out and it hurts", "specialty": "Urology"},
+  {"text": "pain low in my back on one side and my urine is murky", "specialty": "Urology"},
+
+  {"text": "came back from a trip with fever that comes and goes with shaking chills", "specialty": "Infectious disease"},
+  {"text": "very high fever, pain behind my eyes and my bones ache, tiny red spots on skin", "specialty": "Infectious disease"},
+  {"text": "fever for a week, belly pain and a flat pinkish rash on my chest after travelling", "specialty": "Infectious disease"},
+  {"text": "itchy fluid-filled spots all over my body and a temperature", "specialty": "Infectious disease"},
+  {"text": "sweats every other night with high temperature and headache since the tropics", "specialty": "Infectious disease"},
+
+  {"text": "puffy itchy eyes and constant sneezing whenever I'm near the dog", "specialty": "Allergy and immunology"},
+  {"text": "came out in hives after starting the new antibiotic", "specialty": "Allergy and immunology"},
+  {"text": "blotchy itchy rash and swollen eyelids since the new tablets", "specialty": "Allergy and immunology"},
+  {"text": "runny nose and itchy throat every spring when the pollen is out", "specialty": "Allergy and immunology"},
+  {"text": "skin peeling and a rash a few days after a new medicine", "specialty": "Allergy and immunology"},
+
+  {"text": "blocked nose, scratchy throat and sneezing for two days", "specialty": "Primary care"},
+  {"text": "head cold, a little achy, temperature is normal", "specialty": "Primary care"},
+  {"text": "stuffy nose and mild cough since my kids brought a bug home", "specialty": "Primary care"},
+  {"text": "sniffles and feeling run down, sore throat", "specialty": "Primary care"},
+  {"text": "watery nose, sneezing and a slight headache", "specialty": "Primary care"}
+]

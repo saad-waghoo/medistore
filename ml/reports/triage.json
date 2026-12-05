@@ -1,0 +1,191 @@
+{
+  "dataset": {
+    "name": "gretelai/symptom_to_diagnosis",
+    "license": "Apache-2.0",
+    "train": 853,
+    "test": 212
+  },
+  "ood_set": {
+    "cases": 55,
+    "note": "Hand-written lay phrasing, 5 per specialty, written before any model was scored on it."
+  },
+  "ood2_set": {
+    "cases": 44,
+    "note": "Second hand-written set, written after the selection rule changed; unbiased check on the deployed model."
+  },
+  "selection": "Highest 5-fold CV accuracy on the training split. A cheaper-model tie-break was removed after OOD-1 showed it deployed a brittle model; see ood2 for the unbiased estimate.",
+  "specialties": [
+    "Allergy and immunology",
+    "Cardiology",
+    "Dermatology",
+    "Endocrinology",
+    "Gastroenterology",
+    "Infectious disease",
+    "Neurology",
+    "Orthopedics",
+    "Primary care",
+    "Pulmonology",
+    "Urology"
+  ],
+  "results": [
+    {
+      "model": "Majority class",
+      "target": "specialty",
+      "accuracy": 0.18396226415094338,
+      "accuracy_ci95": [
+        0.13679245283018868,
+        0.2358490566037736
+      ],
+      "macro_f1": 0.02825063382832307,
+      "top3_accuracy": 0.3632075471698113,
+      "ece": 0.8160377358490566,
+      "fit_seconds": 0.0,
+      "cv_accuracy": 0.18523563811489507,
+      "ood_accuracy": 0.09090909090909091,
+      "ood2_accuracy": 0.09090909090909091
+    },
+    {
+      "model": "TF-IDF + LR (specialty)",
+      "target": "specialty",
+      "accuracy": 0.9716981132075472,
+      "accuracy_ci95": [
+        0.9481132075471698,
+        0.9905660377358491
+      ],
+      "macro_f1": 0.9700758270006005,
+      "top3_accuracy": 0.9952830188679245,
+      "ece": 0.11937039030113131,
+      "fit_seconds": 0.3,
+      "cv_accuracy": 0.9578259373925009,
+      "ood_accuracy": 0.5272727272727272,
+      "ood2_accuracy": 0.5
+    },
+    {
+      "model": "TF-IDF + LR (diagnosis \u2192 specialty)",
+      "target": "diagnosis",
+      "accuracy": 0.9811320754716981,
+      "accuracy_ci95": [
+        0.9622641509433962,
+        0.9952830188679245
+      ],
+      "macro_f1": 0.9723338628684136,
+      "top3_accuracy": 0.9952830188679245,
+      "ece": 0.16494271727029228,
+      "fit_seconds": 0.3,
+      "diagnosis_accuracy": 0.9481132075471698,
+      "cv_accuracy": 0.9648572411420708,
+      "ood_accuracy": 0.5818181818181818,
+      "ood2_accuracy": 0.5
+    },
+    {
+      "model": "bge-small-en-v1.5 + LR (specialty)",
+      "target": "specialty",
+      "accuracy": 0.9481132075471698,
+      "accuracy_ci95": [
+        0.9198113207547169,
+        0.9764150943396226
+      ],
+      "macro_f1": 0.9469407336013753,
+      "top3_accuracy": 1.0,
+      "ece": 0.1762540157673494,
+      "fit_seconds": 0.7,
+      "cv_accuracy": 0.921465428276574,
+      "ood_accuracy": 0.8181818181818182,
+      "ood2_accuracy": 0.6818181818181818
+    },
+    {
+      "model": "bge-small-en-v1.5 + LR (diagnosis \u2192 specialty)",
+      "target": "diagnosis",
+      "accuracy": 0.9481132075471698,
+      "accuracy_ci95": [
+        0.9150943396226415,
+        0.9764150943396226
+      ],
+      "macro_f1": 0.9426169471642063,
+      "top3_accuracy": 1.0,
+      "ece": 0.2142313598322392,
+      "fit_seconds": 0.7,
+      "diagnosis_accuracy": 0.9575471698113207,
+      "cv_accuracy": 0.9414103887168903,
+      "ood_accuracy": 0.7636363636363637,
+      "ood2_accuracy": 0.75
+    },
+    {
+      "model": "Ensemble: TF-IDF + bge-small (diagnosis \u2192 specialty)",
+      "target": "diagnosis",
+      "accuracy": 0.9811320754716981,
+      "accuracy_ci95": [
+        0.9622641509433962,
+        0.9952830188679245
+      ],
+      "macro_f1": 0.9823604108075397,
+      "top3_accuracy": 1.0,
+      "ece": 0.21347604300984013,
+      "fit_seconds": 1.1,
+      "diagnosis_accuracy": 0.9764150943396226,
+      "cv_accuracy": 0.968359133126935,
+      "ood_accuracy": 0.7454545454545455,
+      "ood2_accuracy": 0.6818181818181818
+    },
+    {
+      "model": "DistilBERT fine-tuned (diagnosis \u2192 specialty)",
+      "target": "diagnosis",
+      "accuracy": 0.9669811320754716,
+      "accuracy_ci95": [
+        0.9433962264150944,
+        0.9858490566037735
+      ],
+      "macro_f1": 0.9613238910441481,
+      "top3_accuracy": 1.0,
+      "ece": 0.10918080323718421,
+      "fit_seconds": 58.9,
+      "diagnosis_accuracy": 0.9433962264150944,
+      "cv_accuracy": 0.9437289301685586,
+      "ood_accuracy": 0.6,
+      "ood2_accuracy": 0.5
+    }
+  ],
+  "deployed": "Ensemble: TF-IDF + bge-small (diagnosis \u2192 specialty)",
+  "abstention": [
+    {
+      "threshold": 0.0,
+      "coverage": 1.0,
+      "accuracy_when_answered": 0.9811320754716981
+    },
+    {
+      "threshold": 0.3,
+      "coverage": 0.9905660377358491,
+      "accuracy_when_answered": 0.9904761904761905
+    },
+    {
+      "threshold": 0.45,
+      "coverage": 0.9575471698113207,
+      "accuracy_when_answered": 0.9901477832512315
+    },
+    {
+      "threshold": 0.6,
+      "coverage": 0.8490566037735849,
+      "accuracy_when_answered": 1.0
+    },
+    {
+      "threshold": 0.75,
+      "coverage": 0.6509433962264151,
+      "accuracy_when_answered": 1.0
+    }
+  ],
+  "abstain_below": 0.45,
+  "fallback": "Primary care",
+  "red_flags": {
+    "cases": 44,
+    "sensitivity": 1.0,
+    "specificity": 1.0,
+    "misses": [],
+    "false_alarms": [],
+    "flagged_in_dataset_test": 3,
+    "flagged_examples": [
+      "I have a lot of heartburn and I feel like I'm choking when I eat. I also have a lot of stomach pain and I vomit a lot.",
+      "I have a fever, and I can't breathe well. My heart is racing, and I'm sweating a lot. I feel cold and tired, and I'm about to cough up some brown phlegm.",
+      "I've been having a terrible cough, I can't breathe well, and I'm so tired. I've been coughing up a lot of thick, mucusy stuff, and I have a fever. I feel really bad."
+    ]
+  }
+}
