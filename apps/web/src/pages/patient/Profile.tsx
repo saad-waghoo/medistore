@@ -182,6 +182,7 @@ export default function Profile() {
               {(p) => (
                 <Input
                   {...p}
+                  {...(k === 'phone' ? { type: 'tel', autoComplete: 'off' } : { autoComplete: 'off' })}
                   value={draft.emergencyContact[k]}
                   onChange={(e) => setDraft({ ...draft, emergencyContact: { ...draft.emergencyContact, [k]: e.target.value } })}
                 />

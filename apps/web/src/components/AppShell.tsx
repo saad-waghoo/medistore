@@ -1,4 +1,4 @@
-import { useEffect, useState, type ComponentType } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { clsx } from 'clsx';
 import {
@@ -18,13 +18,15 @@ import {
   Users,
   X,
   Link2,
+  type LucideIcon,
 } from 'lucide-react';
 import { ROLE_LABELS, type Role } from '@medistore/shared';
 import { useAuth, useMe } from '@/lib/auth';
 import { Avatar } from './ui';
 import { Logo } from './Logo';
+import { ErrorBoundary } from './ErrorBoundary';
 
-type Item = { to: string; label: string; icon: ComponentType<{ className?: string }>; end?: boolean };
+type Item = { to: string; label: string; icon: LucideIcon; end?: boolean };
 
 const NAV: Record<Role, Item[]> = {
   patient: [
@@ -72,7 +74,7 @@ function NavItems({ role }: { role: Role }) {
               )
             }
           >
-            <Icon className="h-[18px] w-[18px] shrink-0" />
+            <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden />
             {label}
           </NavLink>
         </li>
@@ -97,7 +99,7 @@ function UserBlock() {
         aria-label="Sign out"
         title="Sign out"
       >
-        <LogOut className="h-[18px] w-[18px]" />
+        <LogOut className="h-[18px] w-[18px]" aria-hidden />
       </button>
     </div>
   );
@@ -107,7 +109,26 @@ export function AppShell() {
   const me = useMe();
   const [open, setOpen] = useState(false);
   const location = useLocation();
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
   useEffect(() => setOpen(false), [location.pathname]);
+
+  // The mobile menu behaves like a modal: focus moves in, Esc closes it, and focus returns to the
+  // menu button afterwards. The page behind it doesn't scroll while it's open.
+  useEffect(() => {
+    if (!open) return;
+    closeButton.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    const { overflow } = document.body.style;
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', onKey);
+    const trigger = menuButton.current;
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = overflow;
+      trigger?.focus();
+    };
+  }, [open]);
 
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[16rem_1fr]">
@@ -130,22 +151,36 @@ export function AppShell() {
       {/* Mobile bar */}
       <div className="sticky top-0 z-30 flex items-center justify-between bg-night px-4 py-3 text-white lg:hidden">
         <Logo inverse />
-        <button onClick={() => setOpen(true)} className="rounded-lg p-2 hover:bg-white/10" aria-label="Open menu">
-          <Menu className="h-6 w-6" />
+        <button
+          ref={menuButton}
+          onClick={() => setOpen(true)}
+          className="rounded-lg p-2 hover:bg-white/10"
+          aria-label="Open menu"
+          aria-expanded={open}
+          aria-controls="mobile-menu"
+        >
+          <Menu className="h-6 w-6" aria-hidden />
         </button>
       </div>
       {open && (
-        <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
-          <div className="absolute inset-0 bg-night/50" onClick={() => setOpen(false)} />
-          <div className="monitor-grid absolute inset-y-0 right-0 flex w-72 flex-col justify-between px-4 py-5">
+        <div id="mobile-menu" className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
+          <div className="absolute inset-0 bg-night/50" onClick={() => setOpen(false)} aria-hidden />
+          <div className="monitor-grid absolute inset-y-0 right-0 flex w-72 flex-col justify-between overflow-y-auto overscroll-contain px-4 py-5">
             <div>
               <div className="mb-6 flex items-center justify-between px-2 text-white">
                 <Logo inverse />
-                <button onClick={() => setOpen(false)} className="rounded-lg p-2 hover:bg-white/10" aria-label="Close menu">
-                  <X className="h-5 w-5" />
+                <button
+                  ref={closeButton}
+                  onClick={() => setOpen(false)}
+                  className="rounded-lg p-2 hover:bg-white/10"
+                  aria-label="Close menu"
+                >
+                  <X className="h-5 w-5" aria-hidden />
                 </button>
               </div>
-              <NavItems role={me.role} />
+              <nav aria-label="Main">
+                <NavItems role={me.role} />
+              </nav>
             </div>
             <UserBlock />
           </div>
@@ -154,7 +189,9 @@ export function AppShell() {
 
       <main id="main" className="min-w-0 px-4 py-8 sm:px-8 lg:px-12 lg:py-10">
         <div className="mx-auto max-w-6xl">
-          <Outlet />
+          <ErrorBoundary resetKey={location.pathname}>
+            <Outlet />
+          </ErrorBoundary>
         </div>
       </main>
     </div>

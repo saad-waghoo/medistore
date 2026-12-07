@@ -86,7 +86,10 @@ export default function Users() {
               setQ(e.target.value);
               setPage(1);
             }}
-            placeholder="Name or email"
+            type="search"
+            placeholder="Name or email…"
+            autoComplete="off"
+            spellCheck={false}
             className="pl-9"
             aria-label="Search people"
           />

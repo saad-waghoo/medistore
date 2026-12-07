@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import type { Role } from '@medistore/shared';
 import { homeFor, useAuth } from './lib/auth';
 import { AppShell } from './components/AppShell';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { Loading } from './components/ui';
 import { Landing } from './pages/public/Landing';
 import { SignIn } from './pages/public/SignIn';
@@ -65,51 +66,54 @@ const area = (roles: Role[]) => (
 
 export function App() {
   const { status, user } = useAuth();
+  const { pathname } = useLocation();
   return (
-    <Suspense fallback={<Splash />}>
-      <Routes>
-        <Route path="/" element={<PublicOnly><Landing /></PublicOnly>} />
-        <Route path="/signin" element={<PublicOnly><SignIn /></PublicOnly>} />
-        <Route path="/register" element={<PublicOnly><Register /></PublicOnly>} />
-        <Route
-          path="/password"
-          element={status === 'loading' ? <Splash /> : user ? <ChangePassword /> : <Navigate to="/signin" replace />}
-        />
+    <ErrorBoundary resetKey={pathname}>
+      <Suspense fallback={<Splash />}>
+        <Routes>
+          <Route path="/" element={<PublicOnly><Landing /></PublicOnly>} />
+          <Route path="/signin" element={<PublicOnly><SignIn /></PublicOnly>} />
+          <Route path="/register" element={<PublicOnly><Register /></PublicOnly>} />
+          <Route
+            path="/password"
+            element={status === 'loading' ? <Splash /> : user ? <ChangePassword /> : <Navigate to="/signin" replace />}
+          />
 
-        <Route path="/me" element={area(['patient'])}>
-          <Route index element={<PatientOverview />} />
-          <Route path="appointments" element={<PatientAppointments />} />
-          <Route path="medications" element={<PatientMedications />} />
-          <Route path="records" element={<PatientRecords />} />
-          <Route path="vitals" element={<PatientVitals />} />
-          <Route path="access" element={<PatientAccess />} />
-          <Route path="profile" element={<PatientProfile />} />
-        </Route>
+          <Route path="/me" element={area(['patient'])}>
+            <Route index element={<PatientOverview />} />
+            <Route path="appointments" element={<PatientAppointments />} />
+            <Route path="medications" element={<PatientMedications />} />
+            <Route path="records" element={<PatientRecords />} />
+            <Route path="vitals" element={<PatientVitals />} />
+            <Route path="access" element={<PatientAccess />} />
+            <Route path="profile" element={<PatientProfile />} />
+          </Route>
 
-        <Route path="/doctor" element={area(['doctor'])}>
-          <Route index element={<DoctorToday />} />
-          <Route path="patients" element={<DoctorPatients />} />
-          <Route path="patients/:patientId" element={<DoctorChart />} />
-          <Route path="schedule" element={<DoctorSchedule />} />
-        </Route>
+          <Route path="/doctor" element={area(['doctor'])}>
+            <Route index element={<DoctorToday />} />
+            <Route path="patients" element={<DoctorPatients />} />
+            <Route path="patients/:patientId" element={<DoctorChart />} />
+            <Route path="schedule" element={<DoctorSchedule />} />
+          </Route>
 
-        <Route path="/pharmacy" element={area(['pharmacist'])}>
-          <Route index element={<PharmacyQueue />} />
-        </Route>
+          <Route path="/pharmacy" element={area(['pharmacist'])}>
+            <Route index element={<PharmacyQueue />} />
+          </Route>
 
-        <Route path="/admin" element={area(['admin'])}>
-          <Route index element={<AdminOverview />} />
-          <Route path="users" element={<AdminUsers />} />
-          <Route path="access" element={<AdminAccess />} />
-          <Route path="audit" element={<AdminAudit />} />
-        </Route>
+          <Route path="/admin" element={area(['admin'])}>
+            <Route index element={<AdminOverview />} />
+            <Route path="users" element={<AdminUsers />} />
+            <Route path="access" element={<AdminAccess />} />
+            <Route path="audit" element={<AdminAudit />} />
+          </Route>
 
-        <Route path="/profile" element={area(['doctor', 'pharmacist', 'admin'])}>
-          <Route index element={<StaffAccount />} />
-        </Route>
+          <Route path="/profile" element={area(['doctor', 'pharmacist', 'admin'])}>
+            <Route index element={<StaffAccount />} />
+          </Route>
 
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-    </Suspense>
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </Suspense>
+    </ErrorBoundary>
   );
 }

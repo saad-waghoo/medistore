@@ -85,7 +85,9 @@ export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputE
   { className, ...props },
   ref,
 ) {
-  return <input ref={ref} className={clsx(control, 'h-11', className)} {...props} />;
+  // Emails are identifiers, not prose: no red squiggles or auto-capitalised first letters.
+  const identifier = props.type === 'email' ? { spellCheck: false, autoCapitalize: 'off' } : {};
+  return <input ref={ref} className={clsx(control, 'h-11', className)} {...identifier} {...props} />;
 });
 
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(function Textarea(
@@ -148,7 +150,7 @@ export function Dialog({
       ref={ref}
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
-      className={clsx('w-[calc(100%-2rem)] rounded-2xl bg-surface p-0 text-ink shadow-dialog', width)}
+      className={clsx('w-[calc(100%-2rem)] overscroll-contain rounded-2xl bg-surface p-0 text-ink shadow-dialog', width)}
     >
       {open && (
         <div
@@ -169,7 +171,7 @@ export function Dialog({
               className="-mr-2 -mt-1 rounded-lg p-2 text-ink-faint hover:bg-paper hover:text-ink"
               aria-label="Close"
             >
-              <X className="h-5 w-5" />
+              <X className="h-5 w-5" aria-hidden />
             </button>
           </div>
           {children}

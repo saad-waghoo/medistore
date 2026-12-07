@@ -32,7 +32,7 @@ export default function Patients() {
       <h2 className="mb-3 text-lg">{ask ? 'Everyone on your care team' : 'Your care team'}</h2>
       <div className="relative mb-6 max-w-md">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint" aria-hidden />
-        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter by name or email" className="pl-9" aria-label="Filter patients" />
+        <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter by name or email…" autoComplete="off" spellCheck={false} className="pl-9" aria-label="Filter patients" />
       </div>
       {isLoading ? (
         <Loading />

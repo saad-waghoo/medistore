@@ -109,7 +109,10 @@ export default function Queue() {
             <Input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Rx number or patient name"
+              type="search"
+              placeholder="Rx number or patient name…"
+              autoComplete="off"
+              spellCheck={false}
               className="pl-9 font-mono placeholder:font-sans"
               aria-label="Search prescriptions"
             />

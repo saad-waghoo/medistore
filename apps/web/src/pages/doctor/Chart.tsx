@@ -275,7 +275,7 @@ function RecordDialog({ open, onClose, patientId }: { open: boolean; onClose: ()
           )}
         </Field>
         <Field label="ICD-10 code" error={errors.code} hint="Optional, e.g. J45.20">
-          {(p) => <Input {...p} value={v.code} onChange={(e) => setV({ ...v, code: e.target.value })} className="font-mono uppercase" />}
+          {(p) => <Input {...p} value={v.code} onChange={(e) => setV({ ...v, code: e.target.value })} autoComplete="off" spellCheck={false} className="font-mono uppercase" />}
         </Field>
         <Field label="Title" error={errors.title} className="sm:col-span-2">
           {(p) => <Input {...p} value={v.title} onChange={(e) => setV({ ...v, title: e.target.value })} />}
