@@ -56,9 +56,10 @@ function PublicOnly({ children }: { children: ReactNode }) {
 }
 
 /**
- * "/" is the static landing page (landing.html), which the server serves for a full page load. A client-side
+ * "/" is the static landing page (index.html), which the server serves for a full page load. A client-side
  * visit to "/" (a stale link, the back button) reloads it from the server. If this app itself was served at "/"
- * (a missing rewrite), a second reload within a few seconds is skipped and the sign-in page is shown instead.
+ * (a host misconfigured to send every route to app.html), a second reload within a few seconds is skipped and
+ * the sign-in page is shown instead.
  */
 const LANDING_RELOAD_KEY = 'medistore:landing-reload-at';
 

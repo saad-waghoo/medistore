@@ -2,7 +2,7 @@ import type { Config } from 'tailwindcss';
 import containerQueries from '@tailwindcss/container-queries';
 
 export default {
-  content: ['./index.html', './src/**/*.{ts,tsx}'],
+  content: ['./app.html', './src/**/*.{ts,tsx}'],
   theme: {
     // The app's palette carries the landing page's: its near-black ground is the app's ink and its rail,
     // its sky blue is the one action colour (filled, with ink text, as on the landing page).
