@@ -36,17 +36,17 @@ export default function Overview() {
 
   return (
     <>
-      <header className="paper-grid -mx-4 -mt-8 mb-10 border-b border-rule bg-surface px-4 pb-8 pt-8 sm:-mx-8 sm:px-8 lg:-mx-12 lg:-mt-10 lg:px-12 lg:pt-10">
+      <header className="-mx-4 -mt-8 mb-10 border-b border-rule bg-surface px-4 pb-8 pt-8 sm:-mx-8 sm:px-8 lg:-mx-12 lg:-mt-10 lg:px-12 lg:pt-10">
         <div className="mx-auto max-w-6xl">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-sm text-ink-faint">{fmtDay(new Date().toISOString())}</p>
-              <h1 className="mt-1 text-3xl font-extrabold tracking-[-0.02em] sm:text-4xl">
+              <h1 className="mt-1 text-3xl font-medium tracking-[-0.02em] sm:text-4xl">
                 {greeting()}, {me.name.split(' ')[0]}
               </h1>
             </div>
             <div className="flex flex-wrap gap-2">
-              <Link to="/me/appointments" className="inline-flex h-10 items-center gap-2 rounded-lg bg-ceil-600 px-4 text-sm font-medium text-white hover:bg-ceil-700">
+              <Link to="/me/appointments" className="inline-flex h-10 items-center gap-2 rounded-lg bg-ceil-500 px-4 text-sm font-medium text-ink hover:bg-ceil-300">
                 <CalendarDays className="h-4 w-4" aria-hidden /> Book a visit
               </Link>
               <Link to="/me/vitals" className="inline-flex h-10 items-center gap-2 rounded-lg bg-surface px-4 text-sm font-medium ring-1 ring-rule-strong hover:bg-ceil-50">
@@ -66,11 +66,11 @@ export default function Overview() {
               <Link
                 key={type}
                 to="/me/vitals"
-                className="group rounded-2xl bg-surface p-4 shadow-card ring-1 ring-rule transition-shadow hover:ring-ceil-200"
+                className="group rounded-xl bg-surface p-4 shadow-card ring-1 ring-rule transition-shadow hover:ring-ceil-200"
               >
                 <p className="text-sm text-ink-soft">{VITAL_META[type].label}</p>
                 <p className="mt-1">
-                  <span className="text-2xl font-extrabold tracking-[-0.02em]">{formatVital(v)}</span>{' '}
+                  <span className="text-2xl font-medium tracking-[-0.02em]">{formatVital(v)}</span>{' '}
                   <span className="text-sm text-ink-faint">{VITAL_META[type].unit}</span>
                 </p>
                 <Sparkline
@@ -93,11 +93,11 @@ export default function Overview() {
                 <div className="grid h-16 w-16 shrink-0 place-items-center rounded-xl bg-night text-center leading-none text-white">
                   <div>
                     <p className="text-xs text-white/70">{new Date(next.startsAt).toLocaleDateString(undefined, { month: 'short' })}</p>
-                    <p className="text-2xl font-extrabold">{new Date(next.startsAt).getDate()}</p>
+                    <p className="text-2xl font-medium">{new Date(next.startsAt).getDate()}</p>
                   </div>
                 </div>
                 <div>
-                  <p className="font-bold">
+                  <p className="font-semibold">
                     {fmtDay(next.startsAt)} at {fmtTime(next.startsAt)}
                   </p>
                   <p className="text-ink-soft">
@@ -121,7 +121,7 @@ export default function Overview() {
                 {active.map((r) => (
                   <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                     <div>
-                      <p className="font-bold">
+                      <p className="font-semibold">
                         {r.medication.name} <span className="font-normal">{r.medication.strength}</span>
                       </p>
                       <p className="text-sm text-ink-soft">{r.sig}</p>

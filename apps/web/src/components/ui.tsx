@@ -17,8 +17,8 @@ import { AlertTriangle, Loader2, X } from 'lucide-react';
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'restricted';
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-ceil-600 text-white hover:bg-ceil-700 active:bg-ceil-800',
-  secondary: 'bg-surface text-ink border border-rule-strong hover:border-ink-faint hover:bg-ceil-50',
+  primary: 'bg-ceil-500 text-ink hover:bg-ceil-300 active:bg-ceil-600',
+  secondary: 'bg-surface text-ink border border-rule-strong hover:border-ink-faint hover:bg-paper',
   ghost: 'text-ceil-700 hover:bg-ceil-50',
   danger: 'bg-allergy-600 text-white hover:bg-allergy-700',
   restricted: 'bg-restricted-600 text-white hover:bg-restricted-700',
@@ -32,7 +32,7 @@ export const Button = forwardRef<
     <button
       ref={ref}
       className={clsx(
-        'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-55',
+        'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-[background-color,border-color,transform] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-55 disabled:active:translate-y-0',
         size === 'md' ? 'h-11 px-4 text-sm' : 'h-9 px-3 text-sm',
         variants[variant],
         className,
@@ -79,7 +79,7 @@ export function Field({ label, error, hint, className, children }: FieldProps) {
 }
 
 const control =
-  'w-full rounded-lg border border-rule-strong bg-surface px-3 text-base text-ink placeholder:text-ink-faint/70 aria-[invalid=true]:border-allergy-600 aria-[invalid=true]:bg-allergy-50/40';
+  'w-full rounded-lg border border-rule-strong bg-surface px-3 text-base text-ink placeholder:text-ink-faint/80 hover:border-ink-faint aria-[invalid=true]:border-allergy-600 aria-[invalid=true]:bg-allergy-50/40';
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(function Input(
   { className, ...props },
@@ -150,7 +150,7 @@ export function Dialog({
       ref={ref}
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
-      className={clsx('w-[calc(100%-2rem)] overscroll-contain rounded-2xl bg-surface p-0 text-ink shadow-dialog', width)}
+      className={clsx('w-[calc(100%-2rem)] overscroll-contain rounded-xl bg-surface p-0 text-ink shadow-dialog', width)}
     >
       {open && (
         <div
@@ -158,7 +158,7 @@ export function Dialog({
             'border-t-[6px] p-6',
             tone === 'restricted' && 'border-restricted-600',
             tone === 'allergy' && 'border-allergy-600',
-            tone === 'default' && 'border-ceil-600',
+            tone === 'default' && 'border-ceil-500',
           )}
         >
           <div className="mb-5 flex items-start justify-between gap-4">
@@ -207,7 +207,7 @@ export function PageHeader({ title, description, actions }: { title: string; des
   return (
     <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div className="max-w-prose">
-        <h1 className="text-3xl">{title}</h1>
+        <h1 className="text-3xl sm:text-4xl">{title}</h1>
         {description && <p className="mt-2 text-ink-soft">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -228,7 +228,7 @@ export function Section({
 }) {
   return (
     <section className={clsx('mb-10', className)}>
-      <div className="mb-3 flex items-center justify-between gap-4 border-b-2 border-ink pb-2">
+      <div className="mb-3 flex items-center justify-between gap-4 border-b border-rule-strong pb-2.5">
         <h2 className="text-lg">{title}</h2>
         {action}
       </div>
@@ -271,7 +271,7 @@ export function Avatar({ name, className }: { name: string; className?: string }
   return (
     <span
       aria-hidden
-      className={clsx('inline-grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ceil-100 text-sm font-bold text-ceil-800', className)}
+      className={clsx('inline-grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ceil-100 text-sm font-semibold text-ceil-800', className)}
     >
       {letters}
     </span>

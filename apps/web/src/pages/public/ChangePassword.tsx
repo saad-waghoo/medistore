@@ -28,7 +28,7 @@ export function ChangePassword() {
       }}
     >
       <div className="max-w-md">
-        <h1 className="text-3xl font-extrabold tracking-[-0.02em]">Set your own password</h1>
+        <h1 className="text-3xl font-medium tracking-[-0.02em]">Set your own password</h1>
         <p className="mt-2 text-ink-soft">
           {user?.mustChangePassword
             ? `Welcome, ${user.name}. Your administrator gave you a temporary password; replace it before you continue.`

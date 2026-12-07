@@ -55,7 +55,7 @@ function RecordEntry({ record: r, onAmend }: { record: ClinicalRecord; onAmend?:
           {r.code && <Code>{r.code}</Code>}
           {r.amendments.length > 0 && <Badge tone="caution">Amended</Badge>}
         </div>
-        <h3 className="mt-2 text-base font-bold">{r.title}</h3>
+        <h3 className="mt-2 text-base font-semibold">{r.title}</h3>
         <p className="mt-1 max-w-prose whitespace-pre-line text-ink-soft">{r.body}</p>
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-ink-faint">
           <span>Written by {r.author.name}</span>
@@ -137,7 +137,7 @@ export function PrescriptionTable({
           {items.map((rx) => (
             <tr key={rx.id}>
               <td className="min-w-48">
-                <p className="font-bold">
+                <p className="font-semibold">
                   {rx.medication.name} <span className="font-normal">{rx.medication.strength}</span>
                 </p>
                 <p className="text-xs text-ink-faint">
@@ -221,7 +221,7 @@ export function VitalsPanel({
 
       {latest && (
         <p className="mb-3">
-          <span className="text-3xl font-extrabold tracking-[-0.02em]">{formatVital(latest)}</span>{' '}
+          <span className="text-3xl font-medium tracking-[-0.02em]">{formatVital(latest)}</span>{' '}
           <span className="text-ink-soft">{VITAL_META[active].unit}</span>
           <span className="ml-3 text-sm text-ink-faint">latest, {fmtDate(latest.measuredAt)}</span>
         </p>

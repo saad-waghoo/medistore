@@ -121,7 +121,7 @@ export default function Users() {
                       <div className="flex items-center gap-3">
                         <Avatar name={u.name} />
                         <div>
-                          <p className="font-bold">{u.name}</p>
+                          <p className="font-semibold">{u.name}</p>
                           <p className="text-xs text-ink-faint">{u.email}</p>
                         </div>
                       </div>

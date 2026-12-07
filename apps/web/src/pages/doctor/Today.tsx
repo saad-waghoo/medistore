@@ -23,9 +23,9 @@ export default function Today() {
 
   return (
     <>
-      <header className="paper-grid -mx-4 -mt-8 mb-10 border-b border-rule bg-surface px-4 pb-8 pt-8 sm:-mx-8 sm:px-8 lg:-mx-12 lg:-mt-10 lg:px-12 lg:pt-10">
+      <header className="-mx-4 -mt-8 mb-10 border-b border-rule bg-surface px-4 pb-8 pt-8 sm:-mx-8 sm:px-8 lg:-mx-12 lg:-mt-10 lg:px-12 lg:pt-10">
         <p className="text-sm text-ink-faint">{fmtDay(new Date().toISOString())}</p>
-        <h1 className="mt-1 text-3xl font-extrabold tracking-[-0.02em] sm:text-4xl">
+        <h1 className="mt-1 text-3xl font-medium tracking-[-0.02em] sm:text-4xl">
           {new Date().getHours() < 12 ? 'Good morning' : new Date().getHours() < 18 ? 'Good afternoon' : 'Good evening'}, Dr. {me.name.split(' ').pop()}
         </h1>
         <p className="mt-1 text-ink-soft">{me.staff?.specialty}</p>
@@ -35,9 +35,9 @@ export default function Today() {
             { label: 'Still to see', value: todays.filter((a) => new Date(a.endsAt).getTime() > Date.now() && a.status === 'confirmed').length },
             { label: 'Requests waiting', value: requests.length, tone: requests.length > 0 },
           ].map((s) => (
-            <div key={s.label} className="rounded-2xl bg-surface px-4 py-3 shadow-card ring-1 ring-rule">
+            <div key={s.label} className="rounded-xl bg-surface px-4 py-3 shadow-card ring-1 ring-rule">
               <dt className="text-xs text-ink-soft">{s.label}</dt>
-              <dd className={s.tone ? 'text-3xl font-extrabold text-caution-800' : 'text-3xl font-extrabold'}>{s.value}</dd>
+              <dd className={s.tone ? 'text-3xl font-medium text-caution-800' : 'text-3xl font-medium'}>{s.value}</dd>
             </div>
           ))}
         </dl>

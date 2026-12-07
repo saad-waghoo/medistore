@@ -137,7 +137,7 @@ export default function Chart() {
                   {p.allergies.map((a) => (
                     <li key={a.substance} className="flex items-baseline justify-between gap-4 py-2.5">
                       <span className="font-medium">{a.substance}</span>
-                      <span className={clsx('text-sm', a.severity === 'severe' ? 'font-bold text-allergy-700' : 'text-ink-soft')}>
+                      <span className={clsx('text-sm', a.severity === 'severe' ? 'font-semibold text-allergy-700' : 'text-ink-soft')}>
                         {a.reaction || 'Reaction not recorded'}, {a.severity}
                       </span>
                     </li>
@@ -506,7 +506,7 @@ function PrescribeDialog({
         <ul className="mb-5 flex flex-col gap-2">
           {conflict?.map((a) => (
             <li key={a.substance} className="rounded-lg bg-allergy-50 px-3 py-2.5 text-allergy-700">
-              <span className="font-bold">{a.substance}</span>
+              <span className="font-semibold">{a.substance}</span>
               {a.via !== 'name' && (
                 <span>
                   {' '}

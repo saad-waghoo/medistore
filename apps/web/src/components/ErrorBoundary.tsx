@@ -26,7 +26,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode; resetKey?: s
     if (!this.state.error) return this.props.children;
     const chunk = /dynamically imported module|Importing a module script failed|Loading chunk/i.test(this.state.error.message);
     return (
-      <div role="alert" className="mx-auto my-16 max-w-md rounded-2xl border border-rule-strong bg-surface p-6 text-center">
+      <div role="alert" className="mx-auto my-16 max-w-md rounded-xl border border-rule-strong bg-surface p-6 text-center">
         <AlertTriangle className="mx-auto h-8 w-8 text-caution-500" aria-hidden />
         <h2 className="mt-3 text-xl">{chunk ? 'MediStore has been updated' : 'This page couldn’t be shown'}</h2>
         <p className="mt-2 text-sm text-ink-soft">

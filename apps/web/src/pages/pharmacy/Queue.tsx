@@ -53,7 +53,7 @@ export default function Queue() {
         actions={<PhotoScan onRead={setScan} variant="primary" />}
       />
       {scan && (
-        <section className="mb-8 rounded-2xl bg-surface p-5 shadow-card ring-1 ring-rule">
+        <section className="mb-8 rounded-xl bg-surface p-5 shadow-card ring-1 ring-rule">
           <div className="mb-3 flex items-start justify-between gap-3">
             <div>
               <h2 className="text-lg">Paper prescription</h2>
@@ -68,7 +68,7 @@ export default function Queue() {
           <div className="grid gap-6 lg:grid-cols-2">
             <OcrFields r={scan} />
             <div>
-              <h3 className="mb-2 text-sm font-bold text-ink-soft">Matching prescriptions in MediStore</h3>
+              <h3 className="mb-2 text-sm font-semibold text-ink-soft">Matching prescriptions in MediStore</h3>
               {scan.matches?.length ? (
                 <ul className="space-y-2">
                   {scan.matches.map((m) => (
@@ -82,7 +82,7 @@ export default function Queue() {
                         className="w-full rounded-xl border border-ceil-200 bg-ceil-50 px-4 py-3 text-left hover:border-ceil-600"
                       >
                         <Code>{m.rxNumber}</Code>
-                        <span className="block font-bold">
+                        <span className="block font-semibold">
                           {m.medication.name} {m.medication.strength}
                         </span>
                         <span className="block text-sm text-ink-soft">
@@ -141,7 +141,7 @@ export default function Queue() {
                       <Code>{rx.rxNumber}</Code>
                       {rx.patientSafety.allergies.length > 0 && <Badge tone="allergy">Allergies</Badge>}
                     </span>
-                    <span className="mt-1 block font-bold">
+                    <span className="mt-1 block font-semibold">
                       {rx.medication.name} {rx.medication.strength}
                     </span>
                     <span className="block text-sm text-ink-soft">
@@ -205,7 +205,7 @@ function DispensePanel({ rx, onDone }: { rx: PharmacyPrescription; onDone: () =>
           className="max-w-[20rem] rotate-[-0.6deg]"
         />
         <div>
-          <h2 className="text-2xl font-extrabold tracking-[-0.015em]">
+          <h2 className="text-2xl font-medium tracking-[-0.015em]">
             {rx.medication.name} {rx.medication.strength}
           </h2>
           <p className="mt-1 text-ink-soft">
@@ -216,7 +216,7 @@ function DispensePanel({ rx, onDone }: { rx: PharmacyPrescription; onDone: () =>
           </div>
           {rx.allergyOverride && (
             <p className="mt-4 rounded-xl bg-allergy-50 px-4 py-3 text-sm text-allergy-700 ring-1 ring-inset ring-allergy-600/30">
-              <span className="font-bold">The prescriber overrode an allergy warning.</span> Counsel the patient and confirm they’re aware
+              <span className="font-semibold">The prescriber overrode an allergy warning.</span> Counsel the patient and confirm they’re aware
               before dispensing.
             </p>
           )}
@@ -226,7 +226,7 @@ function DispensePanel({ rx, onDone }: { rx: PharmacyPrescription; onDone: () =>
       <form
         noValidate
         onSubmit={submitWith(() => ({ quantity, notes: notes || undefined }))}
-        className="flex flex-col gap-4 rounded-2xl border border-rule bg-surface p-5"
+        className="flex flex-col gap-4 rounded-xl border border-rule bg-surface p-5"
       >
         <FormError message={formError} />
         <Field label="Quantity" error={errors.quantity} hint={`Up to ${rx.quantity}`} className="max-w-40">
@@ -248,7 +248,7 @@ function DispensePanel({ rx, onDone }: { rx: PharmacyPrescription; onDone: () =>
 
       {rx.dispenses.length > 0 && (
         <div className="mt-8">
-          <h3 className="mb-2 text-sm font-bold text-ink-soft">Previous fills</h3>
+          <h3 className="mb-2 text-sm font-semibold text-ink-soft">Previous fills</h3>
           <ul className="divide-y divide-rule border-t border-rule text-sm">
             {[...rx.dispenses].reverse().map((d, i) => (
               <li key={i} className="flex flex-wrap justify-between gap-2 py-2.5">

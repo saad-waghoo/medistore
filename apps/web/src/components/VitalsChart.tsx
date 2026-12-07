@@ -14,7 +14,7 @@ import { VITAL_META, type Vital, type VitalType } from '@medistore/shared';
 import { fmtDate, fmtShortDate } from '@/lib/format';
 
 /** Validated pair (light surface): passes lightness, chroma, CVD and contrast checks. */
-const SERIES = { primary: '#2F5A9E', secondary: '#D07A00' };
+const SERIES = { primary: '#1A7FC4', secondary: '#B45F06' };
 
 /** Typical adult reference ranges, shaded so a reading's meaning is visible at a glance. */
 export const NORMAL_RANGE: Partial<Record<VitalType, [number, number]>> = {
@@ -38,7 +38,7 @@ function ChartTooltip({ active, payload, type }: TooltipProps<number, string> & 
   return (
     <div className="rounded-lg border border-rule bg-surface px-3 py-2 text-sm shadow-lift">
       <p className="text-xs text-ink-faint">{fmtDate(new Date(p.t).toISOString())}</p>
-      <p className="font-bold text-ink">
+      <p className="font-semibold text-ink">
         {formatVital({ type, value: p.value, value2: p.value2 })}{' '}
         <span className="font-normal text-ink-soft">{VITAL_META[type].unit}</span>
       </p>
@@ -81,20 +81,20 @@ export function VitalsChart({ type, data, height = 220 }: { type: VitalType; dat
               scale="time"
               domain={['dataMin', 'dataMax']}
               tickFormatter={(t: number) => fmtShortDate(new Date(t).toISOString())}
-              tick={{ fill: '#6A7A90', fontSize: 12 }}
+              tick={{ fill: '#5E6675', fontSize: 12 }}
               tickLine={false}
-              axisLine={{ stroke: '#B7C3D3' }}
+              axisLine={{ stroke: '#C3CAD5' }}
               minTickGap={40}
             />
             <YAxis
               width={44}
               domain={['auto', 'auto']}
-              tick={{ fill: '#6A7A90', fontSize: 12 }}
+              tick={{ fill: '#5E6675', fontSize: 12 }}
               tickLine={false}
               axisLine={false}
               allowDecimals={type === 'weight' || type === 'temperature'}
             />
-            <Tooltip content={<ChartTooltip type={type} />} cursor={{ stroke: '#3D506B', strokeDasharray: '3 3' }} />
+            <Tooltip content={<ChartTooltip type={type} />} cursor={{ stroke: '#3E4654', strokeDasharray: '3 3' }} />
             <Line
               type="monotone"
               dataKey="value"

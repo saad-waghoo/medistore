@@ -1,11 +1,10 @@
-import { lazy, Suspense, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import type { Role } from '@medistore/shared';
 import { homeFor, useAuth } from './lib/auth';
 import { AppShell } from './components/AppShell';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Loading } from './components/ui';
-import { Landing } from './pages/public/Landing';
 import { SignIn } from './pages/public/SignIn';
 import { Register } from './pages/public/Register';
 import { ChangePassword } from './pages/public/ChangePassword';
@@ -56,6 +55,24 @@ function PublicOnly({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
+/**
+ * "/" is the static landing page (index.html), which the server serves for a full page load. A client-side
+ * visit to "/" (a stale link, the back button) reloads it from the server. If this app itself was served at "/"
+ * (a host misconfigured to send every route to app.html), a second reload within a few seconds is skipped and
+ * the sign-in page is shown instead.
+ */
+const LANDING_RELOAD_KEY = 'medistore:landing-reload-at';
+
+function ToLanding() {
+  const [looped] = useState(() => Date.now() - Number(sessionStorage.getItem(LANDING_RELOAD_KEY) ?? 0) < 5000);
+  useEffect(() => {
+    if (looped) return;
+    sessionStorage.setItem(LANDING_RELOAD_KEY, String(Date.now()));
+    window.location.replace('/');
+  }, [looped]);
+  return looped ? <Navigate to="/signin" replace /> : <Splash />;
+}
+
 const area = (roles: Role[]) => (
   <RequireRole roles={roles}>
     <Suspense fallback={<Loading />}>
@@ -71,7 +88,7 @@ export function App() {
     <ErrorBoundary resetKey={pathname}>
       <Suspense fallback={<Splash />}>
         <Routes>
-          <Route path="/" element={<PublicOnly><Landing /></PublicOnly>} />
+          <Route path="/" element={<ToLanding />} />
           <Route path="/signin" element={<PublicOnly><SignIn /></PublicOnly>} />
           <Route path="/register" element={<PublicOnly><Register /></PublicOnly>} />
           <Route

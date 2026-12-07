@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { loginSchema } from '@medistore/shared';
 import { homeFor, useAuth } from '@/lib/auth';
@@ -14,6 +14,13 @@ export function SignIn() {
   const location = useLocation();
   const from = (location.state as { from?: string } | null)?.from;
   const form = useRef<HTMLFormElement>(null);
+  const demo = useRef<HTMLDivElement>(null);
+  const toDemo = DEMO_ENABLED && location.hash === '#demo';
+
+  // The landing page's "Try a demo account" links here: bring the demo accounts into view.
+  useEffect(() => {
+    if (toDemo) demo.current?.scrollIntoView({ block: 'start' });
+  }, [toDemo]);
 
   const { errors, formError, submitting, submitWith } = useZodForm(loginSchema, async (data) => {
     const me = await signIn(data);
@@ -24,7 +31,7 @@ export function SignIn() {
 
   return (
     <AuthFrame aside={{ title: 'Welcome back to your chart.', body: 'Every sign-in is logged. After five wrong passwords the account locks for 15 minutes.' }}>
-      <h1 className="text-3xl font-extrabold tracking-[-0.02em]">Sign in</h1>
+      <h1 className="text-3xl font-medium tracking-[-0.02em]">Sign in</h1>
       <p className="mt-2 text-ink-soft">
         New patient?{' '}
         <Link to="/register" className="font-medium text-ceil-700 underline underline-offset-4">
@@ -34,7 +41,7 @@ export function SignIn() {
       <form ref={form} onSubmit={submitWith(() => formValues(form.current!))} className="mt-8 flex flex-col gap-5" noValidate>
         <FormError message={formError} />
         <Field label="Email" error={errors.email}>
-          {(p) => <Input {...p} name="email" type="email" autoComplete="username" autoFocus />}
+          {(p) => <Input {...p} name="email" type="email" autoComplete="username" autoFocus={!toDemo} />}
         </Field>
         <Field label="Password" error={errors.password}>
           {(p) => <Input {...p} name="password" type="password" autoComplete="current-password" />}
@@ -45,13 +52,13 @@ export function SignIn() {
         <p className="text-xs text-ink-faint">Doctors, pharmacists and administrators get their accounts from an administrator.</p>
       </form>
       {DEMO_ENABLED && (
-        <div className="mt-12">
+        <div id="demo" ref={demo} className="mt-12 scroll-mt-6">
           <div className="flex items-center gap-4">
             <span className="h-px flex-1 bg-rule" />
             <h2 className="text-sm font-medium text-ink-soft">Or try a demo account</h2>
             <span className="h-px flex-1 bg-rule" />
           </div>
-          <div className="mt-2 rounded-2xl bg-surface px-5 shadow-card ring-1 ring-rule">
+          <div className="mt-2 rounded-xl bg-surface px-5 shadow-card ring-1 ring-rule">
             <DemoAccounts compact />
           </div>
         </div>

@@ -2,34 +2,36 @@ import type { Config } from 'tailwindcss';
 import containerQueries from '@tailwindcss/container-queries';
 
 export default {
-  content: ['./index.html', './src/**/*.{ts,tsx}'],
+  content: ['./app.html', './src/**/*.{ts,tsx}'],
   theme: {
+    // The app's palette carries the landing page's: its near-black ground is the app's ink and its rail,
+    // its sky blue is the one action colour (filled, with ink text, as on the landing page).
     colors: {
       transparent: 'transparent',
       current: 'currentColor',
       white: '#FFFFFF',
-      // Ward white and ballpoint navy
-      paper: '#F5F7FA',
+      paper: '#F2F4F7',
       surface: '#FFFFFF',
-      rule: '#D9E0EA',
-      'rule-strong': '#B7C3D3',
-      ink: { DEFAULT: '#0F2340', soft: '#3D506B', faint: '#6A7A90' },
-      // Ceil-blue scrubs
-      ceil: { 50: '#EEF3FA', 100: '#DCE6F4', 200: '#B9CCE8', 500: '#4471B8', 600: '#2F5A9E', 700: '#244A85', 800: '#1B3966' },
-      // Hospital wristband codes: red = allergy, yellow = caution, purple = restricted
+      rule: '#DFE3EA',
+      'rule-strong': '#C3CAD5',
+      ink: { DEFAULT: '#0A0D14', soft: '#3E4654', faint: '#5E6675' },
+      // Sky: 500 is the landing page's action colour (a fill, under ink text); 700 and 800 are for text and focus
+      ceil: { 50: '#EEF7FE', 100: '#DBEFFD', 200: '#B6DFFB', 300: '#8ACDFA', 500: '#5AB9FC', 600: '#2A93DD', 700: '#0B67A3', 800: '#0A4C77' },
+      // Wristband codes: red = allergy, yellow = caution, amber = restricted (emergency access)
       allergy: { 50: '#FCEDEF', 100: '#F8D5DA', 600: '#C42032', 700: '#A11A29' },
       caution: { 50: '#FDF7E1', 100: '#FBEDB8', 500: '#E8B500', 800: '#6B5300' },
-      restricted: { 50: '#F3EEF9', 100: '#E4D9F2', 600: '#6B3FA0', 700: '#56327F' },
+      restricted: { 50: '#FFF5E6', 100: '#FEE6C2', 600: '#B45F06', 700: '#8F4A04' },
       ok: { 50: '#EAF6F0', 600: '#1E7A50', 700: '#17603F' },
       ecg: '#F1D3D8',
-      // Night ward: the navy of a bedside monitor, never black
-      night: { DEFAULT: '#0F2340', 800: '#16305A', 700: '#1F3D6E', line: '#2B4A7E' },
-      // The trace colour on a patient monitor; used only for ECG lines on navy
-      trace: '#6EE0AE',
+      // The landing page's ground: the rail, the sign-in panel and dialog scrims
+      night: { DEFAULT: '#0A0D14', 800: '#131824', 700: '#1C2230', line: '#262E3D' },
+      // The trace on the sign-in panel and the mark on the current page in the rail
+      trace: '#5AB9FC',
     },
     fontFamily: {
-      sans: ['"Atkinson Hyperlegible Next"', 'system-ui', 'sans-serif'],
-      mono: ['"Atkinson Hyperlegible Mono"', 'ui-monospace', 'monospace'],
+      sans: ['"Host Grotesk"', 'system-ui', 'sans-serif'],
+      // Only for identifiers read character by character: Rx numbers, MRNs, ICD codes
+      mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
     },
     // A modular scale (1.2, minor third) from a 16px body.
     fontSize: {
@@ -56,10 +58,11 @@ export default {
         rise: 'rise .6s cubic-bezier(.2,.7,.2,1) both',
       },
       boxShadow: {
-        card: '0 1px 2px rgba(15,35,64,.06), 0 12px 32px -16px rgba(15,35,64,.28)',
-        float: '0 2px 4px rgba(15,35,64,.08), 0 28px 56px -20px rgba(15,35,64,.45)',
-        lift: '0 1px 0 #D9E0EA, 0 8px 24px -12px rgba(15, 35, 64, 0.25)',
-        dialog: '0 24px 64px -16px rgba(15, 35, 64, 0.45)',
+        // Flat surfaces: a panel is told apart by its 1px ring, not a soft shadow
+        card: '0 1px 1px rgba(10,13,20,.04)',
+        float: '0 2px 4px rgba(10,13,20,.08), 0 24px 48px -20px rgba(10,13,20,.40)',
+        lift: '0 1px 0 #DFE3EA, 0 8px 20px -14px rgba(10,13,20,.30)',
+        dialog: '0 24px 64px -16px rgba(10,13,20,.50)',
       },
     },
   },

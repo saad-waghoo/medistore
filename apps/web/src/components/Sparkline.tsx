@@ -13,13 +13,13 @@ export function Sparkline({ values, className, label }: { values: number[]; clas
       <polyline
         points={pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')}
         fill="none"
-        stroke="#2F5A9E"
+        stroke="#1A7FC4"
         strokeWidth={2}
         strokeLinejoin="round"
         strokeLinecap="round"
         vectorEffect="non-scaling-stroke"
       />
-      <circle cx={last[0]} cy={last[1]} r={3} fill="#2F5A9E" stroke="#fff" strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
+      <circle cx={last[0]} cy={last[1]} r={3} fill="#1A7FC4" stroke="#fff" strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }

@@ -58,7 +58,7 @@ export default function Patients() {
               {data!.map((p) => (
                 <tr key={p.id}>
                   <td>
-                    <Link to={`/doctor/patients/${p.id}`} className="flex items-center gap-3 font-bold hover:underline">
+                    <Link to={`/doctor/patients/${p.id}`} className="flex items-center gap-3 font-semibold hover:underline">
                       <Avatar name={p.name} />
                       <span>
                         {p.name}

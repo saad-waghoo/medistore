@@ -30,7 +30,7 @@ export function Register() {
       }}
     >
       <div>
-        <h1 className="text-3xl font-extrabold tracking-[-0.02em]">Create your patient account</h1>
+        <h1 className="text-3xl font-medium tracking-[-0.02em]">Create your patient account</h1>
         <p className="mt-2 text-ink-soft">
           Already registered? <Link to="/signin" className="font-medium text-ceil-700 underline underline-offset-4">Sign in</Link>.
           Doctors and pharmacists get their accounts from an administrator.

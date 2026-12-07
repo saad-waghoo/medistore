@@ -24,7 +24,7 @@ export default function AccessLog() {
         <div className="mb-8 flex gap-3 rounded-xl bg-restricted-50 p-4 text-restricted-700 ring-1 ring-inset ring-restricted-600/30">
           <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
           <p className="text-sm">
-            <span className="font-bold">Emergency access was used on your chart.</span> A doctor outside your care team opened it and
+            <span className="font-semibold">Emergency access was used on your chart.</span> A doctor outside your care team opened it and
             gave the reason shown below. These events are reviewed by your clinic’s administrator.
           </p>
         </div>
@@ -40,7 +40,7 @@ export default function AccessLog() {
               </time>
               <div>
                 <p>
-                  <span className="font-bold">{e.actor?.name ?? 'System'}</span>
+                  <span className="font-semibold">{e.actor?.name ?? 'System'}</span>
                   {e.actor && <span className="text-ink-faint"> ({ROLE_LABELS[e.actor.role]})</span>}{' '}
                   <span className="text-ink-soft">{describeAction(e.action).toLowerCase()}</span>
                 </p>

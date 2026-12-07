@@ -14,7 +14,7 @@ function Stat({ label, value, note, tone }: { label: string; value: number; note
       <dt className="text-sm text-ink-soft">{label}</dt>
       <dd
         className={clsx(
-          'text-4xl font-extrabold tracking-[-0.02em]',
+          'text-4xl font-medium tracking-[-0.02em]',
           tone === 'restricted' && 'text-restricted-700',
           tone === 'allergy' && 'text-allergy-700',
         )}
@@ -32,7 +32,7 @@ function SignupTooltip({ active, payload }: TooltipProps<number, string>) {
   return (
     <div className="rounded-lg border border-rule bg-surface px-3 py-2 text-sm shadow-lift">
       <p className="text-xs text-ink-faint">{fmtShortDate(p.date)}</p>
-      <p className="font-bold">
+      <p className="font-semibold">
         {p.count} new account{p.count === 1 ? '' : 's'}
       </p>
     </div>
@@ -77,14 +77,14 @@ export default function Overview() {
                 <XAxis
                   dataKey="date"
                   tickFormatter={(d: string) => fmtShortDate(d)}
-                  tick={{ fill: '#6A7A90', fontSize: 12 }}
+                  tick={{ fill: '#5E6675', fontSize: 12 }}
                   tickLine={false}
-                  axisLine={{ stroke: '#B7C3D3' }}
+                  axisLine={{ stroke: '#C3CAD5' }}
                   minTickGap={32}
                 />
-                <YAxis allowDecimals={false} tick={{ fill: '#6A7A90', fontSize: 12 }} tickLine={false} axisLine={false} />
-                <Tooltip content={<SignupTooltip />} cursor={{ fill: '#EEF3FA' }} />
-                <Bar dataKey="count" fill="#2F5A9E" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+                <YAxis allowDecimals={false} tick={{ fill: '#5E6675', fontSize: 12 }} tickLine={false} axisLine={false} />
+                <Tooltip content={<SignupTooltip />} cursor={{ fill: '#EEF7FE' }} />
+                <Bar dataKey="count" fill="#1A7FC4" radius={[4, 4, 0, 0]} isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -114,7 +114,7 @@ function EventList({ events, icon, empty }: { events?: AuditEvent[]; icon: 'glas
           <Icon className={icon === 'glass' ? 'mt-0.5 h-4 w-4 shrink-0 text-restricted-600' : 'mt-0.5 h-4 w-4 shrink-0 text-allergy-600'} aria-hidden />
           <div className="min-w-0 text-sm">
             <p>
-              <span className="font-bold">{e.actor?.name ?? 'Unknown caller'}</span>{' '}
+              <span className="font-semibold">{e.actor?.name ?? 'Unknown caller'}</span>{' '}
               <span className="text-ink-soft">{icon === 'glass' ? 'opened a chart in an emergency' : e.action}</span>
             </p>
             {e.reason && <p className="truncate text-ink-faint">{e.reason}</p>}
