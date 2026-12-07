@@ -14,7 +14,7 @@ import { Avatar, Badge, Button, FormError, Textarea } from './ui';
 
 export function AiTag({ className }: { className?: string }) {
   return (
-    <span className={clsx('inline-flex items-center rounded-md bg-ceil-50 px-1.5 py-0.5 text-[0.7rem] font-bold text-ceil-700 ring-1 ring-inset ring-ceil-200', className)}>
+    <span className={clsx('inline-flex items-center rounded-md bg-ceil-50 px-1.5 py-0.5 text-[0.7rem] font-semibold text-ceil-700 ring-1 ring-inset ring-ceil-200', className)}>
       AI-assisted
     </span>
   );
@@ -33,9 +33,9 @@ export function TriagePanel({ onSuggest }: { onSuggest: (r: TriageResult) => voi
   const r = run.data;
 
   return (
-    <div className="rounded-2xl bg-paper p-4 ring-1 ring-inset ring-rule">
+    <div className="rounded-xl bg-paper p-4 ring-1 ring-inset ring-rule">
       <div className="mb-2 flex items-center justify-between gap-2">
-        <label htmlFor="triage" className="font-bold">
+        <label htmlFor="triage" className="font-semibold">
           Not sure who to see?
         </label>
         <AiTag />
@@ -61,7 +61,7 @@ export function TriagePanel({ onSuggest }: { onSuggest: (r: TriageResult) => voi
       )}
       {r && r.redFlags.length > 0 && (
         <div role="alert" className="mt-3 rounded-xl bg-allergy-600 p-4 text-white">
-          <p className="flex items-center gap-2 font-bold">
+          <p className="flex items-center gap-2 font-semibold">
             <ShieldAlert className="h-5 w-5" aria-hidden /> Don’t wait for an appointment
           </p>
           <ul className="mt-1 list-disc space-y-1 pl-5 text-sm">
@@ -69,13 +69,13 @@ export function TriagePanel({ onSuggest }: { onSuggest: (r: TriageResult) => voi
               <li key={f.id}>{f.message}</li>
             ))}
           </ul>
-          <p className="mt-2 text-sm font-bold">Call your local emergency number now.</p>
+          <p className="mt-2 text-sm font-semibold">Call your local emergency number now.</p>
         </div>
       )}
       {r && r.redFlags.length === 0 && (
         <div className="mt-3 rounded-xl bg-surface p-4 ring-1 ring-rule">
           <p className="text-sm text-ink-soft">{r.abstained ? 'Not a clear match. Start with' : 'Suggested'}</p>
-          <p className="text-lg font-extrabold">{r.recommended}</p>
+          <p className="text-lg font-semibold">{r.recommended}</p>
           <ul className="mt-3 space-y-1.5" aria-label="Other possibilities">
             {r.suggestions.map((s) => (
               <li key={s.specialty} className="grid grid-cols-[9.5rem_1fr_2.5rem] items-center gap-2 text-sm">
@@ -104,7 +104,7 @@ export function PatientAsk({ onResult }: { onResult: (r: PatientSearchResult | n
   const examples = ['patients on metformin with high BP', 'diabetics not on statins', 'women over 60 with CKD'];
 
   return (
-    <div className="mb-8 rounded-2xl bg-surface p-4 shadow-card ring-1 ring-rule sm:p-5">
+    <div className="mb-8 rounded-xl bg-surface p-4 shadow-card ring-1 ring-rule sm:p-5">
       <form
         className="flex flex-col gap-3 sm:flex-row"
         onSubmit={(e) => {
@@ -169,7 +169,7 @@ export function PatientAskResults({ result, onClear }: { result: PatientSearchRe
         <span className="text-ink-soft">Understood as</span>
         {result.interpretation.length ? (
           result.interpretation.map((c) => (
-            <span key={c} className="rounded-lg bg-ceil-600 px-2.5 py-1 font-medium text-white">
+            <span key={c} className="rounded-lg bg-ceil-500 px-2.5 py-1 font-medium text-ink">
               {c}
             </span>
           ))
@@ -181,7 +181,7 @@ export function PatientAskResults({ result, onClear }: { result: PatientSearchRe
         <p className="mb-4 flex items-start gap-2 rounded-xl bg-caution-50 px-4 py-3 text-sm text-caution-800 ring-1 ring-inset ring-caution-500/40">
           <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
           <span>
-            Ignored because it wasn’t understood: <span className="font-bold">{result.unmatched.join(', ')}</span>. Check the results, or
+            Ignored because it wasn’t understood: <span className="font-semibold">{result.unmatched.join(', ')}</span>. Check the results, or
             rephrase (for example “aged over 60” instead of “over sixty”).
           </span>
         </p>
@@ -192,7 +192,7 @@ export function PatientAskResults({ result, onClear }: { result: PatientSearchRe
         <ul className="divide-y divide-rule">
           {result.matches.map(({ patient: p, evidence }) => (
             <li key={p.id} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center">
-              <Link to={`/doctor/patients/${p.id}`} className="flex min-w-[14rem] items-center gap-3 font-bold hover:underline">
+              <Link to={`/doctor/patients/${p.id}`} className="flex min-w-[14rem] items-center gap-3 font-semibold hover:underline">
                 <Avatar name={p.name} />
                 <span>
                   {p.name}
@@ -222,11 +222,11 @@ export function ChartSummaryCard({ patientId }: { patientId: string }) {
   const run = useMutation({ mutationFn: () => api.post<ChartSummary>(`/patients/${patientId}/summary`) });
   const s = run.data;
   return (
-    <section className="mb-10 overflow-hidden rounded-2xl bg-surface shadow-card ring-1 ring-rule">
+    <section className="mb-10 overflow-hidden rounded-xl bg-surface shadow-card ring-1 ring-rule">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule bg-paper px-5 py-3">
         <div className="flex items-center gap-2">
           <FileText className="h-5 w-5 text-ceil-700" aria-hidden />
-          <h2 className="text-base font-bold">History summary</h2>
+          <h2 className="text-base font-semibold">History summary</h2>
           <AiTag />
         </div>
         <Button size="sm" variant={s ? 'ghost' : 'primary'} onClick={() => run.mutate()} busy={run.isPending}>
@@ -267,7 +267,7 @@ export function ChartSummaryCard({ patientId }: { patientId: string }) {
                 <div key={k} className="flex items-baseline justify-between gap-3 border-t border-rule pt-2">
                   <dt className="text-ink-soft">{k}</dt>
                   <dd className="text-right">
-                    <span className={clsx('font-bold', v.flag && 'text-allergy-700')}>{v.value}</span>
+                    <span className={clsx('font-semibold', v.flag && 'text-allergy-700')}>{v.value}</span>
                     {v.flag && <span className="ml-1 text-xs text-allergy-700">{v.flag}</span>}
                     <span className="block text-xs text-ink-faint">{fmtDate(v.date)}</span>
                   </dd>

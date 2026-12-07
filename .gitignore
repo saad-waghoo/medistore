@@ -9,3 +9,6 @@ coverage
 
 # Local editor/agent config
 .claude/
+
+# Design checker state (taste skill)
+apps/web/.taste-skill/

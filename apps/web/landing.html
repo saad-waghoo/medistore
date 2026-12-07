@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-buttons="solid" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MediStore: health records for clinics and their patients</title>
+<meta name="description" content="An electronic health record where doctors open a chart only with a care link, every view is logged, and patients can read the log.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="MediStore: health records for clinics and their patients">
+<meta property="og:description" content="Doctors open a chart only with a care link, and patients can read who looked.">
+<meta property="og:image" content="/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0a0d14">
+<!-- <link rel="canonical" href="https://[the client's domain]/"> -->
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/system.css">
+<link rel="stylesheet" href="/assets/ui/cards.css">
+<link rel="stylesheet" href="/assets/motion/motion.css">
+<link rel="stylesheet" href="/assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="/assets/layout/layout.css">
+<link rel="stylesheet" href="/assets/icons/icon.css">
+<style>
+:root {
+  --p-bg: #0a0d14; --p-surface: #131824; --p-ink: #e9edf3; --p-muted: #8891a1;
+  --p-accent: #5ab9fc; --p-accent-ink: #0a0d14; --p-action: #5ab9fc; --p-action-ink: #0a0d14;
+  --p-inv-bg: #e9edf3; --p-inv-surface: #d7dbe1; --p-inv-ink: #0a0d14; --p-inv-muted: #54575f;
+  --p-inv-accent: #0a0d14; --p-inv-accent-ink: #e9edf3; --p-inv-action: #0a0d14; --p-inv-action-ink: #e9edf3;
+  --font-display: "Host Grotesk", system-ui, sans-serif;
+  --font-text: "Host Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.04em;
+}
+</style>
+<link rel="stylesheet" href="/assets/ui/base.css">
+<link rel="stylesheet" href="/assets/ui/window/fragment.css">
+<link rel="stylesheet" href="/assets/ui/doc/fragment.css">
+<link rel="stylesheet" href="/assets/ui/notify/fragment.css">
+<link rel="stylesheet" href="/assets/ui/search/fragment.css">
+<link rel="stylesheet" href="/assets/ui/checklist/fragment.css">
+<link rel="stylesheet" href="/assets/diagrams/diagram.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="/assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="/assets/moments/moments.js">
+<link rel="modulepreload" href="/assets/moments/lib.js">
+<link rel="modulepreload" href="/assets/moments/iris-opens/moment.js">
+<style>
+  /* page CSS: only inside visuals (the hero window, the chart pane, the warning, the security table) */
+
+  /* the hero window: Maya Patel's own "who viewed my chart" page */
+  .ms-win { background: #fff; color: #141a24; border-radius: 12px; overflow: hidden; font: 400 14px/1.45 var(--font-text);
+    box-shadow: 0 0 0 1px rgb(10 13 20 / .1), 0 30px 70px -30px rgb(0 0 0 / .55); text-align: left; }
+  .ms-win__bar { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 16px; border-bottom: 1px solid #e6e9ee; font-size: 13px; color: #5a6475; }
+  .ms-win__bar b { color: #141a24; font-weight: 500; }
+  .ms-win__bar .sp { flex: 1; }
+  .ms-win__dots { display: flex; gap: 6px; } .ms-win__dots i { width: 10px; height: 10px; border-radius: 50%; background: #dfe3e8; }
+  .ms-win__body { display: grid; grid-template-columns: 188px minmax(0, 1fr); min-height: 380px; }
+  .ms-side { border-right: 1px solid #e6e9ee; padding: 12px 8px; display: grid; align-content: start; gap: 2px; font-size: 13px; color: #5a6475; }
+  .ms-side span { padding: 7px 10px; border-radius: 6px; }
+  .ms-side span.is-on { background: #eaf4fd; color: #0b4a78; font-weight: 500; }
+  .ms-log { padding: 18px 22px; }
+  .ms-log__head { font-size: 17px; font-weight: 500; letter-spacing: -0.01em; margin: 0 0 6px; }
+  /* each entry is a line of the log, parted by a rule: no box inside the window */
+  .ms-entry { position: relative; padding: 12px 0 12px 44px; border-bottom: 1px solid #e6e9ee; }
+  .ms-entry:last-child { border-bottom: 0; }
+  .ms-entry i { position: absolute; left: 0; top: 12px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font: 500 12px/1 var(--font-text); font-style: normal; background: #e7eef8; color: #24436b; }
+  .ms-entry b { font-weight: 500; }
+  .ms-entry p { margin: 2px 0 0; color: #4d5767; font-size: 13px; }
+  .ms-entry--glass i { background: #f6d8a0; color: #5c3a00; }
+  .ms-entry--glass p { color: #7a4d00; }
+  .hero__window .ui-pause:focus-visible { outline-color: #0a0d14; }
+  @media (max-width: 639px) {
+    .ms-win__body { grid-template-columns: minmax(0, 1fr); }
+    .ms-side, .ms-win__bar .ms-hide { display: none; }
+    .ms-log { padding: 14px; }
+  }
+
+  /* app-frame (sections-library.md, app-frame: the recipe's page CSS) */
+  .app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+  .app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+  .app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+  .app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+  .app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+  @media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+  @media (max-width: 1023px) {
+    .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    .app > .app__pane--list { max-height: 252px; }
+    .app > .app__pane--list::after { display: none; }
+    .app .ui-win__side { display: none; }
+    .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
+    .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+  }
+  @media (max-width: 639px) {
+    .app.ui { grid-template-rows: minmax(0, 1fr); }
+    .app > .app__pane--list { display: none; }
+    .app > .app__pane + .app__pane { border-top: 0; }
+  }
+  .app .ui-doc { width: 100%; }
+
+  /* the allergy warning in the prescribing split */
+  .ms-rx { width: 100%; background: #fff; color: #141a24; border-radius: 14px; overflow: hidden; font: 400 15px/1.5 var(--font-text);
+    box-shadow: 0 0 0 1px rgb(10 13 20 / .1), 0 24px 60px -24px rgb(0 0 0 / .5); }
+  .ms-rx__top { height: 6px; background: #c8372d; }
+  .ms-rx__in { padding: 22px 24px 24px; display: grid; gap: 14px; }
+  .ms-rx h3 { margin: 0; font-size: 20px; letter-spacing: -0.01em; }
+  .ms-rx__fact { padding: 12px 14px; border-radius: 10px; background: #fbeceb; color: #7a1f18; font-size: 14px; }
+  .ms-rx__fact b { font-weight: 500; }
+  .ms-rx__drug { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 12px 14px; border: 1px solid #e6e9ee; border-radius: 10px; font-size: 14px; }
+  .ms-rx__drug span { color: #5a6475; }
+  .ms-rx__acts { display: flex; gap: 10px; justify-content: flex-end; }
+  .ms-rx__acts span { height: 38px; padding: 0 14px; border-radius: 8px; display: inline-flex; align-items: center; font-size: 14px; font-weight: 500; border: 1px solid #cfd5dd; }
+  .ms-rx__acts span.is-danger { color: #b02a21; }
+
+  /* the security table on the light band */
+  .ms-tests { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .ms-tests th { text-align: left; font-weight: 500; font-size: 13px; color: var(--muted); padding: 0 16px 10px 0; border-bottom: 1px solid var(--line); }
+  .ms-tests td { padding: 18px 16px 18px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .ms-tests td:last-child, .ms-tests th:last-child { padding-right: 0; }
+  .ms-tests code { font-family: var(--font-mono); font-size: 13px; }
+  .ms-tests .ok { white-space: nowrap; font-weight: 500; }
+  .ms-tests .ok::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #1f8a4c; margin-right: 8px; vertical-align: 1px; }
+  @media (max-width: 639px) { .ms-tests .hide-sm { display: none; } .ms-tests { font-size: 14px; } }
+
+  /* the doctor's note with its amendment, a card panel */
+  .ms-note { width: 340px; background: var(--u-bg); color: var(--u-ink); border: 1px solid var(--u-border); border-radius: 12px; padding: 16px; display: grid; gap: 10px; font-size: 14px; line-height: 1.45; }
+  .ms-note__h { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--u-muted); }
+  .ms-note__h b { color: var(--u-ink); font-weight: 500; }
+  .ms-note s { color: var(--u-muted); }
+  .ms-note__amend { border-left: 3px solid #5ab9fc; padding: 4px 0 4px 10px; }
+  .ms-note__amend span { display: block; font-size: 13px; color: var(--u-muted); }
+
+  #roles .panel { --p-h: 240px; }
+  /* the lead under the centred h1 is text people read: the ink, not the grey (7:1) */
+  .hero--centred .hero__lead { color: var(--ink); }
+  /* the name across the .wrap, hand-set for nine letters with room for the ascenders */
+  .close__word { font-size: clamp(56px, 13.4vw, 194px); line-height: 1; }
+  @media (max-width: 639px) { .close__word { font-size: clamp(52px, 16.5vw, 88px); } }
+  .ms-stack { display: flex; flex-wrap: wrap; gap: var(--s-3); }
+  /* the diagram stands on the lit frame's light ground: light tiles, so the ink core and its name read */
+  #ai .dg { --dg-node: #fbf9f5; }
+  /* the diagram frame takes the screen's height, so the section ends with the same air as the others */
+  @media (min-width: 1024px) { #ai .frame { min-height: min(660px, 100svh - 240px); } }
+  /* at 320 the main button leaves the bar for the menu sheet; the hero holds it on the first screen */
+  @media (max-width: 359px) { .nav:not(.is-open) .nav__actions { display: none; } .nav:not(.is-open) .nav__toggle { margin-left: auto; } }
+  @media (min-width: 1024px) and (max-width: 1279px) { #roles .panel { --p-h: 200px; } }
+  @media (max-width: 639px) { #roles .panel { --p-h: 136px; } }
+</style>
+</head>
+<body>
+<!-- type: software
+     deal: hero centred, nav nav-cards, close close-word, footer footer-columns, rhythm dark-band, buttons solid,
+           mark initial, grounds none, effect painterly-landscape (the hero window), palette blue-black-cornflower,
+           type host (Host Grotesk + JetBrains Mono)
+     moments: iris-opens on #security (the dark band) -->
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top"><span class="mark mark--initial" aria-hidden="true">M</span>MediStore</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item">
+        <a class="nav__link" href="#chart">Product <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <a class="menu-card span-4" href="#chart">
+              <div class="panel" style="--p-h: 200px"><div class="stage stage--fade-br"><div class="at-corner" style="--ax:24px;--ay:24px">
+                <div class="ui ms-note"><div class="ms-note__h"><b>Maya Patel</b><span>MS-12F8E4</span></div>Type 2 diabetes, hypertension. Allergy: penicillin, severe.</div>
+              </div></div></div>
+              <span class="t-card">Patient chart</span>
+              <span class="t-small muted">Problems, allergies and medicines on one page</span>
+            </a>
+            <a class="menu-card span-4" href="#prescribing">
+              <div class="panel" style="--p-h: 200px"><div class="stage stage--fade-br"><div class="at-corner" style="--ax:24px;--ay:24px">
+                <div class="ui ms-note"><div class="ms-note__h"><b>Allergy warning</b><span>Amoxicillin</span></div>Penicillin class, recorded as severe.</div>
+              </div></div></div>
+              <span class="t-card">Prescribing</span>
+              <span class="t-small muted">Checks each medicine against recorded allergies</span>
+            </a>
+            <a class="menu-card span-4" href="#roles">
+              <div class="panel" style="--p-h: 200px"><div class="stage stage--fade-br"><div class="at-corner" style="--ax:24px;--ay:24px">
+                <div class="ui ms-note"><div class="ms-note__h"><b>Four roles</b><span>One record</span></div>Patient, doctor, pharmacist and admin.</div>
+              </div></div></div>
+              <span class="t-card">Roles</span>
+              <span class="t-small muted">What patients, doctors and pharmacists see</span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item"><a class="nav__link" href="#security">Security</a></div>
+      <div class="nav__item"><a class="nav__link" href="#ai">AI</a></div>
+      <div class="nav__item"><a class="nav__link" href="#faq">Questions</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__link" href="/signin">Sign in</a>
+      <a class="btn btn--primary" href="/signin#demo">Try a demo account</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--centred" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text">
+      <div class="hero__c">
+        <a class="pill" href="#security"><span>70 security tests on every push</span><span class="muted">See what they try</span></a>
+        <h1 id="hero-h">Health records for clinics</h1>
+        <p class="hero__lead">A doctor opens a chart only after the patient books with them or an admin assigns them. Every view is logged, and patients can read the log.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="/signin#demo">Try a demo account</a><a class="btn btn--secondary" href="/register">Create a patient account</a></div>
+      </div>
+      <div class="hero__window" data-fx="painterly-landscape" data-fx-seed="7" role="img" aria-label="Maya Patel's access log: her doctor opened her chart, the pharmacy saw one prescription, and an emergency doctor used break-glass access with a reason">
+        <div class="ly-piece ms-win" aria-hidden="true">
+          <div class="ms-win__bar"><span class="ms-win__dots"><i></i><i></i><i></i></span><span><b>Maya Patel</b> <span class="ms-hide">, patient</span></span><span class="sp"></span><span class="ms-hide">Chart MS-12F8E4</span></div>
+          <div class="ms-win__body">
+            <div class="ms-side"><span>Overview</span><span>Appointments</span><span>Medications</span><span>Health record</span><span>Vitals</span><span class="is-on">Who viewed my chart</span></div>
+            <div class="ms-log" data-ly-steps="900">
+              <p class="ms-log__head">Who viewed my chart this week</p>
+              <div class="ms-entry"><i>EC</i><b>Dr. Elena Chen</b> opened your chart at 09:31<p>Your doctor, after you booked a foot check</p></div>
+              <div class="ms-entry" data-step><i>RX</i><b>MediStore Pharmacy</b> looked up RX-F459-3RSS at 10:02<p>Saw your date of birth and allergies, not your chart</p></div>
+              <div class="ms-entry ms-entry--glass" data-step><i>TO</i><b>Dr. Tobi Okafor</b> used emergency access at 23:14<p>“Seen in A&amp;E after a fall, no care link yet.” Ends after 4 hours.</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section" id="chart" aria-labelledby="chart-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 id="chart-h" class="span-5">One chart per patient, shared by the care team</h2>
+        <p class="span-6 start-7">Dr. Chen’s list holds only patients with a care link. Open one and the problems, allergies, medicines and latest notes sit on one page, with the severe allergy flagged first. <a class="link" href="/signin#demo">Try the doctor account</a></p>
+      </div>
+      <div class="ui app fill" role="img" aria-label="Dr. Chen's patient list beside Maya Patel's open chart, with her penicillin allergy marked" data-ui-pause-host>
+        <div class="app__pane app__pane--list">
+          <div class="ui ui-panel ui-win" data-ui="window" data-open="Today" data-work="Booked" data-done="Seen">
+            <div class="ui-win__bar">
+              <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="ui-win__crumb">MediStore <i>/</i> <b>My patients</b></span>
+              <span class="ui-spacer"></span>
+              <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">Filter</span><span class="ui-kbd">/</span></span>
+            </div>
+            <div class="ui-win__body">
+              <nav class="ui-win__side" aria-hidden="true">
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>Today<em>3</em></span>
+                <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="6" r="2.5"/><path d="M3.5 13.5c.6-2.3 2.4-3.5 4.5-3.5s3.9 1.2 4.5 3.5"/></svg>Patients<em>12</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2.5 4h11v9.5h-11z"/><path d="M2.5 7h11M5.5 2.5v3M10.5 2.5v3"/></svg>Schedule</span>
+                <span class="ui-win__label">Lists</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>Diabetes</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>Asthma</span>
+              </nav>
+              <div class="ui-win__main">
+                <div class="ui-win__cols" aria-hidden="true"><span>Patient</span><span>Problem</span><span>Visit</span><span>When</span></div>
+                <ul class="ui-win__rows">
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">MP</span><span class="ui-win__who">Maya Patel</span><span class="ui-win__sub">Type 2 diabetes</span><span class="ui-win__st is-you" data-st>Today</span><span class="ui-win__age">15:30</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">JW</span><span class="ui-win__who">James Whitaker</span><span class="ui-win__sub">Asthma</span><span class="ui-win__st" data-st>Today</span><span class="ui-win__age">9:30</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">RD</span><span class="ui-win__who">Rosa Delgado</span><span class="ui-win__sub">Knee pain</span><span class="ui-win__st" data-st>Today</span><span class="ui-win__age">11:00</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">GC</span><span class="ui-win__who">Gabriel Corwin</span><span class="ui-win__sub">Kidney disease</span><span class="ui-win__st" data-st>Booked</span><span class="ui-win__age">Tue</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">MS</span><span class="ui-win__who">Milford Stracke</span><span class="ui-win__sub">Diabetes</span><span class="ui-win__st" data-st>Booked</span><span class="ui-win__age">Wed</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">RG</span><span class="ui-win__who">Raymon Goodwin</span><span class="ui-win__sub">Hypertension</span><span class="ui-win__st" data-st>Booked</span><span class="ui-win__age">Thu</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">DC</span><span class="ui-win__who">Donald Cummerata</span><span class="ui-win__sub">Asthma</span><span class="ui-win__st is-done" data-st>Seen</span><span class="ui-win__age">Mon</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">NM</span><span class="ui-win__who">Noe Murazik</span><span class="ui-win__sub">Chronic pain</span><span class="ui-win__st is-done" data-st>Seen</span><span class="ui-win__age">Mon</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">LS</span><span class="ui-win__who">Lani Schaefer</span><span class="ui-win__sub">Anaemia</span><span class="ui-win__st is-done" data-st>Seen</span><span class="ui-win__age">Fri</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">GL</span><span class="ui-win__who">Gordon Lemke</span><span class="ui-win__sub">Chronic pain</span><span class="ui-win__st is-done" data-st>Seen</span><span class="ui-win__age">Fri</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="app__pane app__pane--open" data-ui-loop>
+          <div class="ui ui-doc" data-ui="doc">
+            <article class="ui-doc__page">
+              <div class="ui-doc__label">Maya Patel, 47, chart MS-12F8E4</div>
+              <div class="ui-doc__title">Problems and allergies</div>
+              <div class="ui-doc__text">Type 2 diabetes since 2019, on metformin 500 mg twice daily with meals. Hypertension, on lisinopril 20 mg each morning.</div>
+              <div class="ui-doc__text">Allergies: <mark class="ui-doc__mark is-on">penicillin, severe</mark>, hives and facial swelling. Sulfamethoxazole, rash.</div>
+              <div class="ui-doc__text">Last visit 23 Oct: <mark class="ui-doc__mark" data-kind="Vitals" data-msg="Blood pressure 128/82, down from 141/90 in August." data-where="Vitals, logged by Maya at home">blood pressure</mark> improving on the new dose. Foot check booked for today.</div>
+              <div class="ui-doc__text">Influenza vaccine given 6 Nov. Echocardiogram 22 Oct, normal. Cardiology consult with Dr. Okafor 2 Oct.</div>
+              <div class="ui-doc__text">Emergency contact: Arjun Patel, spouse. Prefers appointments after 14:00.</div>
+            </article>
+            <aside class="ui-doc__note ui-panel is-on" aria-live="polite">
+              <div class="ui-doc__kind"><span class="ui-doc__dot"></span><span data-doc-kind>Allergy</span></div>
+              <div class="ui-doc__msg" data-doc-msg>Penicillin class: amoxicillin, ampicillin and piperacillin need an override to prescribe.</div>
+              <div class="ui-doc__where" data-doc-where>Recorded by Maya, confirmed by Dr. Chen</div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="prescribing" aria-labelledby="rx-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-6">
+          <h2 id="rx-h">Every prescription checked against allergy records</h2>
+          <p class="t-lead">Type a medicine and MediStore checks it against the patient’s recorded allergies by drug class. Amoxicillin stops for a penicillin allergy until the doctor changes it or says why.</p>
+          <ul class="rows">
+            <li><span class="rows__name">An override is flagged on the prescription and in the audit log</span></li>
+            <li><span class="rows__name">Five pharmacists pressing Dispense at once still make one fill</span></li>
+            <li><span class="rows__name">Pharmacists see the date of birth and allergies, never the chart</span></li>
+          </ul>
+          <a class="link" href="/signin#demo">Try the pharmacist account</a>
+        </div>
+        <div class="frame frame--split frame--lit span-6 start-7" role="img" aria-label="An allergy warning stopping amoxicillin for Maya Patel, who has a severe penicillin allergy">
+          <div class="stage stage--fade-br">
+            <div class="at-rise fit" style="--fit-max: 520px; --ax: max(24px, 50% - 260px); --ay: 56px; --ay-sm: 24px">
+              <div class="ms-rx" aria-hidden="true">
+                <div class="ms-rx__top"></div>
+                <div class="ms-rx__in">
+                  <h3>Allergy warning</h3>
+                  <div class="ms-rx__fact"><b>Amoxicillin</b> is a penicillin. Maya Patel’s record lists a <b>severe penicillin allergy</b>: hives and facial swelling.</div>
+                  <div class="ms-rx__drug"><b>Amoxicillin 500 mg capsule</b><span>Qty 21</span><span>One capsule three times daily for 7 days</span><span>0 refills</span></div>
+                  <div class="ms-rx__acts"><span>Change the prescription</span><span class="is-danger">Prescribe anyway</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ground-inverse" id="security" data-moment="iris-opens" aria-labelledby="sec-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-6">
+          <h2 id="sec-h">Security tests that attack the real API</h2>
+          <p class="t-lead">The test suite runs against an in-memory MongoDB on every push. Each row is a request an attacker would send, and the answer MediStore gives.</p>
+          <p>A doctor without a care link gets a 404, not a 403, so the API never confirms the patient exists.</p>
+        </div>
+        <div class="span-6 start-7">
+          <table class="ms-tests">
+            <thead><tr><th scope="col">The attempt</th><th scope="col" class="hide-sm">The answer</th><th scope="col">Result</th></tr></thead>
+            <tbody>
+              <tr><td>Sign up with the role set to admin</td><td class="hide-sm">Created as a patient</td><td class="ok">Passes</td></tr>
+              <tr><td>Send <code>{"$gt": ""}</code> as a password</td><td class="hide-sm">400, rejected by the schema</td><td class="ok">Passes</td></tr>
+              <tr><td>Reuse a refresh token after rotation</td><td class="hide-sm">Whole session family revoked</td><td class="ok">Passes</td></tr>
+              <tr><td>Open a chart with no care link</td><td class="hide-sm">404, and the attempt logged</td><td class="ok">Passes</td></tr>
+              <tr><td>Five wrong passwords in a row</td><td class="hide-sm">Locked for 15 minutes</td><td class="ok">Passes</td></tr>
+              <tr><td>Book a doctor’s slot twice</td><td class="hide-sm">Refused by a unique index</td><td class="ok">Passes</td></tr>
+              <tr><td>Edit or delete an audit entry</td><td class="hide-sm">Blocked by the model</td><td class="ok">Passes</td></tr>
+              <tr><td>Open clinical notes as an admin</td><td class="hide-sm">No such route for admins</td><td class="ok">Passes</td></tr>
+              <tr><td>Sign a token with another secret</td><td class="hide-sm">401, rejected</td><td class="ok">Passes</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section g2" id="roles" aria-labelledby="roles-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head">
+          <h2 id="roles-h">Four roles, one record. <span class="muted">Each sees what the job needs.</span></h2>
+        </div>
+        <div class="grid">
+          <article class="card card--row span-6">
+            <h3>Patients see who opened their chart</h3>
+            <p>Book a visit, log blood pressure at home and read every view of your record, with the reason for any emergency access.</p>
+            <div class="panel panel--flush"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:380px;--ax:max(24px, 50% - 190px);--ay:calc(100% - 200px);--ay-sm:24px" data-ui-loop>
+              <div class="ui ui-notify" data-ui="notify">
+                <ul class="ui-notify__list" data-notify-list>
+                  <li class="ui-note"><span class="ui-avatar ui-note__av" data-tone="1">EC</span><span class="ui-note__text"><span class="ui-note__title">Dr. Elena Chen opened your chart<time>now</time></span><span class="ui-note__body">Your doctor, for today’s foot check</span></span></li>
+                  <li class="ui-note"><span class="ui-avatar ui-note__av" data-tone="3">RX</span><span class="ui-note__text"><span class="ui-note__title">Prescription ready to collect<time>2h</time></span><span class="ui-note__body">Metformin 500 mg, 60 tablets</span></span></li>
+                  <li class="ui-note"><span class="ui-avatar ui-note__av" data-tone="4">BP</span><span class="ui-note__text"><span class="ui-note__title">Blood pressure logged<time>1d</time></span><span class="ui-note__body">128/82, taken at home</span></span></li>
+                </ul>
+              </div>
+            </div></div></div>
+          </article>
+          <article class="card card--row span-6">
+            <h3>Doctors amend notes, never overwrite them</h3>
+            <p>A correction needs a reason and keeps the original text, so the record shows what was known at the time.</p>
+            <div class="panel panel--flush"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:340px;--ax:max(24px, 50% - 170px);--ay:48px;--ay-sm:24px">
+              <div class="ui ms-note" role="img" aria-label="A note amended from 1000 mg to 500 mg, with the reason and the original kept">
+                <div class="ms-note__h"><b>Medication review</b><span>Dr. Elena Chen</span></div>
+                <div>Start metformin <s>1000 mg</s> twice daily with meals.</div>
+                <div class="ms-note__amend">Start metformin 500 mg twice daily with meals.<span>Amended 23 Oct: corrected dose</span></div>
+              </div>
+            </div></div></div>
+          </article>
+        </div>
+      </div>
+      <div class="grid">
+        <article class="card card--row span-6">
+          <h3>Pharmacists dispense without the chart</h3>
+          <p>Look up the Rx number, confirm the patient’s identity and record the fill. The chart stays closed.</p>
+          <div class="panel panel--flush"><div class="stage stage--fade-b"><div class="at-rise fit to-edge" style="--fit-max:380px;--ax:max(24px, 50% - 190px);--ay:48px;--ay-sm:24px">
+            <div class="ui ui-panel ui-search" data-ui="search">
+              <div class="ui-search__field">
+                <svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
+                <span class="ui-search__q"><span data-search-q>RX-F459</span><i class="ui-search__caret"></i></span>
+                <kbd class="ui-search__kbd">Enter</kbd>
+              </div>
+              <div class="ui-search__group">Prescriptions</div>
+              <ul class="ui-search__list" data-search-list>
+                <li class="ui-search__row is-sel"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></svg></span><span class="ui-search__t"><b>RX-F459</b>-3RSS, metformin 500 mg</span><span class="ui-search__m">Ready</span></li>
+                <li class="ui-search__row"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="6" r="2.5"/><path d="M3.5 13.5c.6-2.3 2.4-3.5 4.5-3.5s3.9 1.2 4.5 3.5"/></svg></span><span class="ui-search__t">Maya Patel, born 14 Aug 1979</span><span class="ui-search__m">ID</span></li>
+                <li class="ui-search__row"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M8 2.5 13.5 13h-11z"/><path d="M8 7v2.5M8 11.2v.1"/></svg></span><span class="ui-search__t">Allergies: penicillin, sulfamethoxazole</span><span class="ui-search__m">Check</span></li>
+              </ul>
+              <div class="ui-search__foot"><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> to move</span><span><kbd>Enter</kbd> to open</span></div>
+            </div>
+          </div></div></div>
+        </article>
+        <article class="card card--row span-6">
+          <h3>Admins review every emergency access</h3>
+          <p>Admins create staff accounts and assign care teams. They can read the audit log, but never a chart.</p>
+          <div class="panel panel--flush"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:340px;--ax:max(24px, 50% - 170px);--ay:48px;--ay-sm:24px">
+            <div class="ui ui-panel ui-checks" data-ui="checklist">
+              <div class="ui-checks__head"><div class="ui-title">Emergency access this week</div><span class="ui-spacer"></span><div class="ui-meta" data-checks-count>2 of 4</div></div>
+              <div class="ui-checks__bar"><i data-checks-bar style="--k:0.5"></i></div>
+              <ul class="ui-checks__list">
+                <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Dr. Okafor, Maya Patel, 23:14</span></li>
+                <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Dr. Chen, Rosa Delgado, Sat</span></li>
+                <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Dr. Okafor, James Whitaker, Fri</span></li>
+                <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Dr. Chen, Gordon Lemke, Thu</span></li>
+              </ul>
+            </div>
+          </div></div></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="ai" aria-labelledby="ai-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-6">
+          <h2 id="ai-h">Four AI features, each measured against a baseline</h2>
+          <p class="t-lead">The API checks access first and sends the model only what the feature needs. A doctor’s search covers their own patients and carries no names.</p>
+          <ul class="rows">
+            <li><span class="rows__name">Symptom triage</span><span class="rows__value">68.2% on lay phrasing</span></li>
+            <li><span class="rows__name">Plain-English patient search</span><span class="rows__value">F1 0.75 on awkward queries</span></li>
+            <li><span class="rows__name">History summary</span><span class="rows__value">0 unsupported claims in 40</span></li>
+            <li><span class="rows__name">Prescription OCR, harsh photos</span><span class="rows__value">78.9% of fields</span></li>
+          </ul>
+        </div>
+        <div class="frame frame--split frame--lit span-6 start-7">
+          <div class="dg" data-diagram data-dg-still><script type="application/json">{"layout": "lanes", "alt": "A clinician's request goes through the MediStore API, which checks access and writes the audit entry, then to search, summary or prescription reading.", "input": {"label": "Request", "icon": "ui:user", "sub": "Dr. Chen"}, "core": {"label": "MediStore API", "icon": "ui:server"}, "lanes": [{"label": "Patient search", "icon": "ui:search", "done": true, "sub": "Own patients, no names"}, {"label": "History summary", "icon": "ui:file-text", "done": true, "sub": "Facts from the record"}, {"label": "Prescription OCR", "icon": "ui:scan-text", "done": true, "sub": "Fields to confirm"}]}</script></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-6">
+          <h2 id="faq-h">Questions</h2>
+          <p>About the live demo and how it is built.</p>
+          <div class="ms-stack" aria-label="Built with TypeScript, React, Node.js, Express and MongoDB">
+            <span class="ic-tile ic-tile--48"><img class="ic ic-48" src="/assets/icons/typescript.svg" alt="TypeScript" width="48" height="48"></span>
+            <span class="ic-tile ic-tile--48"><img class="ic ic-48" src="/assets/icons/react.svg" alt="React" width="48" height="43"></span>
+            <span class="ic-tile ic-tile--48"><img class="ic ic-48" src="/assets/icons/nodejs.svg" alt="Node.js" width="42" height="48"></span>
+            <span class="ic-tile ic-tile--48 ic-tile--wide"><img class="ic ic-48 ic-wide ic-ink" src="/assets/icons/express.svg" alt="Express" width="48" height="14"></span>
+            <span class="ic-tile ic-tile--48"><img class="ic ic-48 ic-tall" src="/assets/icons/mongodb.svg" alt="MongoDB" width="23" height="48"></span>
+          </div>
+        </div>
+        <div class="faq span-6 start-7">
+          <div class="faq__item"><h3>Why is the first sign-in to the demo API slow?</h3><p>The demo API runs on a free server that sleeps when idle. After the first request it answers at normal speed.</p></div>
+          <div class="faq__item"><h3>Are the 60 demo patients real?</h3><p>No. The 60 charts are Synthea synthetic patients, and no real health record was used to build or test anything.</p></div>
+          <div class="faq__item"><h3>Do the 4 AI features run in the live demo?</h3><p>Not yet. They run on your own machine with one setup command; in the live demo their buttons say they are off.</p></div>
+          <div class="faq__item"><h3>Can any doctor open a patient’s health record?</h3><p>Only with a care link or emergency access. Emergency access needs a written reason, ends after 4 hours and shows in the patient’s log.</p></div>
+          <div class="faq__item"><h3>What are the app and its API built with?</h3><p>TypeScript throughout: React 18, Express 5, Node and MongoDB, with request schemas shared by the API and the web app.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--word">
+      <div class="section-head--split">
+        <div><h2 id="close-h">Open MediStore as any of the four roles</h2><p class="t-lead">One password for every demo account, no sign-up.</p></div>
+        <a class="btn btn--primary" href="/signin#demo">Try a demo account<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      </div>
+      <p class="close__word" aria-hidden="true">MediStore</p>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top">MediStore</a>
+          <p class="footer__lede">Health records with a log patients can read.</p>
+        </div>
+        <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="#chart">Patient chart</a></li><li><a href="#prescribing">Prescribing</a></li><li><a href="#roles">Roles</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Security</h3><ul><li><a href="#security">Security tests</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>AI</h3><ul><li><a href="#ai">AI features</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Questions</h3><ul><li><a href="#faq">Demo questions</a></li><li><a href="/signin">Sign in</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 MediStore. Product names and logos are trademarks of their owners.</span>
+        <div class="socials"></div>
+      </div>
+    </div>
+  </div>
+</footer>
+<script type="module" src="/assets/system.js"></script>
+<script type="module" src="/assets/motion/motion.js"></script>
+<script type="module" src="/assets/layout/layout.js"></script>
+<script type="module" src="/assets/diagrams/mount.js"></script>
+</body>
+</html>

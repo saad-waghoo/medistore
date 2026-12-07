@@ -130,7 +130,7 @@ export function BookingDialog({
                 <label
                   key={d.id}
                   className={clsx(
-                    'flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2.5 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ceil-500',
+                    'flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2.5 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ceil-700',
                     doctorId === d.id ? 'border-ceil-600 bg-ceil-50' : 'border-rule-strong hover:border-ink-faint',
                   )}
                 >
@@ -147,7 +147,7 @@ export function BookingDialog({
                   />
                   <Avatar name={d.name} />
                   <span className="min-w-0">
-                    <span className="block font-bold">{d.name}</span>
+                    <span className="block font-semibold">{d.name}</span>
                     <span className="block text-sm text-ink-soft">{d.specialty}</span>
                   </span>
                   {suggested.has(d.id) && (
@@ -178,13 +178,13 @@ export function BookingDialog({
                   aria-pressed={selected}
                   className={clsx(
                     'flex w-14 shrink-0 flex-col items-center rounded-xl border py-2 text-sm',
-                    selected ? 'border-ceil-600 bg-ceil-600 text-white' : 'border-rule-strong hover:bg-ceil-50',
+                    selected ? 'border-ceil-500 bg-ceil-500 text-ink' : 'border-rule-strong hover:bg-ceil-50',
                   )}
                 >
                   <span className={clsx('text-xs', selected ? 'text-white/80' : 'text-ink-faint')}>
                     {d.toLocaleDateString(undefined, { weekday: 'short' })}
                   </span>
-                  <span className="text-lg font-bold">{d.getDate()}</span>
+                  <span className="text-lg font-semibold">{d.getDate()}</span>
                 </button>
               );
             })}
@@ -207,7 +207,7 @@ export function BookingDialog({
                   className={clsx(
                     'rounded-lg border py-2 text-sm font-medium',
                     unavailable && 'cursor-not-allowed border-transparent bg-paper text-ink-faint line-through',
-                    !unavailable && slot === iso && 'border-ceil-600 bg-ceil-600 text-white',
+                    !unavailable && slot === iso && 'border-ceil-500 bg-ceil-500 text-ink',
                     !unavailable && slot !== iso && 'border-rule-strong hover:bg-ceil-50',
                   )}
                 >

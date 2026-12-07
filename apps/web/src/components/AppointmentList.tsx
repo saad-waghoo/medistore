@@ -67,7 +67,7 @@ export function AppointmentList({
       <div className="flex flex-col gap-8">
         {[...groups.values()].map((day) => (
           <section key={day[0]!.startsAt}>
-            <h3 className="mb-1 text-sm font-bold text-ink-soft">{fmtDay(day[0]!.startsAt)}</h3>
+            <h3 className="mb-1 text-sm font-semibold text-ink-soft">{fmtDay(day[0]!.startsAt)}</h3>
             <ul className={clsx('relative', timeline ? 'pl-8' : 'divide-y divide-rule border-t border-rule')}>
               {timeline && <span aria-hidden className="absolute bottom-3 left-[7px] top-3 w-0.5 bg-ceil-100" />}
               {day.map((a) => {
@@ -85,7 +85,7 @@ export function AppointmentList({
                     key={a.id}
                     className={clsx(
                       'relative grid gap-3 sm:grid-cols-[5.5rem_1fr_auto] sm:items-center',
-                      timeline ? 'mb-2 rounded-2xl px-4 py-4' : 'py-4',
+                      timeline ? 'mb-2 rounded-xl px-4 py-4' : 'py-4',
                       timeline && (isNext ? 'bg-surface shadow-card ring-1 ring-ceil-200' : 'bg-surface/60 ring-1 ring-rule'),
                     )}
                   >
@@ -98,12 +98,12 @@ export function AppointmentList({
                         )}
                       />
                     )}
-                    <p className="text-lg font-bold tabular-nums">
+                    <p className="text-lg font-semibold tabular-nums">
                       {fmtTime(a.startsAt)}
                       {isNext && <span className="block text-xs font-medium text-ceil-700">Next up</span>}
                     </p>
                     <div className="min-w-0">
-                      <p className="font-bold">
+                      <p className="font-semibold">
                         {perspective === 'patient' ? (
                           <>
                             {a.doctor.name}

@@ -67,10 +67,10 @@ function NavItems({ role }: { role: Role }) {
             end={end}
             className={({ isActive }) =>
               clsx(
-                'relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
+                'relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-ceil-500',
                 isActive
-                  ? 'bg-white/10 text-white before:absolute before:-left-4 before:top-2 before:h-[calc(100%-1rem)] before:w-1 before:rounded-r before:bg-trace'
-                  : 'text-white/65 hover:bg-white/5 hover:text-white',
+                  ? 'bg-white/[0.08] text-white before:absolute before:-left-4 before:top-2 before:h-[calc(100%-1rem)] before:w-1 before:rounded-r before:bg-trace'
+                  : 'text-white/70 hover:bg-white/5 hover:text-white',
               )
             }
           >
@@ -90,12 +90,12 @@ function UserBlock() {
     <div className="flex items-center gap-3 border-t border-white/10 px-2 pt-4">
       <Avatar name={me.name} className="!bg-white/10 !text-white" />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-bold text-white">{me.name}</p>
+        <p className="truncate text-sm font-semibold text-white">{me.name}</p>
         <p className="truncate text-xs text-white/55">{ROLE_LABELS[me.role]}</p>
       </div>
       <button
         onClick={signOut}
-        className="rounded-lg p-2 text-white/55 hover:bg-white/10 hover:text-white"
+        className="rounded-lg p-2 text-white/60 hover:bg-white/10 hover:text-white focus-visible:outline-ceil-500"
         aria-label="Sign out"
         title="Sign out"
       >
@@ -132,12 +132,12 @@ export function AppShell() {
 
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[16rem_1fr]">
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-surface focus:p-3">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-surface focus:p-3 focus:text-ink">
         Skip to content
       </a>
 
       {/* Desktop rail */}
-      <aside className="monitor-grid sticky top-0 hidden h-screen flex-col justify-between px-4 py-6 lg:flex">
+      <aside className="sticky top-0 hidden h-screen bg-night flex-col justify-between px-4 py-6 lg:flex">
         <div>
           <Logo inverse className="mb-3 px-2" />
           <p className="mb-8 px-2 text-xs text-white/45">{ROLE_LABELS[me.role]} workspace</p>
@@ -164,8 +164,8 @@ export function AppShell() {
       </div>
       {open && (
         <div id="mobile-menu" className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
-          <div className="absolute inset-0 bg-night/50" onClick={() => setOpen(false)} aria-hidden />
-          <div className="monitor-grid absolute inset-y-0 right-0 flex w-72 flex-col justify-between overflow-y-auto overscroll-contain px-4 py-5">
+          <div className="absolute inset-0 bg-night/60" onClick={() => setOpen(false)} aria-hidden />
+          <div className="absolute inset-y-0 right-0 bg-night flex w-72 flex-col justify-between overflow-y-auto overscroll-contain px-4 py-5">
             <div>
               <div className="mb-6 flex items-center justify-between px-2 text-white">
                 <Logo inverse />

@@ -38,7 +38,7 @@ export function DemoAccounts({ compact = false }: { compact?: boolean }) {
             <div className="flex min-w-0 flex-1 items-start gap-3">
               <Avatar name={a.name} className="mt-0.5" />
               <div className="min-w-0">
-                <p className="font-bold">
+                <p className="font-semibold">
                   {a.name} <span className="font-normal text-ink-faint">{ROLE_LABELS[a.role].toLowerCase()}</span>
                 </p>
                 {!compact && <p className="mt-0.5 max-w-prose text-sm text-ink-soft">{a.does}</p>}

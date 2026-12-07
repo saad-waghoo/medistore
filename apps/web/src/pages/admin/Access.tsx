@@ -110,7 +110,7 @@ export default function Access() {
               <tbody>
                 {links.data!.map((l) => (
                   <tr key={l.id}>
-                    <td className="font-bold">{l.doctor.name}</td>
+                    <td className="font-semibold">{l.doctor.name}</td>
                     <td>{l.patient.name}</td>
                     <td>
                       <Badge tone={SOURCE[l.source].tone}>{SOURCE[l.source].label}</Badge>
